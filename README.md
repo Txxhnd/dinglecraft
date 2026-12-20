@@ -49,8 +49,9 @@ and **Export / drag-and-drop Import (`.vxw.json`)**.
   right-click drag distribute, 2×2 Recipe Book), Q drop, F camera, F2 Photo Mode, T/Enter chat, Esc pause, F3 debug overlay.
   All 14 primary actions can be rebound in **Settings → Controls**, with **Invert Y-Axis**, **Camera Smoothing**, and
   **Toggle Sneak**.
-- **Crafting & Recipe Book (`E` / Crafting Table):** Live recipe search, **`Craftable`** filter toggle, green/red
-  ingredient indicators with `have/need` tooltips, **`Clear`** grid button, highlighted result slot, and live counts.
+- **Crafting & Recipe Book (`E` / Crafting Table):** Zero-scroll 5×4 paged icon grid (20/page) with `Prev`/`Next`
+  pagination, hover ingredient preview (`have/need` counts), live search, **`Craftable`** filter toggle, **`Clear`**
+  grid button, highlighted result slot, and live counts.
 - **Touch & Gamepad:** Virtual joystick with auto-sprint, dedicated **MINE** / **USE** buttons, **Touch UI: Auto / On / Off**,
   and standard **Gamepad API** controller support.
 - **Graphics:** Quality presets (**Laptop / Fast / Balanced / Fancy / Custom** — `Laptop` is auto-selected on first launch

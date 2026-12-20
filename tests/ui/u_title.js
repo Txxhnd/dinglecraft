@@ -93,10 +93,11 @@ boot.run(async()=>{
     /<h2>Controls<\/h2>/.test(HH)&&/<b>Photo Mode<\/b> F2 opens Advanced Photo Mode/.test(HH)&&!/<b>Save a replay<\/b>/.test(HH)&&!/<b>AI players<\/b>/.test(HH)&&!/<b>Game rules:<\/b>/.test(HH)&&!/<b>Export World<\/b>/.test(HH)&&!/<b>What’s New:<\/b>/.test(HH));
   {const a=HH.indexOf('<section id="tcred"'),cr=a>=0?HH.slice(a,HH.indexOf('</section>',a)):'';
    ok('Credits is its own title view (CC-BY credits, three.js, a Back button) and the help screen has no Credits row',!!cr&&/Roman Miller/.test(cr)&&/three\.js r128 \(MIT\)/.test(cr)&&/id="t_back_cred"/.test(cr)&&!/<b>Credits:<\/b>/.test(HH));}
-  ok('the main menu: Create New World, Load World (no count), Settings, Controls, Credits, all wired (no subreddit button)',/id="t_go_load" class="mc-btn">Load World</.test(HH)&&
-    HH.indexOf('id="t_go_new"')<HH.indexOf('id="t_go_load"')&&HH.indexOf('id="t_go_load"')<HH.indexOf('id="t_settings"')&&HH.indexOf('id="t_settings"')<HH.indexOf('id="t_help"')&&HH.indexOf('id="t_help"')<HH.indexOf('id="t_credits"')&&
+  ok('the main menu: Create New World, Load World (no count), Settings, Credits, all wired (no redundant Controls/subreddit buttons)',/id="t_go_load" class="mc-btn">Load World</.test(HH)&&
+    HH.indexOf('id="t_go_new"')<HH.indexOf('id="t_go_load"')&&HH.indexOf('id="t_go_load"')<HH.indexOf('id="t_settings"')&&HH.indexOf('id="t_settings"')<HH.indexOf('id="t_credits"')&&
+    !/id="t_help"/.test(HH)&&!/id="p_help"/.test(HH)&&/id="s_help"/.test(HH)&&
     !/id="t_reddit"/.test(HH)&&!/r\/DanDingle/.test(HH)&&
-    ['t_settings','t_credits','t_back_cred'].every(id=>typeof el(id).onclick==='function'));
+    ['t_settings','t_credits','t_back_cred','s_help'].every(id=>typeof el(id).onclick==='function'));
   {const U=P_.readSrc('ui/p06e_ui_scale.js'),a=U.indexOf('function hudLayout('),hl=a>=0?U.slice(a):'';
     ok('hudLayout never pushes a menu down for a toast (it sits on the top edge over a full-window menu)',!!hl&&!/paddingTop=\(\(r\.height/.test(hl)&&!/HL\.push=\{/.test(hl)&&/if\(!sp\)tst\.classList\.add\('up'\)/.test(hl));}
 

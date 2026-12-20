@@ -11,7 +11,7 @@
       <button id="p_save" class="mc-btn">💾 Save World</button>
       <button id="p_export" class="mc-btn">📦 Export World</button>
       <button id="p_photo" class="mc-btn">📸 Photo Mode (F2)</button>
-      <button id="p_help" class="mc-btn">🎮 Controls</button>
+      <button id="p_settings" class="mc-btn">⚙️ Settings</button>
     </div>
 
     <div id="p_sec_extras" class="p-sec">Extras</div>
@@ -20,8 +20,6 @@
       <button id="p_pow" class="mc-btn">⚡ Superpowers (P)</button>
     </div>
 
-    <div class="p-sec">System</div>
-    <button id="p_settings" class="mc-btn">⚙️ Settings</button>
     <button id="p_patch" class="mc-btn" hidden style="display:none">Patch Notes</button>
 
     <div class="p-foot">
@@ -115,20 +113,35 @@
         <button id="s_gfx_reset" class="mc-btn small" style="margin-top:6px">Reset Graphics Defaults</button>
       </div>
       <div class="stab-pane" data-spane="ctrl">
-        <div class="mlabel">Mouse sensitivity: <span id="s_sensv">100</span>%</div>
-        <input id="s_sens" class="range" type="range" min="10" max="300" step="5" value="100">
-        <div class="mlabel">Camera smoothing: <span id="s_csmoothv">0</span>% <span class="sinfo">(0% = raw input)</span></div>
-        <input id="s_csmooth" class="range" type="range" min="0" max="80" step="5" value="0">
+        <div class="ssec" style="margin-top:4px">Mouse &amp; Camera</div>
+        <div class="c-cols">
+          <div class="c-col">
+            <div class="mlabel">Mouse sensitivity: <span id="s_sensv">100</span>%</div>
+            <input id="s_sens" class="range" type="range" min="10" max="300" step="5" value="100">
+          </div>
+          <div class="c-col">
+            <div class="mlabel">Camera smoothing: <span id="s_csmoothv">0</span>%</div>
+            <input id="s_csmooth" class="range" type="range" min="0" max="80" step="5" value="0">
+          </div>
+        </div>
         <div class="sgrid">
           <button id="s_invy" class="mc-btn">Invert Y-Axis: Off</button>
           <button id="s_lock" class="mc-btn">Mouse Capture: On</button>
+        </div>
+
+        <div class="ssec">Movement, Touch &amp; Controller</div>
+        <div class="sgrid">
           <button id="s_tsnk" class="mc-btn">Toggle Sneak: Off</button>
           <button id="s_touch" class="mc-btn">Touch UI: Auto</button>
         </div>
-        <div class="mlabel">Controller: <span id="s_gpinfo" class="sinfo">None detected (press any gamepad button)</span></div>
-        <div class="mlabel">Keybindings <span class="sinfo">(click to rebind, Esc cancels)</span></div>
-        <div id="s_kb" class="kbgrid"></div>
-        <button id="s_kb_reset" class="mc-btn small">Reset Keybindings</button>
+        <div class="gp-pill"><span id="s_gpdot" class="gp-dot"></span><span id="s_gpinfo">Controller: None detected (press any button)</span></div>
+
+        <div class="kb-head">
+          <div class="ssec" style="margin:0;border:none;padding:0">Keybindings <span class="sinfo">(click to rebind, Esc cancels)</span></div>
+          <button id="s_kb_reset" class="mc-btn small">Reset All</button>
+        </div>
+        <div id="s_kb" class="kbwrap"></div>
+        <button id="s_help" class="mc-btn small" style="margin-top:6px">📖 Full Controls Guide</button>
       </div>
       <div class="stab-pane" data-spane="aud">
         <div class="mlabel">Your name</div>

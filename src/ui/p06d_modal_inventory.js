@@ -398,7 +398,30 @@ function recipeIngs(r){
   }
   return m;
 }
-let _rQuery='',_rOnly=false,_rRows=[];
+let _rQuery='',_rOnly=false,_rRows=[],_rPage=0;
+const _R_PAGE_SIZE=20;
+function rBookPreview(item){
+  const pv=$('rprev');
+  if(!pv)return;
+  if(!item){pv.innerHTML='<span class="rpv-hint">Hover a recipe to see ingredients · click to fill grid</span>';return;}
+  pv.innerHTML='';
+  const nm=document.createElement('span');nm.className='rpv-name';
+  nm.textContent=DEFS[item.r.o].name+(item.r.n>1?' ×'+item.r.n:'');
+  pv.appendChild(nm);
+  const igBox=document.createElement('div');igBox.className='rings';
+  for(const [id,n] of recipeIngs(item.r)){
+    const have=P&&P.inv?invCount(P.inv,id):0;
+    const wrap=document.createElement('span');wrap.className='ring '+(have>=n?'ok':'short');
+    const ic=document.createElement('canvas');ic.width=ic.height=22;
+    uiCv(ic,22,22,uiK()).drawImage(getIcon(id),0,0,22,22);
+    ic.title=DEFS[id].name+' ('+have+'/'+n+')';
+    wrap.appendChild(ic);
+    const ctEl=document.createElement('b');ctEl.className='rct';ctEl.textContent=have+'/'+n;
+    wrap.appendChild(ctEl);
+    igBox.appendChild(wrap);
+  }
+  pv.appendChild(igBox);
+}
 function canCraftRecipe(r){
   if(!P||!P.inv)return false;
   const cells=[];
@@ -423,48 +446,52 @@ function canCraftRecipe(r){
 function refreshRecipeBook(){
   if(!_rRows.length)return;
   const q=_rQuery.trim().toLowerCase();
-  let shown=0,avail=0;
+  const matched=[];
+  let avail=0;
   for(const item of _rRows){
     const ok=canCraftRecipe(item.r);
+    item.ok=ok;
     if(ok)avail++;
     const match=!q||item.name.includes(q);
-    const vis=match&&(!_rOnly||ok);
-    if(item.el.style)item.el.style.display=vis?'flex':'none';
+    if(match&&(!_rOnly||ok))matched.push(item);
+    else if(item.el.style)item.el.style.display='none';
     if(item.el.classList&&typeof item.el.classList.toggle==='function'){
       item.el.classList.toggle('can',ok);
       item.el.classList.toggle('miss',!ok);
     }
-    if(item.badge){
-      item.badge.textContent=ok?'✓':'';
-    }
-    if(item.ings)for(const ig of item.ings){
-      const have=P&&P.inv?invCount(P.inv,ig.id):0;
-      if(ig.wrap.classList&&typeof ig.wrap.classList.toggle==='function'){
-        ig.wrap.classList.toggle('ok',have>=ig.n);
-        ig.wrap.classList.toggle('short',have<ig.n);
-      }
-      if(ig.ic)ig.ic.title=DEFS[ig.id].name+' ('+have+'/'+ig.n+')';
-    }
-    if(vis)shown++;
+    if(item.badge)item.badge.textContent=ok?'✓':'';
+  }
+  const totalPages=Math.max(1,Math.ceil(matched.length/_R_PAGE_SIZE));
+  if(_rPage>=totalPages)_rPage=totalPages-1;
+  if(_rPage<0)_rPage=0;
+  const start=_rPage*_R_PAGE_SIZE,end=start+_R_PAGE_SIZE;
+  for(let i=0;i<matched.length;i++){
+    const el=matched[i].el;
+    if(el.style)el.style.display=(i>=start&&i<end)?'flex':'none';
   }
   const ct=$('rcount');
-  if(ct)ct.textContent=avail+' craftable · '+shown+' shown';
+  if(ct)ct.textContent=avail+' craftable · '+matched.length+' shown';
+  const pg=$('rpag'),pl=$('rpag_lbl'),pp=$('rprev_pg'),pn=$('rnext_pg');
+  if(pg&&pg.style)pg.style.display=totalPages>1?'flex':'none';
+  if(pl)pl.textContent='Page '+(_rPage+1)+' / '+totalPages;
+  if(pp)pp.disabled=_rPage<=0;
+  if(pn)pn.disabled=_rPage>=totalPages-1;
 }
 function buildRecipeList(body,gw,list){
   if(list&&list!==RECIPES)return piBuildRecipeList(body,gw,list);
-  _rRows=[];
+  _rRows=[];_rPage=0;
   const book=document.createElement('div');book.id='rbook';
   if(book.style)book.style.display='none';
   const bar=document.createElement('div');bar.className='rbar';
   const sr=document.createElement('input');sr.id='rsearch';sr.className='mc-in rsearch';
   sr.placeholder='Search recipes…';sr.value=_rQuery;
-  if(sr.addEventListener)sr.addEventListener('input',e=>{_rQuery=(e.target&&e.target.value)||'';refreshRecipeBook();});
+  if(sr.addEventListener)sr.addEventListener('input',e=>{_rQuery=(e.target&&e.target.value)||'';_rPage=0;refreshRecipeBook();});
   bar.appendChild(sr);
   const flt=document.createElement('button');flt.id='rcraftonly';flt.className='mc-btn small'+(_rOnly?' on':'');
   flt.textContent='Craftable';
   flt.title='Show only recipes you have ingredients for';
   flt.onclick=()=>{
-    _rOnly=!_rOnly;
+    _rOnly=!_rOnly;_rPage=0;
     if(flt.classList&&typeof flt.classList.toggle==='function')flt.classList.toggle('on',_rOnly);
     refreshRecipeBook();
   };
@@ -472,41 +499,37 @@ function buildRecipeList(body,gw,list){
   book.appendChild(bar);
   const ct=document.createElement('div');ct.id='rcount';ct.className='rcount';
   book.appendChild(ct);
-  const rl=document.createElement('div');rl.id='rlist';
+  const rl=document.createElement('div');rl.id='rlist';rl.className='rgrid';
   for(const r of RECIPES){
     if(r.p&&(r.p.length>gw||r.p[0].length>gw))continue;
-    const row=document.createElement('div');row.className='rrow';
-    const oc=document.createElement('canvas');oc.width=oc.height=32;
-    const g=uiCv(oc,32,32,uiK());
-    g.drawImage(getIcon(r.o),0,0,32,32);
-    row.appendChild(oc);
-    const info=document.createElement('div');info.className='rinfo';
-    const nm=document.createElement('span');nm.className='rname';
+    const cell=document.createElement('div');cell.className='rcell';
     const outName=DEFS[r.o].name;
-    nm.textContent=outName+(r.n>1?' ×'+r.n:'');
-    info.appendChild(nm);
-    const ings=[];
-    const igBox=document.createElement('div');igBox.className='rings';
-    for(const [id,n] of recipeIngs(r)){
-      const wrap=document.createElement('span');wrap.className='ring';
-      const ic=document.createElement('canvas');ic.width=ic.height=24;
-      uiCv(ic,24,24,uiK()).drawImage(getIcon(id),0,0,24,24);
-      ic.title=DEFS[id].name+' ×'+n;
-      wrap.appendChild(ic);
-      if(n>1){const ctEl=document.createElement('b');ctEl.className='rct';ctEl.textContent='×'+n;wrap.appendChild(ctEl);}
-      igBox.appendChild(wrap);
-      ings.push({id,n,wrap,ic});
-    }
-    info.appendChild(igBox);
-    row.appendChild(info);
+    cell.title=outName+(r.n>1?' ×'+r.n:'');
+    const oc=document.createElement('canvas');oc.width=oc.height=32;
+    uiCv(oc,32,32,uiK()).drawImage(getIcon(r.o),0,0,32,32);
+    cell.appendChild(oc);
+    if(r.n>1){const qn=document.createElement('b');qn.className='rqn';qn.textContent='×'+r.n;cell.appendChild(qn);}
     const badge=document.createElement('span');badge.className='rbadge';
-    row.appendChild(badge);
-    row.onclick=()=>{tryFill(r);redrawModal();refreshRecipeBook();};
-    rl.appendChild(row);
-    _rRows.push({r,el:row,name:outName.toLowerCase(),badge,ings});
+    cell.appendChild(badge);
+    const item={r,el:cell,name:outName.toLowerCase(),badge,ok:false};
+    if(cell.addEventListener)cell.addEventListener('pointerenter',()=>rBookPreview(item));
+    cell.onclick=()=>{tryFill(r);redrawModal();refreshRecipeBook();rBookPreview(item);};
+    rl.appendChild(cell);
+    _rRows.push(item);
   }
   book.appendChild(rl);
+  const pv=document.createElement('div');pv.id='rprev';pv.className='rprev';
+  book.appendChild(pv);
+  const pg=document.createElement('div');pg.id='rpag';pg.className='rpag';
+  const pp=document.createElement('button');pp.id='rprev_pg';pp.className='mc-btn small';pp.textContent='◀ Prev';
+  pp.onclick=()=>{if(_rPage>0){_rPage--;refreshRecipeBook();}};
+  const pl=document.createElement('span');pl.id='rpag_lbl';pl.className='rpag-lbl';
+  const pn=document.createElement('button');pn.id='rnext_pg';pn.className='mc-btn small';pn.textContent='Next ▶';
+  pn.onclick=()=>{_rPage++;refreshRecipeBook();};
+  pg.appendChild(pp);pg.appendChild(pl);pg.appendChild(pn);
+  book.appendChild(pg);
   body.appendChild(book);
+  rBookPreview(null);
   refreshRecipeBook();
 }
 function tryFill(r){

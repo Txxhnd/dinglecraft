@@ -89,7 +89,7 @@ boot.run(async()=>{
 
   /* ===== 6. the title ===== */
   ok('#t_ver says RELEASE_LABEL ('+V.RELEASE_LABEL+')',(/id="t_ver"[^>]*>([^<]*)</.exec(HH)||[])[1]===V.RELEASE_LABEL&&typeof V.RELEASE_LABEL==='string'&&!/v\d/.test(V.RELEASE_LABEL));
-  const IDS=['title','tlogo','t_ver','t_name','t_seed','t_mode','t_bots','t_continue','t_new','t_worlds','t_import','t_help','t_patch',
+  const IDS=['title','tlogo','t_ver','t_name','t_seed','t_mode','t_bots','t_continue','t_new','t_worlds','t_import','t_settings','t_patch',
     't_go_new','t_go_load','t_back_new','t_back_load','t_mode_s','t_mode_c','tbgc','tmain','tnew','tload'];
   {const bad=IDS.filter(id=>HH.split('id="'+id+'"').length!==2);ok('every title id is in head.html exactly once'+(bad.length?' (not: '+bad.join(' ')+')':''),bad.length===0);}
   {const logo=fs.readFileSync(boot.P.ASSETS+'logo.png').toString('base64');

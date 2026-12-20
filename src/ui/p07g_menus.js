@@ -20,7 +20,7 @@ function wireMenus(){
     if(e.target.files[0])importWorldFile(e.target.files[0]);
     e.target.value='';
   });
-  $('t_help').onclick=()=>openHelp();
+  const sh=$('s_help');if(sh)sh.onclick=()=>openHelp();
   $('h_close').onclick=()=>closeHelp();
   $('p_resume').onclick=resumeGame;
   $('p_mode').onclick=()=>{
@@ -55,7 +55,6 @@ function wireMenus(){
   $('p_save').onclick=()=>saveToStorage(WORLD.name,false);
   $('p_export').onclick=exportWorld;
   $('p_quit').onclick=quitToTitle;
-  $('p_help').onclick=()=>{hidePause();openHelp();};
   $('d_respawn').onclick=()=>{respawn();$('death').style.display='none';tryLock();};
   $('d_title').onclick=quitToTitle;
   uiBoot();   /* the UI scale (p06e) */

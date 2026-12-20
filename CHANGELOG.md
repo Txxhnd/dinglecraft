@@ -5,7 +5,12 @@ Every release's patch notes, newest first. This file is generated from
 A version appears once `npm run release` has recorded it in `tests/fixtures/shipped.json`.
 
 <!-- manual -->
-> **Game version 7.2 / Release 1.2 (2026-12-20).** Photo Mode centered zero-scroll 4-tab bottom dock, 8 built-in presets,
+> **Game version 7.3 / Release 1.3 (2026-12-20).** Zero-scroll Recipe Book (5×4 paged icon grid, hover ingredient preview,
+> `Prev`/`Next` pagination), reorganized **Settings → Controls** (2-column mouse sliders, live controller status dot,
+> categorized keybindings with per-key reset), and streamlined main/pause menus (moved `Full Controls Guide` inside
+> `Settings → Controls`).
+>
+> **Game version 7.2 / Release 1.2 (2026-12-20, tag `v7.2`).** Photo Mode centered zero-scroll 4-tab bottom dock, 8 built-in presets,
 > `[`/`]` cycling, `Time: On/Off` lock, 3 persistent custom slots, clickable `Preview` / `Show UI` toggle, and upgraded
 > Crafting & Recipe Book (live search, `Craftable` filter, ingredient cues, `Clear` grid, 2×2 inventory recipe book).
 >

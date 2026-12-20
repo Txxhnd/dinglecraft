@@ -100,16 +100,39 @@ function setTab(k){
     p.classList.toggle('on',p.getAttribute('data-spane')===_setTab);
   }
 }
+const _KB_GROUPS=[
+  ['Movement',['fwd','back','left','right','jump','sneak','sprint']],
+  ['Inventory & World',['inv','drop','sort','pow']],
+  ['Camera & Tools',['cam','photo','debug']]
+];
 function syncKbUI(){
   const box=$('s_kb');if(!box||typeof KEYBIND_LABELS==='undefined')return;
+  const lblMap=new Map(KEYBIND_LABELS);
   box.innerHTML='';
-  for(const [act,lbl] of KEYBIND_LABELS){
-    const row=document.createElement('div');row.className='kbrow';
-    const sp=document.createElement('span');sp.textContent=lbl;row.appendChild(sp);
-    const btn=document.createElement('button');btn.className='mc-btn';
-    btn.textContent=kbLabel(KEYBINDS[act]);
-    btn.onclick=()=>{playS('click');kbStartBind(act,btn);};
-    row.appendChild(btn);box.appendChild(row);
+  for(const [grp,keys] of _KB_GROUPS){
+    const hd=document.createElement('div');hd.className='kbgrp';hd.textContent=grp;
+    box.appendChild(hd);
+    const grid=document.createElement('div');grid.className='kbgrid';
+    for(const act of keys){
+      const lbl=lblMap.get(act);if(!lbl)continue;
+      const custom=typeof KEYBINDS_DEF!=='undefined'&&KEYBINDS[act]!==KEYBINDS_DEF[act];
+      const row=document.createElement('div');row.className='kbrow'+(custom?' mod':'');
+      const sp=document.createElement('span');sp.textContent=lbl;row.appendChild(sp);
+      const btns=document.createElement('div');btns.className='kbbtns';
+      const btn=document.createElement('button');btn.className='mc-btn'+(custom?' mod':'');
+      btn.textContent=kbLabel(KEYBINDS[act]);
+      btn.title=custom?('Default: '+kbLabel(KEYBINDS_DEF[act])):'Click to rebind';
+      btn.onclick=()=>{playS('click');kbStartBind(act,btn);};
+      btns.appendChild(btn);
+      if(custom){
+        const rst=document.createElement('button');rst.className='mc-btn kbrst';
+        rst.textContent='↺';rst.title='Reset '+lbl+' to '+kbLabel(KEYBINDS_DEF[act]);
+        rst.onclick=()=>{KEYBINDS[act]=KEYBINDS_DEF[act];if(typeof saveSettings==='function')saveSettings();syncKbUI();playS('click');};
+        btns.appendChild(rst);
+      }
+      row.appendChild(btns);grid.appendChild(row);
+    }
+    box.appendChild(grid);
   }
 }
 function syncSetUI(){
@@ -129,7 +152,8 @@ function syncSetUI(){
   t('s_hcon','High Contrast: '+(A11Y.hc?'On':'Off'));
   t('s_rmot','Reduced Motion: '+(A11Y.rm?'On':'Off'));
   t('s_bigtxt','Larger HUD Text: '+(A11Y.bt?'On':'Off'));
-  t('s_gpinfo',GP.connected?('Connected: '+GP.id.slice(0,34)):'None detected (press any gamepad button)');
+  t('s_gpinfo',GP.connected?('Controller: '+GP.id.slice(0,36)):'Controller: None detected (press any button)');
+  {const gd=$('s_gpdot');if(gd&&gd.classList&&typeof gd.classList.toggle==='function')gd.classList.toggle('on',!!GP.connected);}
   tpSyncUI();
   uiSyncSetUI();
   const rv=$('p_rdv');if(rv)rv.textContent=RD;

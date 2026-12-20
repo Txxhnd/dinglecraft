@@ -318,10 +318,12 @@ and 2D-canvas-baked color grading / vignette / coordinate stamp for pinned `1×`
 Closing restores the exact pre-photo state.
 
 Crafting & Recipe Book (`ui/p06d_modal_inventory.js`): `openModal()` provides both a `Clear` grid button and `📖 Recipes`
-on both `craft` (3×3) and `inv` (2×2) screens (`#rbook`), featuring live search (`#rsearch`, hotkey-guarded in
-`p06b_input.js`), a `Craftable` filter (`#rcraftonly`), `canCraftRecipe()` / `refreshRecipeBook()` live green/red
-ingredient indicators with `have/need` tooltips, and an enlarged green-tinted result slot. Non-overworld stations keep
-delegating to `piBuildRecipeList`.
+on both `craft` (3×3) and `inv` (2×2) screens (`#rbook`), featuring a zero-scroll 5×4 paged icon grid (`_R_PAGE_SIZE=20`,
+`#rpag`), hover ingredient preview (`rBookPreview()` / `#rprev`), live search (`#rsearch`, hotkey-guarded in
+`p06b_input.js`), a `Craftable` filter (`#rcraftonly`), `canCraftRecipe()` / `refreshRecipeBook()`, and an enlarged
+green-tinted result slot. Non-overworld stations keep delegating to `piBuildRecipeList`. The read-only Controls guide
+(`#help`) is launched from `#s_help` inside `Settings → Controls`, and standalone `#t_help` / `#p_help` buttons were
+removed from `title.html` and `menus.html`.
 
 Laptop optimization & idle render skipping: `GFX_PRESETS.laptop` (`rd:5`, `res:0.75`, `shq:0`, `ao:1`, `tlit:2`,
 `fog:1`, `cld:1`, `wth:0`, `wat:0`, `veg:false`, `sh:false`, `aa:0`, `fps:45`, `msaa:0`) is auto-selected on first launch

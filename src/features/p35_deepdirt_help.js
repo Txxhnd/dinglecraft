@@ -11,7 +11,7 @@ tile('term_f',c=>{fillF(c,'#3a3a44');
 let terrOpen=false;
 let helpOpen=false;
 function openHelp(){helpOpen=true;const el=$('help');if(el)el.style.display='flex';}
-function closeHelp(){helpOpen=false;const el=$('help');if(el)el.style.display='none';restorePause();}
+function closeHelp(){helpOpen=false;const el=$('help');if(el)el.style.display='none';if(typeof setOpen==='undefined'||!setOpen)restorePause();}
 /* tiles: 0 air 1 dirt 2 grass 3 stone 4 ore 5 bedrock 6 torch 7 wood 8 leaves 9 planks 10 brick 11 flower 12 tuft */
 const TSOLID=[false,true,true,true,true,true,false,true,false,true,true,false,false];
 const TBAR=[1,3,7,9,10,6];
