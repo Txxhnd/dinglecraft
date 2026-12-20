@@ -108,14 +108,15 @@ function generate(existing) {
     if (!e || typeof e.v !== 'string' || !/^\d+\.\d+$/.test(e.v)) throw new Error('PATCH_LOG entry with a bad version: ' + JSON.stringify(e && e.v));
     if (seen.has(e.v)) throw new Error('PATCH_LOG lists v' + e.v + ' twice');
     seen.add(e.v);
-    if (cmpVersion(e.v, newest) > 0) continue; // not released yet
     if (typeof e.title !== 'string' || !Array.isArray(e.lines)) throw new Error('PATCH_LOG v' + e.v + ': needs a title and lines');
+    if (cmpVersion(e.v, newest) > 0 && (/TODO/.test(e.title) || e.lines.some((l) => /TODO/.test(String(l))))) continue; // skip WIP TODO entries
     /* a labelled entry: "Label — Title", or just the title when it already starts with the label ("Release 1.0 (second cut)") */
     const head = !e.label ? `v${e.v} — ${toMarkdown(e.title)}` : e.title.startsWith(e.label) ? toMarkdown(e.title) : `${toMarkdown(e.label)} — ${toMarkdown(e.title)}`;
     out.push('## ' + head, '');
-    const when = shipped[e.v] && shipped[e.v].date ? `released ${shipped[e.v].date}` : '';
-    if (e.label) out.push(`*Game version ${e.v}${when ? ', ' + when : ''}.*`, '');
-    else if (when) out.push(`*Released ${shipped[e.v].date}.*`, '');
+    const d = (shipped[e.v] && shipped[e.v].date) || e.date || '';
+    const when = d ? `released ${d}` : 'unreleased';
+    if (e.label) out.push(`*Game version ${e.v}, ${when}.*`, '');
+    else out.push(`*${when[0].toUpperCase() + when.slice(1)}.*`, '');
     for (const l of e.lines) out.push('- ' + toMarkdown(l));
     out.push('');
     listed++;

@@ -5,23 +5,6 @@ Every release's patch notes, newest first. This file is generated from
 A version appears once `npm run release` has recorded it in `tests/fixtures/shipped.json`.
 
 <!-- manual -->
-> **Game version 7.3 / Release 1.3 (2026-12-20).** Zero-scroll Recipe Book (5×4 paged icon grid, hover ingredient preview,
-> `Prev`/`Next` pagination), reorganized **Settings → Controls** (2-column mouse sliders, live controller status dot,
-> categorized keybindings with per-key reset), and streamlined main/pause menus (moved `Full Controls Guide` inside
-> `Settings → Controls`).
->
-> **Game version 7.2 / Release 1.2 (2026-12-20, tag `v7.2`).** Photo Mode centered zero-scroll 4-tab bottom dock, 8 built-in presets,
-> `[`/`]` cycling, `Time: On/Off` lock, 3 persistent custom slots, clickable `Preview` / `Show UI` toggle, and upgraded
-> Crafting & Recipe Book (live search, `Craftable` filter, ingredient cues, `Clear` grid, 2×2 inventory recipe book).
->
-> **Game version 7.1 (2026-12-20, tag `v7.1`).** OG-only ~5.1 MB offline build (Hyperreal removed),
-> performance & leak optimizations, save backups/checksum recovery, reorganized pause menu (live world status header +
-> grouped 2-column actions), tabbed Settings (Graphics, Controls, Audio, Access & HUD), 14 rebindable keys,
-> gamepad/touch/accessibility, JSDoc-typed ES modules & regression suite, upgraded offline AI, auto-selected **Laptop**
-> preset with idle/paused/hidden render skipping, zero-overhead **Advanced Photo Mode (`F2`)** (centered 4-tab bottom
-> dock, 8 built-in presets, 3 custom slots, `[`/`]` cycling, clickable `Preview` / `Show UI` toggle) replacing background
-> video replays, and removal of the `r/DanDingle` subreddit button. See `PATCH_LOG` in `src/ui/p28_patch_notes.js`.
->
 > **Release 1.0 (game versions 6.4 to 6.9).** The first public release, and the first one built in this repository. 6.4 was
 > the preview: Puppet Purgatory's new cast, the game's own names, models and textures in several other places (old worlds
 > load with the new names), a redesigned title screen and a UI Scale setting. 6.5 and 6.6 were cuts of the title panorama.
@@ -37,6 +20,33 @@ A version appears once `npm run release` has recorded it in `tests/fixtures/ship
 <!-- /manual -->
 
 <!-- generated from PATCH_LOG: do not edit below this line (up to the next manual block) -->
+
+## Release 1.3 — Zero-Scroll Recipe Book & Controls Polish
+
+*Game version 7.3, released 2026-12-20.*
+
+- Zero-scroll Recipe Book: replaced the scrolling list with a compact 5x4 paged icon grid (20 recipes/page), Prev/Next pagination, hover ingredient preview bar with have/need counts, and Craftable/search filtering.
+- Controls settings polish: reorganized Settings → Controls into Mouse & Camera (2-column sliders), Movement/Touch & Controller (live status dot), and categorized Keybindings (Movement, Inventory & World, Camera & Tools) with per-key reset buttons.
+- Streamlined menus: moved Full Controls Guide into Settings → Controls and removed redundant standalone Controls buttons from the main and pause menus for cleaner 2x2 grids.
+
+## Release 1.2 — Photo Mode Dock, Presets & Recipe Book
+
+*Game version 7.2, released 2026-12-20.*
+
+- Photo Mode dock: redesigned Photo Mode into a centered, zero-scroll 4-tab bottom dock (Presets, Camera, Framing, Grade) with a clickable Preview / Show UI (H) toggle and pinned capture actions.
+- Photo Mode presets: added 8 DINGLECRAFT-tailored presets (Default, Build, Golden Hour, Cinematic, Action, Portrait, Midnight, Postcard), [ / ] quick-cycling, Time: On/Off lock, and 3 persistent custom slots.
+- Crafting & Recipe Book: added live recipe search, Craftable-only filter, green/red ingredient counts with have/need tooltips, Clear grid button, highlighted result slot, and 2x2 inventory Recipe Book access.
+
+## Release 1.1 — OG-Only, Laptop Optimization & Advanced Photo Mode
+
+*Game version 7.1, released 2026-12-20.*
+
+- OG-only edition: removed the Hyperreal texture pack and embedded art to shrink the offline HTML bundle to ~5.1 MB.
+- Performance & leaks: optimized chunk generation, meshing, instanced clouds, cave scratch buffers, idle/paused/hidden render skipping, 30 fps title panorama cap, HUD ring dirty check, cloud matrix throttling, early torch-light exit, and distant mob LOD.
+- Laptop preset: auto-selects a cool/quiet Laptop preset (RD 5, 75% res, MSAA Off, Fast water/clouds, Weather Off, AO Classic, 2 torch lights, 45 FPS cap, 5 ms chunk budget) on first launch for integrated/low-power GPUs.
+- Advanced Photo Mode (F2 / Pause): replaced background H.264/PCM replays with a zero-overhead studio featuring a centered 4-tab bottom dock (Presets, Camera, Framing, Grade), 8 built-in DINGLECRAFT presets ([ / ] cycle), Time: On/Off lock, 3 persistent custom slots, free-cam flight, Dutch roll, FOV zoom, time-of-day preview, body toggle, aspect crop, composition grids, 2D-canvas color grading, Preview / Show UI (H) toggle, coordinate stamp, and pinned 1x/2x PNG, WebP, or clipboard export.
+- UI, controls & saves: modernized main menu (removed r/DanDingle subreddit button), reorganized pause menu with live world status header and grouped 2-column actions, tabbed Settings (Graphics, Controls, Audio, Access & HUD), 14 rebindable keys, gamepad & touch improvements, accessibility modes, performance HUD, rotating save backups, checksum repair, undo delete, and drag-and-drop import.
+- Offline AI & architecture: diagonal A\* pathfinding, stuck watchdog, cluster resource scanning, smarter combat/building, persistent local bot memory, offline dialogue variety, JSDoc-typed ES modules (src/esm/\*.mjs), real Three.js r128 regression suite, and compat build script.
 
 ## Release 1.1 — Offline mode
 
@@ -179,35 +189,51 @@ A version appears once `npm run release` has recorded it in `tests/fixtures/ship
 
 ## v5.8 — Slow-Mo Studio
 
+*Unreleased.*
+
 - New GAME SPEED slider in the Debug Menu (1x down to 0.1x). Turn it down and the whole world runs in slow motion for capturing clean footage — and it slows and smooths your mouse look by the same amount, so when you speed the recording back up in editing it looks like normal 1x gameplay. Default is 1x, full speed.
 - Also a GUILT GHOSTS toggle: switch it off and slain mobs will not come back to haunt you, and any that are already lurking are sent packing.
 
 ## v5.7 — Hold Still
 
+*Unreleased.*
+
 - New FREEZE ALL MOBS toggle in the Debug Menu. Flip it on and every mob — pigs, zombies, bosses, all of them — stops dead where it stands: no walking, no attacking, no falling, frozen mid-stride until you switch it back off. They can still be hit and killed while frozen; they just cannot do anything about it.
 
 ## v5.6 — One Hit Wonder
+
+*Unreleased.*
 
 - New INSTANT KILL toggle in the Debug Menu. Flip it on and every hit you land drops a mob on the spot — does not matter if it is a gun, a sword, a pickaxe, an arrow, the boomerang, or your bare fist. One touch, one kill. Turn it off to go back to earning it.
 
 ## v5.5 — Quieter Toggles
 
+*Unreleased.*
+
 - Switching game mode, toggling X-Ray, and cycling the camera view (F) no longer pop a toast message on screen. The change is obvious the moment it happens, so the notifications were just noise. Everything still works exactly the same, just without the announcement.
 
 ## v5.3 — Into the Void
+
+*Unreleased.*
 
 - The AETHER has no floor, so anything that falls off an island now vanishes into the void the way it should. Mobs, skateboards, cars, boats, planes, and dropped items that tumble into the abyss poof into cloud instead of piling up invisibly at the bottom of the world. You still get bounced back to the overworld when YOU fall off. The rest is lost to the clouds.
 
 ## v5.2 — Undead Vacation
 
+*Unreleased.*
+
 - ZOMBIES and SKELETONS no longer burn in the daylight of the AETHER. The sky islands are bright, but their light does not smite the undead — the rotting and the bony can now wander the clouds in peace. Sunburn is still very much a thing back in the overworld.
 
 ## v5.1 — Mercy Settings
+
+*Unreleased.*
 
 - THE ETERNAL SNAIL now has an OFF switch, tucked in the Debug Menu with the other game rules. Flip it and he vanishes on the spot and stays gone. Flip it back if you miss him. He will not judge you. He will simply return.
 - JUMPSCARES are now OFF by default (chance-per-frame set to 0). If you want them back, the slider is right where it always was, in the Debug Menu. Existing worlds keep whatever you last set.
 
 ## v5.0 — THE BIG DINGLE
+
+*Unreleased.*
 
 - You can now craft a NUCLEAR BOMB. It is called The Big Dingle and it is a mistake by design: 4 TNT, 2 diamonds, 2 gunpowder, glowstone core. Air delivery only — craft the PROP PLANE (5 iron + glass), place it, hop in, and fly with W to throttle, A/D to bank, and your own eyes to climb: it goes where you look.
 - Right-click with the bomb while flying to let go. Then a 20 second countdown, sirens included, and then: catastrophic, unimaginable damage. A crater to the VOID — yes, through bedrock — across a huge area. Everything alive within EIGHT CHUNKS dies. The mushroom cloud is visible from everywhere and lingers for a minute and a half. The crater is permanent. It survives saving, loading, and your regret.
@@ -215,13 +241,19 @@ A version appears once `npm run release` has recorded it in `tests/fixtures/ship
 
 ## v4.2 — Snail Mobility Assessment
 
+*Unreleased.*
+
 - THE ETERNAL SNAIL has completed climbing school. He now pillar-jumps upward when you are above him, placing his own blocks beneath himself, and digs straight down when you are below. Altitude first, then the closing walk. He no longer wastes time building above you - every block he places is a step toward you, never past you.
 
 ## v4.1 — Horror, Director's Cut
 
+*Unreleased.*
+
 - Jumpscares play their in-engine sounds on every computer, so everybody gets the same fright.
 
 ## v4.0 — THE HORROR UPDATE
+
+*Unreleased.*
 
 - THE ETERNAL SNAIL is here. He is slow. He is patient. His only purpose is to touch you, and his touch is instant death. He breaks walls when he must, builds bridges when he needs to, follows you across every dimension, and if you outrun him he simply... reappears. Fifty blocks away. Walking. There is no hiding. There is no killing. There is only distance, temporarily.
 - JUMPSCARES: every single frame now has a configurable chance (default 1%) of a gnome greeting you at considerable volume, a sudden bass drop from nowhere, or THE MASCOT. All art and sounds are original and hand-made, which somehow makes it worse. The slider is in the Debug Menu: 0% for cowards, 100% for content creators.
@@ -230,6 +262,8 @@ A version appears once `npm run release` has recorded it in `tests/fixtures/ship
 - There are also things in this update we are not going to tell you about. You will know when you know.
 
 ## v3.5 — THE GRAB BAG UPDATE
+
+*Unreleased.*
 
 - LIVING BLOCKS: one in every 500 blocks does not consent to being mined. It sprouts legs, bursts into tears, and runs. You monster. (Killing it returns the block. Still a monster.)
 - FISHING: craft a rod (2 sticks, 2 string), cast into water, wait for the dip, reel within the window. Fish cook in the furnace. There is also a REVERSE FISHING ROD (rod + gunpowder, or a rare catch) which reels YOU in. We are not fixing this. It is genuinely great for water travel.
@@ -241,10 +275,14 @@ A version appears once `npm run release` has recorded it in `tests/fixtures/ship
 
 ## v3.4 — Mandatory Mantling Seminar
 
+*Unreleased.*
+
 - CLIMBING CLAWS fixed: reaching the top of a block no longer leaves you bobbing at the lip like a confused seal. Once your chest clears the edge you now pop up and over onto the ledge. Hold W, climb, arrive.
 - Hang Glider reminder, since people asked: keep it in your inventory, fall off something tall, HOLD SHIFT, steer with your face.
 
 ## v3.3 — Applied Bounce Physics
+
+*Unreleased.*
 
 - NEW BLOCK: the TRAMPOLINE. Craft it from 3 string over 3 planks, place it, and every fall becomes a bigger bounce (up to a serious amount of air). Sneak to land softly. Landing on one never hurts, even sneaking.
 - Mobs bounce too. Indefinitely. Build a zombie bounce pit. We cannot legally stop you.
@@ -252,15 +290,21 @@ A version appears once `npm run release` has recorded it in `tests/fixtures/ship
 
 ## v3.2 — Boss Attendance Review
 
+*Unreleased.*
+
 - FIXED: INFERNIS and VALKYRA sometimes clocked in, noticed you were more than 64 blocks away, and clocked straight back out — permanently. Dimension bosses now spawn only when you actually arrive, are immune to distance-despawning, and RESPAWN on every visit until you genuinely kill them. Fortresses you already looted will have their boss waiting when you return.
 - Boss kills are now recorded per-fortress and per-shrine in your save. Slaying stays slain.
 
 ## v3.1 — Ocular Upgrade Program
 
+*Unreleased.*
+
 - LASER EYES have been through the lab: the beam is now thick, white-hot with a red glow, holds steady instead of strobing, has an actual laser sound, hits for triple damage, and VAPORIZES THE FIRST BLOCK IT TOUCHES about eleven times per second. Bedrock and portals are immune. Nothing else is.
 - Yes, it is slightly overpowered. That is a design decision and we stand behind it from a safe distance.
 
 ## v3.0 — THE DIMENSIONS UPDATE
+
+*Unreleased.*
 
 - THE NETHER: a roofed hell of netherrock, soul sand, glowstone and a lava sea. Build a 4x5 OBSIDIAN frame and light it with a TORCH. Home to nether fortresses, imps, hellhogs, and INFERNIS, THE MOLTEN DUKE.
 - THE AETHER: islands in a bottomless sky. Build the frame from GLOWSTONE and pour a WATER BUCKET into it. Shrines, cherubs, and VALKYRA OF THE HIGH ISLES await. Fall off and you are returned to the overworld — from very, very high up.
@@ -271,9 +315,13 @@ A version appears once `npm run release` has recorded it in `tests/fixtures/ship
 
 ## v2.13 — The Consumer Rights Update
 
+*Unreleased.*
+
 - The Battle Pass can now be PAUSED. Click its button in the DINGLE STORE (it says PAUSE once owned) to stop the dirt deliveries; click again to resume. This is the most player-friendly battle pass in the industry and we are already regretting it.
 
 ## v2.12 — The Totally Legitimate Mining Update
+
+*Unreleased.*
 
 - NEW debug tool: X-RAY. Everything goes ghost-transparent except diamond ore, which stays solid and judgmental. Toggle it in the Debug Menu or with [ + X.
 - Geology lesson: diamonds in DINGLECRAFT spawn at a FLAT rate everywhere below y=14, so any depth from y=1 to y=13 is equally good. Branch-mine around y=6 and thank us in the comments.
@@ -281,12 +329,16 @@ A version appears once `npm run release` has recorded it in `tests/fixtures/ship
 
 ## v2.11 — The Quality of Life Update
 
+*Unreleased.*
+
 - Patch notes are now a scrollable archive of every update from here on. You are reading the archive right now. Meta.
 - NEW Settings toggle: Mouse Capture. Turn it OFF and the browser stops flashing its “press ESC to show your cursor” note entirely — you aim by moving the mouse over the game instead. (That banner belongs to your browser, not us; this is the one legal workaround.)
 - Help & Controls can no longer be escaped from. You will read the controls and you will be grateful. The Close button remains available to quitters.
 - DINGLECRAFT releases now ship as separate files per version, so last night’s build keeps working while the next one is cooking.
 
 ## v2.10 — DEEP DIRT 2D: Dirt Harder
+
+*Unreleased.*
 
 - DEEP DIRT 2D got its Big Content Patch: bigger worlds with TREES, a real hotbar (dirt/stone/wood/planks/brick/torch), CRAFTING (press C — planks, torches, brick, tool tiers), pick progression that actually speeds up mining, a gold sword, cave BATS, slime loot drops (hearts! ore!), fall damage, particles, cracking blocks, parallax hills, drifting clouds, starfields and torch glow. Collect 15 ore and craft the GOLDEN DINGLE to win.
 - Old DEEP DIRT 2D saves still load. Your dirt is safe. Your dirt was always safe.

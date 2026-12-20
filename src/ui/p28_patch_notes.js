@@ -3,17 +3,17 @@
    frozen core suite keep working, but players never see it. PATCH_LOG still feeds CHANGELOG.md (scripts/changelog.mjs)
    and the release tooling. Data-driven off GAME_VERSION so it can't drift from the shipped build. */
 const PATCH_LOG=[
- {v:GAME_VERSION,label:RELEASE_LABEL,title:'Zero-Scroll Recipe Book & Controls Polish',lines:[
+ {v:GAME_VERSION,label:RELEASE_LABEL,title:'Zero-Scroll Recipe Book & Controls Polish',date:'2026-12-20',lines:[
     'Zero-scroll Recipe Book: replaced the scrolling list with a compact 5x4 paged icon grid (20 recipes/page), Prev/Next pagination, hover ingredient preview bar with have/need counts, and Craftable/search filtering.',
-    'Controls settings polish: reorganized Settings -> Controls into Mouse & Camera (2-column sliders), Movement/Touch & Controller (live status dot), and categorized Keybindings (Movement, Inventory & World, Camera & Tools) with per-key reset buttons.',
-    'Streamlined menus: moved Full Controls Guide into Settings -> Controls and removed redundant standalone Controls buttons from the main and pause menus for cleaner 2x2 grids.',
+    'Controls settings polish: reorganized Settings → Controls into Mouse & Camera (2-column sliders), Movement/Touch & Controller (live status dot), and categorized Keybindings (Movement, Inventory & World, Camera & Tools) with per-key reset buttons.',
+    'Streamlined menus: moved Full Controls Guide into Settings → Controls and removed redundant standalone Controls buttons from the main and pause menus for cleaner 2x2 grids.',
   ]},
- {v:'7.2',label:'Release 1.2',title:'Photo Mode Dock, Presets & Recipe Book',lines:[
+ {v:'7.2',label:'Release 1.2',title:'Photo Mode Dock, Presets & Recipe Book',date:'2026-12-20',lines:[
     'Photo Mode dock: redesigned Photo Mode into a centered, zero-scroll 4-tab bottom dock (Presets, Camera, Framing, Grade) with a clickable Preview / Show UI (H) toggle and pinned capture actions.',
     'Photo Mode presets: added 8 DINGLECRAFT-tailored presets (Default, Build, Golden Hour, Cinematic, Action, Portrait, Midnight, Postcard), [ / ] quick-cycling, Time: On/Off lock, and 3 persistent custom slots.',
     'Crafting & Recipe Book: added live recipe search, Craftable-only filter, green/red ingredient counts with have/need tooltips, Clear grid button, highlighted result slot, and 2x2 inventory Recipe Book access.',
   ]},
- {v:'7.1',label:'Release 1.1',title:'OG-Only, Laptop Optimization & Advanced Photo Mode',lines:[
+ {v:'7.1',label:'Release 1.1',title:'OG-Only, Laptop Optimization & Advanced Photo Mode',date:'2026-12-20',lines:[
     'OG-only edition: removed the Hyperreal texture pack and embedded art to shrink the offline HTML bundle to ~5.1 MB.',
     'Performance & leaks: optimized chunk generation, meshing, instanced clouds, cave scratch buffers, idle/paused/hidden render skipping, 30 fps title panorama cap, HUD ring dirty check, cloud matrix throttling, early torch-light exit, and distant mob LOD.',
     'Laptop preset: auto-selects a cool/quiet Laptop preset (RD 5, 75% res, MSAA Off, Fast water/clouds, Weather Off, AO Classic, 2 torch lights, 45 FPS cap, 5 ms chunk budget) on first launch for integrated/low-power GPUs.',
