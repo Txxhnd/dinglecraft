@@ -50,6 +50,7 @@ function stampTree(blocks,x0,z0,x,z,t){
   }
 }
 
+const _colH=new Uint8Array(CH*CH),_colB=new Uint8Array(CH*CH);
 function genChunk(cx,cz){
   if(DIM==='nether')return genChunkNether(cx,cz);
   if(DIM==='aether')return genChunkAether(cx,cz);
@@ -57,23 +58,42 @@ function genChunk(cx,cz){
   const blocks=new Uint8Array(CH*WH*CH);
   const x0=cx*CH,z0=cz*CH;
   const cf=genCaveField(x0,z0);
-  for(let lx=0;lx<CH;lx++)for(let lz=0;lz<CH;lz++){
-    const wx=x0+lx,wz=z0+lz;
-    const ci=colInfo(wx,wz),h=ci.h,b=ci.b;
-    const caveLimit=(h>=SEA+1)?h:h-4;
-    for(let y=0;y<WH;y++){
-      let id=B.AIR;
-      if(y===0)id=B.BEDROCK;
-      else if(y<=h){
-        if(y>3&&y<=caveLimit&&caveSample(cf,lx,y,lz))id=(y<9?B.LAVA:B.AIR);
-        else if(y===h)id=topBlock(b,h,wx,wz);
-        else if(b===BIOME.DESERT&&y>=h-7&&y<h-3)id=B.SANDSTONE;
-        else if(y>=h-3)id=fillerBlock(b);
-        else id=stoneOrOre(wx,y,wz);
-      }else if(y<=SEA){
-        id=(b===BIOME.SNOWY&&y===SEA)?B.ICE:B.WATER;
+  for(let lx=0;lx<CH;lx++){
+    const wx=x0+lx,colOff=lx*WH*CH;
+    for(let lz=0;lz<CH;lz++){
+      const wz=z0+lz;
+      const ci=colInfo(wx,wz),h=ci.h,b=ci.b;
+      _colH[(lx<<4)|lz]=h;_colB[(lx<<4)|lz]=b;
+      const caveLimit=(h>=SEA+1)?h:h-4;
+      const fill=fillerBlock(b);
+      const topId=topBlock(b,h,wx,wz);
+      const yMax=h>SEA?h:SEA;
+      const base=colOff+lz;
+      let ocy=-1,oreId=B.STONE;
+      const ocx=wx>>1,ocz=wz>>1;
+      blocks[base]=B.BEDROCK;
+      for(let y=1;y<=yMax;y++){
+        let id;
+        if(y<=h){
+          if(y>3&&y<=caveLimit&&caveSample(cf,lx,y,lz))id=(y<9?B.LAVA:B.AIR);
+          else if(y===h)id=topId;
+          else if(b===BIOME.DESERT&&y>=h-7&&y<h-3)id=B.SANDSTONE;
+          else if(y>=h-3)id=fill;
+          else{
+            const cy=y>>1;
+            if(cy!==ocy){
+              ocy=cy;
+              oreId=stoneOrOre(wx,y,wz);
+            }else if(y===14||y===26||y===44||y===56){
+              oreId=stoneOrOre(wx,y,wz);
+            }
+            id=oreId;
+          }
+        }else{
+          id=(b===BIOME.SNOWY&&y===SEA)?B.ICE:B.WATER;
+        }
+        blocks[base+y*CH]=id;
       }
-      blocks[bidx(lx,y,lz)]=id;
     }
   }
   /* trees (with 3-block margin so canopies cross chunk borders) */
@@ -82,24 +102,28 @@ function genChunk(cx,cz){
     if(t)stampTree(blocks,x0,z0,wx,wz,t);
   }
   /* small plants, cactus */
-  for(let lx=0;lx<CH;lx++)for(let lz=0;lz<CH;lz++){
-    const wx=x0+lx,wz=z0+lz;
-    const ci=colInfo(wx,wz),h=ci.h;
-    if(h+1>=WH)continue;
-    const top=blocks[bidx(lx,h,lz)],above=blocks[bidx(lx,h+1,lz)];
-    if(above!==B.AIR)continue;
-    if(ci.b===BIOME.DESERT&&top===B.SAND){
-      if(h2(wx,wz,SEED+1212)<.01){
-        const ch_=2+((h2(wx,wz,SEED+1313)*2)|0);
-        for(let i=1;i<=ch_&&h+i<WH;i++)blocks[bidx(lx,h+i,lz)]=B.CACTUS;
-      }else{const f=bioFlower(ci.b,top,h,wx,wz);if(f)blocks[bidx(lx,h+1,lz)]=f;}
-    }else if(top===B.GRASS){
-      const r=h2(wx,wz,SEED+606);
-      if(r<.09)blocks[bidx(lx,h+1,lz)]=B.TALLGRASS;
-      else if(r<.105)blocks[bidx(lx,h+1,lz)]=B.FLOWER_Y;
-      else if(r<.12)blocks[bidx(lx,h+1,lz)]=B.FLOWER_R;
-      else{const f=bioFlower(ci.b,top,h,wx,wz);if(f)blocks[bidx(lx,h+1,lz)]=f;}
-    }else if(top===B.SNOWGRASS||top===B.SAND){const f=bioFlower(ci.b,top,h,wx,wz);if(f)blocks[bidx(lx,h+1,lz)]=f;}
+  for(let lx=0;lx<CH;lx++){
+    const wx=x0+lx,colOff=lx*WH*CH;
+    for(let lz=0;lz<CH;lz++){
+      const wz=z0+lz;
+      const ci=(lx<<4)|lz,h=_colH[ci],b=_colB[ci];
+      if(h+1>=WH)continue;
+      const base=colOff+lz;
+      const top=blocks[base+h*CH],above=blocks[base+(h+1)*CH];
+      if(above!==B.AIR)continue;
+      if(b===BIOME.DESERT&&top===B.SAND){
+        if(h2(wx,wz,SEED+1212)<.01){
+          const ch_=2+((h2(wx,wz,SEED+1313)*2)|0);
+          for(let i=1;i<=ch_&&h+i<WH;i++)blocks[base+(h+i)*CH]=B.CACTUS;
+        }else{const f=bioFlower(b,top,h,wx,wz);if(f)blocks[base+(h+1)*CH]=f;}
+      }else if(top===B.GRASS){
+        const r=h2(wx,wz,SEED+606);
+        if(r<.09)blocks[base+(h+1)*CH]=B.TALLGRASS;
+        else if(r<.105)blocks[base+(h+1)*CH]=B.FLOWER_Y;
+        else if(r<.12)blocks[base+(h+1)*CH]=B.FLOWER_R;
+        else{const f=bioFlower(b,top,h,wx,wz);if(f)blocks[base+(h+1)*CH]=f;}
+      }else if(top===B.SNOWGRASS||top===B.SAND){const f=bioFlower(b,top,h,wx,wz);if(f)blocks[base+(h+1)*CH]=f;}
+    }
   }
   /* alien villages */
   stampVillages(blocks,x0,z0);

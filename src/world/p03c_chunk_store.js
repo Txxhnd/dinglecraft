@@ -10,25 +10,29 @@ function createChunk(cx,cz){
   const bl=genChunk(cx,cz);
   let ed=chunkEdits.get(k);
   if(!ed){ed=new Map();chunkEdits.set(k,ed);}
-  for(const [lk,id] of ed){
-    const p=lk.split(',');
-    bl[bidx(+p[0],+p[1],+p[2])]=id;
-  }
-  for(const [lk,id] of ed){
-    if(id!==B.FLOWER_R&&id!==B.FLOWER_Y&&id!==B.TALLGRASS&&id!==B.CACTUS)continue;
-    const p=lk.split(',');
-    if(+p[1]>0&&bl[bidx(+p[0],+p[1]-1,+p[2])]===B.LAWN)
-      LWN.set(bkey(cx*CH+ +p[0],+p[1],cz*CH+ +p[2]),{p:id,cd:0});
+  if(ed.size){
+    for(const [lk,id] of ed){
+      const p=lk.split(',');
+      const lx=+p[0],y=+p[1],lz=+p[2];
+      bl[bidx(lx,y,lz)]=id;
+    }
+    for(const [lk,id] of ed){
+      if(id!==B.FLOWER_R&&id!==B.FLOWER_Y&&id!==B.TALLGRASS&&id!==B.CACTUS)continue;
+      const p=lk.split(',');
+      if(+p[1]>0&&bl[bidx(+p[0],+p[1]-1,+p[2])]===B.LAWN)
+        LWN.set(bkey(cx*CH+ +p[0],+p[1],cz*CH+ +p[2]),{p:id,cd:0});
+    }
   }
   applyCraters(bl,ed,cx,cz);
   const ch={bl,cx,cz,dirty:true,meshes:null,edits:ed};
   chunks.set(k,ch);
+  _ucPending=true;
   markDirty(cx-1,cz);markDirty(cx+1,cz);markDirty(cx,cz-1);markDirty(cx,cz+1);
   return ch;
 }
 function markDirty(cx,cz){
   const ch=chunks.get(ckey(cx,cz));
-  if(ch)ch.dirty=true;
+  if(ch&&!ch.dirty){ch.dirty=true;_ucPending=true;}
 }
 function chunkAt(x,z){
   return chunks.get(ckey(Math.floor(x/CH),Math.floor(z/CH)));
@@ -61,7 +65,7 @@ function setBlock(x,y,z,id){
     const py=DEFS[old].door.half?y-1:y+1;
     if(isDoorId(getBlock(x,py,z)))setBlock(x,py,z,B.AIR);
   }
-  ch.dirty=true;
+  ch.dirty=true;_ucPending=true;
   if(id===B.WATER)flowAround(x,y,z);
   else if(id===B.AIR&&old!==B.AIR)flowPush(x,y,z);
   if(id===B.TCORE)TITQ.push({x,y,z,t:2.2,pT:0});

@@ -58,12 +58,20 @@ function mobFace(mt){
   }
   MOBFACE[mt]=c;return c;
 }
+const MOBBOXGEO=new Map();
+const MOBFACETEX=new WeakMap();
 function boxMesh(w,h,d,col,face){
-  const g=new THREE.BoxGeometry(w,h,d);
+  const gk=w+'_'+h+'_'+d;
+  let g=MOBBOXGEO.get(gk);
+  if(!g){g=new THREE.BoxGeometry(w,h,d);MOBBOXGEO.set(gk,g);}
   const m=new THREE.MeshLambertMaterial({color:col});
   if(!face)return new THREE.Mesh(g,m);
-  const tx=new THREE.CanvasTexture(face);
-  tx.magFilter=THREE.NearestFilter;tx.minFilter=THREE.NearestFilter;
+  let tx=MOBFACETEX.get(face);
+  if(!tx){
+    tx=new THREE.CanvasTexture(face);
+    tx.magFilter=THREE.NearestFilter;tx.minFilter=THREE.NearestFilter;
+    MOBFACETEX.set(face,tx);
+  }
   const fm=new THREE.MeshLambertMaterial({map:tx});
   /* +z face gets the face texture */
   return new THREE.Mesh(g,[m,m,m,m,fm,m]);

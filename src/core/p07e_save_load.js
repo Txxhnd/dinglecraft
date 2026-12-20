@@ -102,6 +102,7 @@ function resetWorld(){
   closeModal(true);
   for(const ch of chunks.values())disposeChunkMeshes(ch);
   chunks.clear();chunkEdits.clear();blockEnts.clear();torches.clear();COLM.clear();
+  _ucPending=true;_ucPcx=1e9;_ucPcz=1e9;
   crReset();
   initMarket();
   VSEEN.clear();VLAY.clear();VPEND.length=0;VB=null;

@@ -6,6 +6,16 @@ function removeEnt(e){
   if(e.pdisp)mpDispose(e);
   e.dead=true;
   if(e.mesh){scene.remove(e.mesh);}
+  if(e.mats&&e.mats.length){
+    const seen=new Set();
+    for(let i=0;i<e.mats.length;i++){
+      const m=e.mats[i];
+      if(!m||seen.has(m)||m===matOp||m===matCut||m===matWat)continue;
+      seen.add(m);
+      if(typeof m.dispose==='function')m.dispose();
+    }
+    e.mats=null;
+  }
   if(e.hrM){hrFree(e.hrM);e.hrM=null;}
 }
 function pruneEnts(){

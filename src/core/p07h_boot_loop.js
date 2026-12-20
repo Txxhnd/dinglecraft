@@ -1,5 +1,5 @@
 /* ----- boot + main loop ----- */
-let autoT=0,lastT=0;
+let autoT=0,lastT=0,_lastVig=-1,_lastWov=-1;
 function boot(){
   renderer=new THREE.WebGLRenderer({canvas:$('gl'),antialias:false});
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
@@ -65,8 +65,10 @@ function frame(t){
     drawDebug(dt);
     tickAgHud(dt);
     hudLayout();   /* toasts clear of menus, F3 and the player list clear of the HUD (p06e) */
-    $('vignette').style.opacity=clamp(hurtFlash*2,0,0.55)+(P.hp<=4&&P.mode==='s'?0.12:0);
-    $('waterov').style.opacity=P.eyeWater?(TP.hr&&HRL.on?0.12:0.35):0;
+    const vig=clamp(hurtFlash*2,0,0.55)+(P.hp<=4&&P.mode==='s'?0.12:0);
+    if(vig!==_lastVig){_lastVig=vig;$('vignette').style.opacity=vig;}
+    const wov=P.eyeWater?(TP.hr&&HRL.on?0.12:0.35):0;
+    if(wov!==_lastWov){_lastWov=wov;$('waterov').style.opacity=wov;}
     if(TP.hr&&HRL.on)hrRender();
     else if(SHD.on&&SHD.rt){
       renderer.setRenderTarget(SHD.rt);renderer.render(scene,camera);

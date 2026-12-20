@@ -37,81 +37,185 @@ function faceVisible(id,nid){
 function newBuf(){return {p:[],n:[],u:[],c:[],ix:[],vc:0};}
 function addQuad(b,x,y,z,F,uvr,br,lower){
   const u0=uvr[0],v0=uvr[1],u1=uvr[2],v1=uvr[3];
-  const uvs=[[u0,v0],[u1,v0],[u1,v1],[u0,v1]];
-  for(let i=0;i<4;i++){
-    const V=F.verts[i];
-    b.p.push(x+V[0],y+V[1]-(V[1]===1?lower:0),z+V[2]);
-    b.n.push(F.n[0],F.n[1],F.n[2]);
-    b.u.push(uvs[i][0],uvs[i][1]);
-    b.c.push(br[i],br[i],br[i]);
-  }
+  const V0=F.verts[0],V1=F.verts[1],V2=F.verts[2],V3=F.verts[3];
+  const nx=F.n[0],ny=F.n[1],nz=F.n[2];
+  const b0=br[0],b1=br[1],b2=br[2],b3=br[3];
+  const p=b.p,n=b.n,u=b.u,c=b.c,ix=b.ix;
+  p.push(
+    x+V0[0],y+V0[1]-(V0[1]===1?lower:0),z+V0[2],
+    x+V1[0],y+V1[1]-(V1[1]===1?lower:0),z+V1[2],
+    x+V2[0],y+V2[1]-(V2[1]===1?lower:0),z+V2[2],
+    x+V3[0],y+V3[1]-(V3[1]===1?lower:0),z+V3[2]);
+  n.push(nx,ny,nz,nx,ny,nz,nx,ny,nz,nx,ny,nz);
+  u.push(u0,v0,u1,v0,u1,v1,u0,v1);
+  c.push(b0,b0,b0,b1,b1,b1,b2,b2,b2,b3,b3,b3);
   const s=b.vc;
-  if(br[0]+br[2]<=br[1]+br[3])b.ix.push(s,s+1,s+2,s,s+2,s+3);
-  else b.ix.push(s+1,s+2,s+3,s+1,s+3,s);
+  if(b0+b2<=b1+b3)ix.push(s,s+1,s+2,s,s+2,s+3);
+  else ix.push(s+1,s+2,s+3,s+1,s+3,s);
+  b.vc+=4;
+}
+function addQuadFast(b,x,y,z,F,uvr,b0,b1,b2,b3,lower){
+  const u0=uvr[0],v0=uvr[1],u1=uvr[2],v1=uvr[3];
+  const V0=F.verts[0],V1=F.verts[1],V2=F.verts[2],V3=F.verts[3];
+  const nx=F.n[0],ny=F.n[1],nz=F.n[2];
+  const p=b.p,n=b.n,u=b.u,c=b.c,ix=b.ix;
+  p.push(
+    x+V0[0],y+V0[1]-(V0[1]===1?lower:0),z+V0[2],
+    x+V1[0],y+V1[1]-(V1[1]===1?lower:0),z+V1[2],
+    x+V2[0],y+V2[1]-(V2[1]===1?lower:0),z+V2[2],
+    x+V3[0],y+V3[1]-(V3[1]===1?lower:0),z+V3[2]);
+  n.push(nx,ny,nz,nx,ny,nz,nx,ny,nz,nx,ny,nz);
+  u.push(u0,v0,u1,v0,u1,v1,u0,v1);
+  c.push(b0,b0,b0,b1,b1,b1,b2,b2,b2,b3,b3,b3);
+  const s=b.vc;
+  if(b0+b2<=b1+b3)ix.push(s,s+1,s+2,s,s+2,s+3);
+  else ix.push(s+1,s+2,s+3,s+1,s+3,s);
   b.vc+=4;
 }
 function addCross(b,x,y,z,d){
   const uvr=tileUV(d._t.side);
   const u0=uvr[0],v0=uvr[1],u1=uvr[2],v1=uvr[3];
-  const quads=[
-    [[x+.12,y,z+.12],[x+.88,y,z+.88],[x+.88,y+1,z+.88],[x+.12,y+1,z+.12]],
-    [[x+.88,y,z+.12],[x+.12,y,z+.88],[x+.12,y+1,z+.88],[x+.88,y+1,z+.12]]];
-  for(const q of quads){
-    const uvs=[[u0,v0],[u1,v0],[u1,v1],[u0,v1]];
-    for(let i=0;i<4;i++){
-      b.p.push(q[i][0],q[i][1],q[i][2]);
-      b.n.push(0,1,0);
-      b.u.push(uvs[i][0],uvs[i][1]);
-      b.c.push(.92,.92,.92);
-    }
-    const s=b.vc;
-    b.ix.push(s,s+1,s+2,s,s+2,s+3);
-    b.vc+=4;
-  }
+  const p=b.p,n=b.n,u=b.u,c=b.c,ix=b.ix;
+  let s=b.vc;
+  p.push(x+.12,y,z+.12,x+.88,y,z+.88,x+.88,y+1,z+.88,x+.12,y+1,z+.12);
+  n.push(0,1,0,0,1,0,0,1,0,0,1,0);
+  u.push(u0,v0,u1,v0,u1,v1,u0,v1);
+  c.push(.92,.92,.92,.92,.92,.92,.92,.92,.92,.92,.92,.92);
+  ix.push(s,s+1,s+2,s,s+2,s+3);
+  s+=4;
+  p.push(x+.88,y,z+.12,x+.12,y,z+.88,x+.12,y+1,z+.88,x+.88,y+1,z+.12);
+  n.push(0,1,0,0,1,0,0,1,0,0,1,0);
+  u.push(u0,v0,u1,v0,u1,v1,u0,v1);
+  c.push(.92,.92,.92,.92,.92,.92,.92,.92,.92,.92,.92,.92);
+  ix.push(s,s+1,s+2,s,s+2,s+3);
+  b.vc=s+4;
+}
+/* fast typed-array scratch buffer for opaque/water chunk faces (reused across meshChunk calls) */
+function makeTBuf(cap){return {p:new Float32Array(cap*12),n:new Float32Array(cap*12),u:new Float32Array(cap*8),c:new Float32Array(cap*12),ix:new Uint32Array(cap*6),vc:0,cap};}
+function growTBuf(b){
+  const nc=b.cap*2;
+  const np=new Float32Array(nc*12),nn=new Float32Array(nc*12),nu=new Float32Array(nc*8),nco=new Float32Array(nc*12),nix=new Uint32Array(nc*6);
+  np.set(b.p);nn.set(b.n);nu.set(b.u);nco.set(b.c);nix.set(b.ix);
+  b.p=np;b.n=nn;b.u=nu;b.c=nco;b.ix=nix;b.cap=nc;
+}
+const _tOp=makeTBuf(4096),_tWat=makeTBuf(1024);
+function addQuadT(b,x,y,z,F,uvr,b0,b1,b2,b3,lower){
+  if((b.vc>>2)>=b.cap)growTBuf(b);
+  const s=b.vc,p3=s*3,u2=s*2,i6=(s>>2)*6;
+  const u0=uvr[0],v0=uvr[1],u1=uvr[2],v1=uvr[3];
+  const V=F.verts,V0=V[0],V1=V[1],V2=V[2],V3=V[3];
+  const nx=F.n[0],ny=F.n[1],nz=F.n[2];
+  const p=b.p,n=b.n,u=b.u,c=b.c,ix=b.ix;
+  p[p3]=x+V0[0];p[p3+1]=y+V0[1]-(V0[1]===1?lower:0);p[p3+2]=z+V0[2];
+  p[p3+3]=x+V1[0];p[p3+4]=y+V1[1]-(V1[1]===1?lower:0);p[p3+5]=z+V1[2];
+  p[p3+6]=x+V2[0];p[p3+7]=y+V2[1]-(V2[1]===1?lower:0);p[p3+8]=z+V2[2];
+  p[p3+9]=x+V3[0];p[p3+10]=y+V3[1]-(V3[1]===1?lower:0);p[p3+11]=z+V3[2];
+  n[p3]=nx;n[p3+1]=ny;n[p3+2]=nz;n[p3+3]=nx;n[p3+4]=ny;n[p3+5]=nz;
+  n[p3+6]=nx;n[p3+7]=ny;n[p3+8]=nz;n[p3+9]=nx;n[p3+10]=ny;n[p3+11]=nz;
+  u[u2]=u0;u[u2+1]=v0;u[u2+2]=u1;u[u2+3]=v0;u[u2+4]=u1;u[u2+5]=v1;u[u2+6]=u0;u[u2+7]=v1;
+  c[p3]=b0;c[p3+1]=b0;c[p3+2]=b0;c[p3+3]=b1;c[p3+4]=b1;c[p3+5]=b1;
+  c[p3+6]=b2;c[p3+7]=b2;c[p3+8]=b2;c[p3+9]=b3;c[p3+10]=b3;c[p3+11]=b3;
+  if(b0+b2<=b1+b3){ix[i6]=s;ix[i6+1]=s+1;ix[i6+2]=s+2;ix[i6+3]=s;ix[i6+4]=s+2;ix[i6+5]=s+3;}
+  else{ix[i6]=s+1;ix[i6+1]=s+2;ix[i6+2]=s+3;ix[i6+3]=s+1;ix[i6+4]=s+3;ix[i6+5]=s;}
+  b.vc=s+4;
+}
+function sliceTBuf(t){
+  const v=t.vc;
+  if(!v)return {p:[],n:[],u:[],c:[],ix:[],vc:0};
+  return {p:t.p.slice(0,v*3),n:t.n.slice(0,v*3),u:t.u.slice(0,v*2),c:t.c.slice(0,v*3),ix:t.ix.slice(0,(v>>2)*6),vc:v};
 }
 function meshChunk(ch){
-  const bl=ch.bl,x0=ch.cx*CH,z0=ch.cz*CH;
-  const bufs={op:newBuf(),cut:newBuf(),wat:newBuf()};
+  const bl=ch.bl,cx=ch.cx,cz=ch.cz,x0=cx*CH,z0=cz*CH;
+  const chN=chunks.get(ckey(cx,cz-1)),blN=chN?chN.bl:null;
+  const chS=chunks.get(ckey(cx,cz+1)),blS=chS?chS.bl:null;
+  const chW=chunks.get(ckey(cx-1,cz)),blW=chW?chW.bl:null;
+  const chE=chunks.get(ckey(cx+1,cz)),blE=chE?chE.bl:null;
+  _tOp.vc=0;_tWat.vc=0;
+  const opJ=newBuf(),cutJ=newBuf();
+  const bufs={op:opJ,cut:cutJ,wat:null};
   const gb=(x,y,z)=>{
     if(y<0)return B.BEDROCK;
     if(y>=WH)return B.AIR;
-    if(x>=0&&x<CH&&z>=0&&z<CH)return bl[bidx(x,y,z)];
+    if(x>=0&&x<CH&&z>=0&&z<CH)return bl[(x*WH+y)*CH+z];
+    if(x<0&&z>=0&&z<CH)return blW?blW[((x+CH)*WH+y)*CH+z]:0;
+    if(x>=CH&&z>=0&&z<CH)return blE?blE[((x-CH)*WH+y)*CH+z]:0;
+    if(z<0&&x>=0&&x<CH)return blN?blN[(x*WH+y)*CH+(z+CH)]:0;
+    if(z>=CH&&x>=0&&x<CH)return blS?blS[(x*WH+y)*CH+(z-CH)]:0;
     return getBlock(x0+x,y,z0+z);
   };
-  for(let lx=0;lx<CH;lx++)for(let lz=0;lz<CH;lz++)for(let y=0;y<WH;y++){
-    const id=bl[bidx(lx,y,lz)];
-    if(id===B.AIR)continue;
-    const d=DEFS[id];
-    if(d.bed){addBed(bufs.cut,lx,y,lz);continue;}
-    if(d.crm&&crMesh(bufs,lx,y,lz,d,gb,ch))continue;
-    if(d.pcord){piCordMesh(bufs.cut,lx,y,lz,gb,d);continue;}
-    if(d.rail){addRail(bufs.cut,lx,y,lz,gb);continue;}
-    if(d.railup){addRailUp(bufs.cut,lx,y,lz,d);continue;}
-    if(d.ramp){addRamp(bufs.cut,lx,y,lz,d);continue;}
-    if(d.door){addDoor(bufs.cut,lx,y,lz,d);continue;}
-    if(d.wt){addWallTorch(bufs.cut,lx,y,lz,d);continue;}
-    if(d.cross){addCross(bufs.cut,lx,y,lz,d);continue;}
-    for(let f=0;f<6;f++){
-      const F=FACES[f];
-      const nid=gb(lx+F.n[0],y+F.n[1],lz+F.n[2]);
-      if(!faceVisible(id,nid))continue;
-      const ti=f===0?d._t.top:(f===1?d._t.bot:d._t.side);
-      const br=[0,0,0,0];
-      for(let v=0;v<4;v++){
-        let ao=3;
-        if(d.bucket==='op'){
-          const A=F.ao[v];
-          const s1=DEFS[gb(lx+A[0][0],y+A[0][1],lz+A[0][2])].opq?1:0;
-          const s2=DEFS[gb(lx+A[1][0],y+A[1][1],lz+A[1][2])].opq?1:0;
-          const cc=DEFS[gb(lx+A[2][0],y+A[2][1],lz+A[2][2])].opq?1:0;
-          ao=(s1&&s2)?0:3-(s1+s2+cc);
+  const STR_X=WH*CH;
+  for(let lx=0;lx<CH;lx++){
+    const lxOff=lx*STR_X,inX=lx>0&&lx<CH-1;
+    for(let lz=0;lz<CH;lz++){
+      const colBase=lxOff+lz,inXZ=inX&&lz>0&&lz<CH-1;
+      for(let y=0;y<WH;y++){
+        const idx=colBase+y*CH,id=bl[idx];
+        if(id===0)continue;
+        const d=DEFS[id];
+        if(d.bed){addBed(cutJ,lx,y,lz);continue;}
+        if(d.crm&&crMesh(bufs,lx,y,lz,d,gb,ch))continue;
+        if(d.pcord){piCordMesh(cutJ,lx,y,lz,gb,d);continue;}
+        if(d.rail){addRail(cutJ,lx,y,lz,gb);continue;}
+        if(d.railup){addRailUp(cutJ,lx,y,lz,d);continue;}
+        if(d.ramp){addRamp(cutJ,lx,y,lz,d);continue;}
+        if(d.door){addDoor(cutJ,lx,y,lz,d);continue;}
+        if(d.wt){addWallTorch(cutJ,lx,y,lz,d);continue;}
+        if(d.cross){addCross(cutJ,lx,y,lz,d);continue;}
+        const bkt=d.bucket,isOp=bkt==='op',isWat=bkt==='wat',interior=inXZ&&y>0&&y<WH-1;
+        for(let f=0;f<6;f++){
+          const F=FACES[f],fn=F.n;
+          const nid=interior?bl[idx+fn[0]*STR_X+fn[1]*CH+fn[2]]:gb(lx+fn[0],y+fn[1],lz+fn[2]);
+          if(nid===id&&d.cullSame)continue;
+          if(DEFS[nid].opq)continue;
+          if(isWat&&nid===B.WATER)continue;
+          const ti=f===0?d._t.top:(f===1?d._t.bot:d._t.side);
+          const sh=F.sh;
+          let b0=sh,b1=sh,b2=sh,b3=sh;
+          if(isOp){
+            const ao=F.ao,k=.45,s=.55/3;
+            let A=ao[0],a0,a1,a2;
+            if(interior){
+              a0=DEFS[bl[idx+A[0][0]*STR_X+A[0][1]*CH+A[0][2]]].opq?1:0;
+              a1=DEFS[bl[idx+A[1][0]*STR_X+A[1][1]*CH+A[1][2]]].opq?1:0;
+              a2=DEFS[bl[idx+A[2][0]*STR_X+A[2][1]*CH+A[2][2]]].opq?1:0;
+              b0=sh*(k+s*((a0&&a1)?0:3-(a0+a1+a2)));
+              A=ao[1];a0=DEFS[bl[idx+A[0][0]*STR_X+A[0][1]*CH+A[0][2]]].opq?1:0;a1=DEFS[bl[idx+A[1][0]*STR_X+A[1][1]*CH+A[1][2]]].opq?1:0;a2=DEFS[bl[idx+A[2][0]*STR_X+A[2][1]*CH+A[2][2]]].opq?1:0;
+              b1=sh*(k+s*((a0&&a1)?0:3-(a0+a1+a2)));
+              A=ao[2];a0=DEFS[bl[idx+A[0][0]*STR_X+A[0][1]*CH+A[0][2]]].opq?1:0;a1=DEFS[bl[idx+A[1][0]*STR_X+A[1][1]*CH+A[1][2]]].opq?1:0;a2=DEFS[bl[idx+A[2][0]*STR_X+A[2][1]*CH+A[2][2]]].opq?1:0;
+              b2=sh*(k+s*((a0&&a1)?0:3-(a0+a1+a2)));
+              A=ao[3];a0=DEFS[bl[idx+A[0][0]*STR_X+A[0][1]*CH+A[0][2]]].opq?1:0;a1=DEFS[bl[idx+A[1][0]*STR_X+A[1][1]*CH+A[1][2]]].opq?1:0;a2=DEFS[bl[idx+A[2][0]*STR_X+A[2][1]*CH+A[2][2]]].opq?1:0;
+              b3=sh*(k+s*((a0&&a1)?0:3-(a0+a1+a2)));
+            }else{
+              a0=DEFS[gb(lx+A[0][0],y+A[0][1],lz+A[0][2])].opq?1:0;a1=DEFS[gb(lx+A[1][0],y+A[1][1],lz+A[1][2])].opq?1:0;a2=DEFS[gb(lx+A[2][0],y+A[2][1],lz+A[2][2])].opq?1:0;
+              b0=sh*(k+s*((a0&&a1)?0:3-(a0+a1+a2)));
+              A=ao[1];a0=DEFS[gb(lx+A[0][0],y+A[0][1],lz+A[0][2])].opq?1:0;a1=DEFS[gb(lx+A[1][0],y+A[1][1],lz+A[1][2])].opq?1:0;a2=DEFS[gb(lx+A[2][0],y+A[2][1],lz+A[2][2])].opq?1:0;
+              b1=sh*(k+s*((a0&&a1)?0:3-(a0+a1+a2)));
+              A=ao[2];a0=DEFS[gb(lx+A[0][0],y+A[0][1],lz+A[0][2])].opq?1:0;a1=DEFS[gb(lx+A[1][0],y+A[1][1],lz+A[1][2])].opq?1:0;a2=DEFS[gb(lx+A[2][0],y+A[2][1],lz+A[2][2])].opq?1:0;
+              b2=sh*(k+s*((a0&&a1)?0:3-(a0+a1+a2)));
+              A=ao[3];a0=DEFS[gb(lx+A[0][0],y+A[0][1],lz+A[0][2])].opq?1:0;a1=DEFS[gb(lx+A[1][0],y+A[1][1],lz+A[1][2])].opq?1:0;a2=DEFS[gb(lx+A[2][0],y+A[2][1],lz+A[2][2])].opq?1:0;
+              b3=sh*(k+s*((a0&&a1)?0:3-(a0+a1+a2)));
+            }
+          }
+          const lower=(isWat&&f===0&&(y+1<WH?bl[idx+CH]:0)!==B.WATER)?.12:0;
+          if(isOp)addQuadT(_tOp,lx,y,lz,F,tileUV(ti),b0,b1,b2,b3,lower);
+          else if(isWat)addQuadT(_tWat,lx,y,lz,F,tileUV(ti),b0,b1,b2,b3,lower);
+          else addQuadFast(cutJ,lx,y,lz,F,tileUV(ti),b0,b1,b2,b3,lower);
         }
-        br[v]=F.sh*(.45+.55*(ao/3));
       }
-      const lower=(id===B.WATER&&f===0&&gb(lx,y+1,lz)!==B.WATER)?.12:0;
-      addQuad(bufs[d.bucket],lx,y,lz,F,tileUV(ti),br,lower);
     }
   }
+  const opOut=sliceTBuf(_tOp);
+  if(opJ.vc){
+    /* merge any rare crMesh opaque geometry appended to opJ */
+    const mp=new Float32Array(opOut.p.length+opJ.p.length);mp.set(opOut.p);mp.set(opJ.p,opOut.p.length);
+    const mn=new Float32Array(opOut.n.length+opJ.n.length);mn.set(opOut.n);mn.set(opJ.n,opOut.n.length);
+    const mu=new Float32Array(opOut.u.length+opJ.u.length);mu.set(opOut.u);mu.set(opJ.u,opOut.u.length);
+    const mc=new Float32Array(opOut.c.length+opJ.c.length);mc.set(opOut.c);mc.set(opJ.c,opOut.c.length);
+    const off=opOut.vc,mix=new Uint32Array(opOut.ix.length+opJ.ix.length);mix.set(opOut.ix);
+    for(let i=0;i<opJ.ix.length;i++)mix[opOut.ix.length+i]=opJ.ix[i]+off;
+    opOut.p=mp;opOut.n=mn;opOut.u=mu;opOut.c=mc;opOut.ix=mix;opOut.vc=off+opJ.vc;
+  }
+  bufs.op=opOut;bufs.wat=sliceTBuf(_tWat);
   return bufs;
 }
 function disposeChunkMeshes(ch){
@@ -145,25 +249,38 @@ function applyMesh(ch,bufs){
   if(TP.hr)tpEmit('mesh',ch);
 }
 let RD=8;
+const _need=[];
+let _ucPcx=1e9,_ucPcz=1e9,_ucRD=-1,_ucDim='',_ucPending=true;
 function updateChunks(){
-  const t0=performance.now();
   const pcx=Math.floor(P.x/CH),pcz=Math.floor(P.z/CH);
-  const need=[];
-  for(let dx=-RD;dx<=RD;dx++)for(let dz=-RD;dz<=RD;dz++){
-    const ch=chunks.get(ckey(pcx+dx,pcz+dz));
-    if(!ch||ch.dirty)need.push([dx*dx+dz*dz,pcx+dx,pcz+dz]);
-  }
-  need.sort((a,b)=>a[0]-b[0]);
-  for(const nd of need){
-    if(performance.now()-t0>8)break;
-    let ch=chunks.get(ckey(nd[1],nd[2]));
-    if(!ch)ch=createChunk(nd[1],nd[2]);
-    if(ch.dirty)applyMesh(ch,meshChunk(ch));
+  const moved=pcx!==_ucPcx||pcz!==_ucPcz||RD!==_ucRD||DIM!==_ucDim;
+  if(moved||_ucPending){
+    const t0=performance.now();
+    _ucPcx=pcx;_ucPcz=pcz;_ucRD=RD;_ucDim=DIM;
+    _need.length=0;
+    for(let dx=-RD;dx<=RD;dx++){
+      const cx=pcx+dx,dx2=dx*dx;
+      for(let dz=-RD;dz<=RD;dz++){
+        const cz=pcz+dz;
+        const ch=chunks.get(ckey(cx,cz));
+        if(!ch||ch.dirty)_need.push([dx2+dz*dz,cx,cz]);
+      }
+    }
+    if(_need.length>1)_need.sort((a,b)=>a[0]-b[0]);
+    let builtAll=true;
+    for(let i=0;i<_need.length;i++){
+      if(performance.now()-t0>8){builtAll=false;break;}
+      const nd=_need[i];
+      let ch=chunks.get(ckey(nd[1],nd[2]));
+      if(!ch)ch=createChunk(nd[1],nd[2]);
+      if(ch.dirty)applyMesh(ch,meshChunk(ch));
+    }
+    _ucPending=!builtAll;
   }
   if(frameCount%180===0){
     for(const [k,ch] of chunks){
       if(Math.max(Math.abs(ch.cx-pcx),Math.abs(ch.cz-pcz))>RD+2){
-        if(AG_ACTIVE&&ticketHeld(k)){if(ch.meshes){disposeChunkMeshes(ch);}ch.dirty=true;continue;}
+        if(AG_ACTIVE&&ticketHeld(k)){if(ch.meshes){disposeChunkMeshes(ch);}ch.dirty=true;_ucPending=true;continue;}
         disposeChunkMeshes(ch);
         chunks.delete(k);
       }

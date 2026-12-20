@@ -28,7 +28,8 @@ function terrainInfo(x,z){
   return {h,b};
 }
 function colInfo(x,z){
-  const k=x+','+z;let v=COLM.get(k);
+  const k=(x>=-16384&&x<16384&&z>=-16384&&z<16384)?(((x+16384)<<15)|(z+16384)):x+','+z;
+  let v=COLM.get(k);
   if(v)return v;
   v=terrainInfo(x,z);
   if(COLM.size>60000)COLM.clear();
@@ -87,17 +88,27 @@ function genCaveField(x0,z0){
   return {f1,f2,NX,NY,NZ};
 }
 function caveSample(cf,lx,y,lz){
-  const gx=lx/4,gy=y/4,gz=lz/4;
+  const gx=lx*0.25,gy=y*0.25,gz=lz*0.25;
   const x0=gx|0,y0=gy|0,z0=gz|0;
   const tx=gx-x0,ty=gy-y0,tz=gz-z0;
-  const x1=Math.min(x0+1,cf.NX-1),y1=Math.min(y0+1,cf.NY-1),z1=Math.min(z0+1,cf.NZ-1);
-  function tri(f){
-    const S=(xx,yy,zz)=>f[(xx*cf.NY+yy)*cf.NZ+zz];
-    const a=lerp(S(x0,y0,z0),S(x1,y0,z0),tx),b=lerp(S(x0,y1,z0),S(x1,y1,z0),tx);
-    const c=lerp(S(x0,y0,z1),S(x1,y0,z1),tx),d=lerp(S(x0,y1,z1),S(x1,y1,z1),tx);
-    return lerp(lerp(a,b,ty),lerp(c,d,ty),tz);
-  }
-  return Math.abs(tri(cf.f1)-.5)<.062&&Math.abs(tri(cf.f2)-.5)<.062;
+  const ny=cf.NY,nz=cf.NZ;
+  const x1=x0+1<cf.NX?x0+1:cf.NX-1;
+  const y1=y0+1<ny?y0+1:ny-1;
+  const z1=z0+1<nz?z0+1:nz-1;
+  const i000=(x0*ny+y0)*nz+z0,i100=(x1*ny+y0)*nz+z0;
+  const i010=(x0*ny+y1)*nz+z0,i110=(x1*ny+y1)*nz+z0;
+  const i001=(x0*ny+y0)*nz+z1,i101=(x1*ny+y0)*nz+z1;
+  const i011=(x0*ny+y1)*nz+z1,i111=(x1*ny+y1)*nz+z1;
+  const f1=cf.f1;
+  const a1=f1[i000]+(f1[i100]-f1[i000])*tx,b1=f1[i010]+(f1[i110]-f1[i010])*tx;
+  const c1=f1[i001]+(f1[i101]-f1[i001])*tx,d1=f1[i011]+(f1[i111]-f1[i011])*tx;
+  const v1=(a1+(b1-a1)*ty)+((c1+(d1-c1)*ty)-(a1+(b1-a1)*ty))*tz;
+  if(v1<=0.438||v1>=0.562)return false;
+  const f2=cf.f2;
+  const a2=f2[i000]+(f2[i100]-f2[i000])*tx,b2=f2[i010]+(f2[i110]-f2[i010])*tx;
+  const c2=f2[i001]+(f2[i101]-f2[i001])*tx,d2=f2[i011]+(f2[i111]-f2[i011])*tx;
+  const v2=(a2+(b2-a2)*ty)+((c2+(d2-c2)*ty)-(a2+(b2-a2)*ty))*tz;
+  return v2>0.438&&v2<0.562;
 }
 
 function bidx(lx,y,lz){return (lx*WH+y)*CH+lz;}

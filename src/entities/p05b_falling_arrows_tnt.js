@@ -66,10 +66,14 @@ function updateArrow(e,dt){
 }
 
 /* ----- TNT ----- */
+let tntFlashGeo=null,tntFlashMat=null;
 function primeTNT(x,y,z,fuse,owner){
   const m=new THREE.Mesh(mkCubeGeo(B.TNT,0.98),matOp);
-  const fl=new THREE.Mesh(new THREE.BoxGeometry(1.02,1.02,1.02),
-    new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.6}));
+  if(!tntFlashGeo){
+    tntFlashGeo=new THREE.BoxGeometry(1.02,1.02,1.02);
+    tntFlashMat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.6});
+  }
+  const fl=new THREE.Mesh(tntFlashGeo,tntFlashMat);
   fl.visible=false;m.add(fl);
   scene.add(m);
   entities.push({t:'tnt',x:x+0.5,y:y,z:z+0.5,vx:0,vy:0,vz:0,hw:0.45,h:0.95,
