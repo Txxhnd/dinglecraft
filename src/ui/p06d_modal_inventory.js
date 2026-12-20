@@ -446,8 +446,22 @@ function tryFill(r){
   redrawHotbar();
 }
 /* pause / death */
+function syncPauseUI(){
+  const m=$('p_meta');
+  if(m&&P){
+    const dimName=DIM==='nether'?'Nether':(DIM==='aether'?'Aether':(DIM==='puppet'?'Purgatory':'Overworld'));
+    const modeTxt=P.mode==='c'?'Creative':'Survival';
+    const tm=typeof fmtTime==='function'?fmtTime(timeOfDay):'';
+    const wname=String((WORLD&&WORLD.name)||'World').replace(/[<>&"]/g,'');
+    m.innerHTML='<span>'+wname+'</span><span class="p-badge'+(P.mode==='c'?' c':'')+'">'+modeTxt+'</span><span>'+dimName+'</span>'+(tm?'<span>'+tm+'</span>':'')+'<span>X '+Math.floor(P.x)+' Y '+Math.floor(P.y)+' Z '+Math.floor(P.z)+'</span>';
+  }
+  const showEx=!!(GR.store||GR.powers);
+  const se=$('p_sec_extras'),ex=$('p_extras');
+  if(se&&se.style)se.style.display=showEx?'':'none';
+  if(ex&&ex.style)ex.style.display=showEx?'':'none';
+}
 function hidePause(){const p=$('pause');if(p)p.style.display='none';}
-function restorePause(){if(paused&&playing&&!P.dead){const p=$('pause');if(p)p.style.display='flex';}}
+function restorePause(){if(paused&&playing&&!P.dead){syncPauseUI();const p=$('pause');if(p)p.style.display='flex';}}
 function pauseGame(){
   if(!playing||P.dead)return;
   paused=true;closeModal(true);
@@ -457,6 +471,7 @@ function pauseGame(){
   $('p_music').textContent='World Music: '+(musicOn?'On':'Off');
   $('p_rd').value=RD;$('p_rdv').textContent=RD;
   if(typeof grApplyUI==='function')grApplyUI();
+  syncPauseUI();
   if(typeof _pausedRendered!=='undefined')_pausedRendered=false;
   $('pause').style.display='flex';
 }

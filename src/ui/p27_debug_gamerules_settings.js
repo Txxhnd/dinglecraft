@@ -30,6 +30,7 @@ const GR_LABELS=[
 function grApplyUI(){
   const show=(id,on)=>{const b=$(id);if(b&&b.style)b.style.display=on?'':'none';};
   show('p_store',GR.store);show('p_pow',GR.powers);show('p_debug',GR.cheats);show('p_bright',GR.fbOK);
+  show('p_sec_extras',GR.store||GR.powers);show('p_extras',GR.store||GR.powers);
   if(!GR.cheats&&dbgmOpen)closeDbgm();
 }
 function grToggle(k){

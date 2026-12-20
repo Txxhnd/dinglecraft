@@ -237,8 +237,25 @@ select.mc-in{appearance:auto}
 .pnhead{font-weight:bold;font-size:18px;color:#2a1d12;margin:0 0 10px;padding-bottom:4px;border-bottom:2px solid rgba(0,0,0,.15)}
 .pnlist{margin:0;padding:0 0 6px 22px;line-height:1.65;font-size:15px;color:#333}
 .pnlist li{margin:0 0 9px}
-#pause{z-index:30;background:rgba(0,0,0,.45)}
-#pause .panel{min-width:min(340px,100%)}
+#pause{z-index:30;background:rgba(0,0,0,.52);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+#pause .panel{width:min(450px,100%);min-width:min(320px,100%)}
+.p-head{text-align:center;margin-bottom:8px}
+.p-head h2{margin:0 0 6px}
+.p-meta{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:5px 8px;
+  padding:6px 9px;background:rgba(0,0,0,.09);border:2px solid rgba(0,0,0,.16);
+  font:bold 12px/1.35 'Courier New',monospace;color:#2b231b}
+.p-badge{padding:1px 6px;background:#488a30;color:#fff;border:1px solid rgba(0,0,0,.35);font-size:11px}
+.p-badge.c{background:#3a78b5}
+.p-sec{margin:11px 0 5px;padding-bottom:2px;border-bottom:2px solid rgba(0,0,0,.14);
+  font:bold 12px 'Courier New',monospace;letter-spacing:.6px;text-transform:uppercase;color:#3d2f20}
+.p-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.p-grid .mc-btn{margin:0;padding:9px 8px;font-size:14px}
+#pause #p_resume{font-size:16px;padding:11px 12px;margin-bottom:2px}
+.p-foot{margin-top:12px;padding-top:10px;border-top:2px solid rgba(0,0,0,.16)}
+.p-foot .mc-btn{margin:0}
+.p-hint{text-align:center;margin-top:6px;font:12px 'Courier New',monospace;color:#574b3e}
+body.a11y-hc .p-meta{background:#e8e8e0;border-color:#000;color:#000}
+@media (max-width:440px){.p-grid{grid-template-columns:1fr}}
 #settings{z-index:45;background:rgba(0,0,0,.58)}
 #settings .panel{width:min(580px,100%);display:flex;flex-direction:column;max-height:min(calc(88vh / var(--uiz)),680px)}
 .stabs{display:flex;gap:4px;margin:0 0 10px;flex:none}

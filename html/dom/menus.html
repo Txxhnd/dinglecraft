@@ -1,16 +1,33 @@
-<div id="pause" class="ovl">
+<div id="pause" class="ovl" role="dialog" aria-modal="true" aria-labelledby="p_title">
   <div class="panel">
-    <h2>Paused</h2>
-    <button id="p_resume" class="mc-btn">Back to Game</button>
-    <button id="p_save" class="mc-btn">Save World</button>
-    <button id="p_export" class="mc-btn">Export World</button>
-    <button id="p_store" class="mc-btn">💎 DINGLE STORE™</button>
-    <button id="p_pow" class="mc-btn">⚡ Superpowers (P)</button>
-    <button id="p_photo" class="mc-btn">📸 Photo Mode (F2)</button>
+    <div class="p-head">
+      <h2 id="p_title">Game Paused</h2>
+      <div id="p_meta" class="p-meta"></div>
+    </div>
+    <button id="p_resume" class="mc-btn tgo">▶ Back to Game</button>
+
+    <div class="p-sec">World &amp; Tools</div>
+    <div class="p-grid">
+      <button id="p_save" class="mc-btn">💾 Save World</button>
+      <button id="p_export" class="mc-btn">📦 Export World</button>
+      <button id="p_photo" class="mc-btn">📸 Photo Mode (F2)</button>
+      <button id="p_help" class="mc-btn">🎮 Controls</button>
+    </div>
+
+    <div id="p_sec_extras" class="p-sec">Extras</div>
+    <div id="p_extras" class="p-grid">
+      <button id="p_store" class="mc-btn">💎 DINGLE STORE™</button>
+      <button id="p_pow" class="mc-btn">⚡ Superpowers (P)</button>
+    </div>
+
+    <div class="p-sec">System</div>
     <button id="p_settings" class="mc-btn">⚙️ Settings</button>
-    <button id="p_help" class="mc-btn">Controls</button>
     <button id="p_patch" class="mc-btn" hidden style="display:none">Patch Notes</button>
-    <button id="p_quit" class="mc-btn danger">Save &amp; Quit to Title</button>
+
+    <div class="p-foot">
+      <button id="p_quit" class="mc-btn danger">🚪 Save &amp; Quit to Title</button>
+      <div class="p-hint">Press Esc to resume</div>
+    </div>
   </div>
 </div>
 

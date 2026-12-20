@@ -244,8 +244,25 @@ select.mc-in{appearance:auto}
 .pnhead{font-weight:bold;font-size:18px;color:#2a1d12;margin:0 0 10px;padding-bottom:4px;border-bottom:2px solid rgba(0,0,0,.15)}
 .pnlist{margin:0;padding:0 0 6px 22px;line-height:1.65;font-size:15px;color:#333}
 .pnlist li{margin:0 0 9px}
-#pause{z-index:30;background:rgba(0,0,0,.45)}
-#pause .panel{min-width:min(340px,100%)}
+#pause{z-index:30;background:rgba(0,0,0,.52);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+#pause .panel{width:min(450px,100%);min-width:min(320px,100%)}
+.p-head{text-align:center;margin-bottom:8px}
+.p-head h2{margin:0 0 6px}
+.p-meta{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:5px 8px;
+  padding:6px 9px;background:rgba(0,0,0,.09);border:2px solid rgba(0,0,0,.16);
+  font:bold 12px/1.35 'Courier New',monospace;color:#2b231b}
+.p-badge{padding:1px 6px;background:#488a30;color:#fff;border:1px solid rgba(0,0,0,.35);font-size:11px}
+.p-badge.c{background:#3a78b5}
+.p-sec{margin:11px 0 5px;padding-bottom:2px;border-bottom:2px solid rgba(0,0,0,.14);
+  font:bold 12px 'Courier New',monospace;letter-spacing:.6px;text-transform:uppercase;color:#3d2f20}
+.p-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.p-grid .mc-btn{margin:0;padding:9px 8px;font-size:14px}
+#pause #p_resume{font-size:16px;padding:11px 12px;margin-bottom:2px}
+.p-foot{margin-top:12px;padding-top:10px;border-top:2px solid rgba(0,0,0,.16)}
+.p-foot .mc-btn{margin:0}
+.p-hint{text-align:center;margin-top:6px;font:12px 'Courier New',monospace;color:#574b3e}
+body.a11y-hc .p-meta{background:#e8e8e0;border-color:#000;color:#000}
+@media (max-width:440px){.p-grid{grid-template-columns:1fr}}
 #settings{z-index:45;background:rgba(0,0,0,.58)}
 #settings .panel{width:min(580px,100%);display:flex;flex-direction:column;max-height:min(calc(88vh / var(--uiz)),680px)}
 .stabs{display:flex;gap:4px;margin:0 0 10px;flex:none}
@@ -805,19 +822,36 @@ body.photo-on #handname,body.photo-on #debug{display:none!important}
   </div>
 </div>
 
-<div id="pause" class="ovl">
+<div id="pause" class="ovl" role="dialog" aria-modal="true" aria-labelledby="p_title">
   <div class="panel">
-    <h2>Paused</h2>
-    <button id="p_resume" class="mc-btn">Back to Game</button>
-    <button id="p_save" class="mc-btn">Save World</button>
-    <button id="p_export" class="mc-btn">Export World</button>
-    <button id="p_store" class="mc-btn">💎 DINGLE STORE™</button>
-    <button id="p_pow" class="mc-btn">⚡ Superpowers (P)</button>
-    <button id="p_photo" class="mc-btn">📸 Photo Mode (F2)</button>
+    <div class="p-head">
+      <h2 id="p_title">Game Paused</h2>
+      <div id="p_meta" class="p-meta"></div>
+    </div>
+    <button id="p_resume" class="mc-btn tgo">▶ Back to Game</button>
+
+    <div class="p-sec">World &amp; Tools</div>
+    <div class="p-grid">
+      <button id="p_save" class="mc-btn">💾 Save World</button>
+      <button id="p_export" class="mc-btn">📦 Export World</button>
+      <button id="p_photo" class="mc-btn">📸 Photo Mode (F2)</button>
+      <button id="p_help" class="mc-btn">🎮 Controls</button>
+    </div>
+
+    <div id="p_sec_extras" class="p-sec">Extras</div>
+    <div id="p_extras" class="p-grid">
+      <button id="p_store" class="mc-btn">💎 DINGLE STORE™</button>
+      <button id="p_pow" class="mc-btn">⚡ Superpowers (P)</button>
+    </div>
+
+    <div class="p-sec">System</div>
     <button id="p_settings" class="mc-btn">⚙️ Settings</button>
-    <button id="p_help" class="mc-btn">Controls</button>
     <button id="p_patch" class="mc-btn" hidden style="display:none">Patch Notes</button>
-    <button id="p_quit" class="mc-btn danger">Save &amp; Quit to Title</button>
+
+    <div class="p-foot">
+      <button id="p_quit" class="mc-btn danger">🚪 Save &amp; Quit to Title</button>
+      <div class="p-hint">Press Esc to resume</div>
+    </div>
   </div>
 </div>
 
@@ -5631,8 +5665,22 @@ function tryFill(r){
   redrawHotbar();
 }
 /* pause / death */
+function syncPauseUI(){
+  const m=$('p_meta');
+  if(m&&P){
+    const dimName=DIM==='nether'?'Nether':(DIM==='aether'?'Aether':(DIM==='puppet'?'Purgatory':'Overworld'));
+    const modeTxt=P.mode==='c'?'Creative':'Survival';
+    const tm=typeof fmtTime==='function'?fmtTime(timeOfDay):'';
+    const wname=String((WORLD&&WORLD.name)||'World').replace(/[<>&"]/g,'');
+    m.innerHTML='<span>'+wname+'</span><span class="p-badge'+(P.mode==='c'?' c':'')+'">'+modeTxt+'</span><span>'+dimName+'</span>'+(tm?'<span>'+tm+'</span>':'')+'<span>X '+Math.floor(P.x)+' Y '+Math.floor(P.y)+' Z '+Math.floor(P.z)+'</span>';
+  }
+  const showEx=!!(GR.store||GR.powers);
+  const se=$('p_sec_extras'),ex=$('p_extras');
+  if(se&&se.style)se.style.display=showEx?'':'none';
+  if(ex&&ex.style)ex.style.display=showEx?'':'none';
+}
 function hidePause(){const p=$('pause');if(p)p.style.display='none';}
-function restorePause(){if(paused&&playing&&!P.dead){const p=$('pause');if(p)p.style.display='flex';}}
+function restorePause(){if(paused&&playing&&!P.dead){syncPauseUI();const p=$('pause');if(p)p.style.display='flex';}}
 function pauseGame(){
   if(!playing||P.dead)return;
   paused=true;closeModal(true);
@@ -5642,6 +5690,7 @@ function pauseGame(){
   $('p_music').textContent='World Music: '+(musicOn?'On':'Off');
   $('p_rd').value=RD;$('p_rdv').textContent=RD;
   if(typeof grApplyUI==='function')grApplyUI();
+  syncPauseUI();
   if(typeof _pausedRendered!=='undefined')_pausedRendered=false;
   $('pause').style.display='flex';
 }
@@ -12633,6 +12682,7 @@ const GR_LABELS=[
 function grApplyUI(){
   const show=(id,on)=>{const b=$(id);if(b&&b.style)b.style.display=on?'':'none';};
   show('p_store',GR.store);show('p_pow',GR.powers);show('p_debug',GR.cheats);show('p_bright',GR.fbOK);
+  show('p_sec_extras',GR.store||GR.powers);show('p_extras',GR.store||GR.powers);
   if(!GR.cheats&&dbgmOpen)closeDbgm();
 }
 function grToggle(k){
