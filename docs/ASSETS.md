@@ -1,7 +1,7 @@
 # Assets: the packed art, the source art, and how to repack
 
 OG needs no image files at all: every 16 px block texture, mob face and icon is painted in code. The **Hyperreal**
-texture pack is different: it uses about 30 MB of photoreal material maps, which ship inside the html as base64 WebP.
+texture pack is different: it uses about 22.46 MB of photoreal material maps in v7.3, which ship inside the html as base64 WebP.
 This page explains how that art is stored in the repo, where its sources live, and how to rebuild it.
 
 ## What is in the repo
@@ -37,9 +37,20 @@ assets/
 
 Every WebP carries image data only (no EXIF, XMP or ICC chunks); the repo check enforces it, and
 `python3 tools/art/texpacks/r1_local_art.py --scan <folder>` lists any PNG or WebP under a folder whose chunks go beyond image
-data (names only). All 429 files together are about 27.5 MB (Release 1.0), the biggest about 380 KB, so git handles them
-fine without git-lfs. A one-texture change adds one small
-file to history instead of a new 37 MB blob.
+data (names only). The 429 packed maps and six title faces total 23,385,446 bytes in v7.3.
+
+## Texture compression in v7.3
+
+The source PNGs were unavailable for this pass. We encoded the WebPs from commit `e265968` once with
+`cwebp` 1.6.0 at method 6, keeping dimensions unchanged. We used quality 74 for colour and roughness,
+76 for stacked tile normals, 80 for other normals and 78 for the panorama. We compared the RGB pixels
+decoded by `dwebp` against the original files. Candidates below 36 dB PSNR for normals or 34 dB for
+other images were retried from the originals at quality 82, 86 and 80 for tile normals, other normals
+and colour respectively. All 411 non-mask images shrank. All 24 masks stayed byte-identical.
+
+Keep the original packer and source hashes for provenance. The manifest compression field identifies
+the extra encoding step. A fresh source repack will produce different bytes. Avoid repeated lossy
+encoding of the compressed files.
 
 ## How the build turns them back into script
 

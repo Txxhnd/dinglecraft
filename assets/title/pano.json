@@ -11,5 +11,5 @@
  "yaw0": -2.36,
  "pitch": -0.12,
  "spin_s": 150,
- "made_by": "tools/art/title_pano.mjs (OG pack, 2048px), then WebP q85"
+ "made_by": "tools/art/title_pano.mjs (OG pack, 2048px), then WebP q85, recompressed with cwebp 1.6.0 q78 method 6 for v7.3"
 }

@@ -208,1188 +208,1188 @@
   ]
  },
  "file": "hr_assets.gen.js",
- "fileBytes": 34483285,
- "fileSha1": "71c3e7fbc4cbdb17a66fd0e044ad2628ec886736",
+ "fileBytes": 28096605,
+ "fileSha1": "578237707c2ae9cef5b186f946ae393cef971919",
  "gen": "pack_assets 1.1",
  "keys": {
   "e:boomer_core|b": {
-   "bytes": 111879,
+   "bytes": 91383,
    "px": [
     512,
     512
    ]
   },
   "e:boomer_core|n": {
-   "bytes": 153003,
+   "bytes": 145051,
    "px": [
     512,
     512
    ]
   },
   "e:cocoon|b": {
-   "bytes": 118775,
+   "bytes": 96031,
    "px": [
     512,
     512
    ]
   },
   "e:cocoon|n": {
-   "bytes": 103319,
+   "bytes": 78871,
    "px": [
     512,
     512
    ]
   },
   "e:cowhide|b": {
-   "bytes": 88351,
+   "bytes": 69831,
    "px": [
     512,
     512
    ]
   },
   "e:cowhide|n": {
-   "bytes": 70635,
+   "bytes": 52271,
    "px": [
     512,
     512
    ]
   },
   "e:eye_human|b": {
-   "bytes": 102895,
+   "bytes": 73247,
    "px": [
     1024,
     1024
    ]
   },
   "e:eye_human|n": {
-   "bytes": 31071,
+   "bytes": 18279,
    "px": [
     512,
     512
    ]
   },
   "e:face_bee|b": {
-   "bytes": 190271,
+   "bytes": 135811,
    "px": [
     1024,
     1024
    ]
   },
   "e:face_bee|n": {
-   "bytes": 39667,
+   "bytes": 27811,
    "px": [
     512,
     512
    ]
   },
   "e:face_boomer|b": {
-   "bytes": 411999,
+   "bytes": 330183,
    "px": [
     1024,
     1024
    ]
   },
   "e:face_boomer|n": {
-   "bytes": 61127,
+   "bytes": 43171,
    "px": [
     512,
     512
    ]
   },
   "e:face_brad|b": {
-   "bytes": 163123,
+   "bytes": 129943,
    "px": [
     1024,
     1024
    ]
   },
   "e:face_brad|n": {
-   "bytes": 51631,
+   "bytes": 34719,
    "px": [
     512,
     512
    ]
   },
   "e:face_cow|b": {
-   "bytes": 189851,
+   "bytes": 142543,
    "px": [
     1024,
     1024
    ]
   },
   "e:face_cow|n": {
-   "bytes": 40079,
+   "bytes": 27431,
    "px": [
     512,
     512
    ]
   },
   "e:face_creepah|b": {
-   "bytes": 205707,
+   "bytes": 159439,
    "px": [
     1024,
     1024
    ]
   },
   "e:face_creepah|n": {
-   "bytes": 51883,
+   "bytes": 36623,
    "px": [
     512,
     512
    ]
   },
   "e:face_dan|b": {
-   "bytes": 280239,
+   "bytes": 224455,
    "px": [
     1024,
     1024
    ]
   },
   "e:face_dan|n": {
-   "bytes": 83487,
+   "bytes": 58579,
    "px": [
     512,
     512
    ]
   },
   "e:face_pelt|b": {
-   "bytes": 401819,
+   "bytes": 325951,
    "px": [
     1024,
     1024
    ]
   },
   "e:face_pelt|n": {
-   "bytes": 187675,
+   "bytes": 181955,
    "px": [
     512,
     512
    ]
   },
   "e:face_pig|b": {
-   "bytes": 303859,
+   "bytes": 240475,
    "px": [
     1024,
     1024
    ]
   },
   "e:face_pig|n": {
-   "bytes": 68743,
+   "bytes": 48679,
    "px": [
     512,
     512
    ]
   },
   "e:face_sheep|b": {
-   "bytes": 372783,
+   "bytes": 304343,
    "px": [
     1024,
     1024
    ]
   },
   "e:face_sheep|n": {
-   "bytes": 83415,
+   "bytes": 55711,
    "px": [
     512,
     512
    ]
   },
   "e:face_zombie|b": {
-   "bytes": 260183,
+   "bytes": 207463,
    "px": [
     1024,
     1024
    ]
   },
   "e:face_zombie|n": {
-   "bytes": 82399,
+   "bytes": 60603,
    "px": [
     512,
     512
    ]
   },
   "e:fist_dan|b": {
-   "bytes": 179751,
+   "bytes": 142747,
    "px": [
     1024,
     1024
    ]
   },
   "e:fist_dan|n": {
-   "bytes": 55847,
+   "bytes": 40883,
    "px": [
     512,
     512
    ]
   },
   "e:fist_pg|b": {
-   "bytes": 93855,
+   "bytes": 76419,
    "px": [
     512,
     512
    ]
   },
   "e:fist_pg|n": {
-   "bytes": 57627,
+   "bytes": 37063,
    "px": [
     512,
     512
    ]
   },
   "e:foot_bare_side|b": {
-   "bytes": 22879,
+   "bytes": 17847,
    "px": [
     512,
     256
    ]
   },
   "e:foot_bare_side|n": {
-   "bytes": 13935,
+   "bytes": 7711,
    "px": [
     512,
     256
    ]
   },
   "e:foot_bare_top|b": {
-   "bytes": 61663,
+   "bytes": 49079,
    "px": [
     512,
     512
    ]
   },
   "e:foot_bare_top|n": {
-   "bytes": 50183,
+   "bytes": 33459,
    "px": [
     512,
     512
    ]
   },
   "e:foot_top|b": {
-   "bytes": 72231,
+   "bytes": 55607,
    "px": [
     512,
     512
    ]
   },
   "e:foot_top|n": {
-   "bytes": 65035,
+   "bytes": 45511,
    "px": [
     512,
     512
    ]
   },
   "e:hair_shared|b": {
-   "bytes": 86515,
+   "bytes": 69091,
    "px": [
     512,
     512
    ]
   },
   "e:hair_shared|n": {
-   "bytes": 73535,
+   "bytes": 49739,
    "px": [
     512,
     512
    ]
   },
   "e:head_bee_side|b": {
-   "bytes": 89219,
+   "bytes": 71903,
    "px": [
     512,
     512
    ]
   },
   "e:head_bee_side|n": {
-   "bytes": 74427,
+   "bytes": 50931,
    "px": [
     512,
     512
    ]
   },
   "e:head_brad_side|b": {
-   "bytes": 88231,
+   "bytes": 70799,
    "px": [
     512,
     512
    ]
   },
   "e:head_brad_side|n": {
-   "bytes": 71575,
+   "bytes": 47871,
    "px": [
     512,
     512
    ]
   },
   "e:head_creepah_side|b": {
-   "bytes": 79551,
+   "bytes": 62291,
    "px": [
     512,
     512
    ]
   },
   "e:head_creepah_side|n": {
-   "bytes": 61439,
+   "bytes": 44887,
    "px": [
     512,
     512
    ]
   },
   "e:head_dan_side|b": {
-   "bytes": 103983,
+   "bytes": 83039,
    "px": [
     512,
     512
    ]
   },
   "e:head_dan_side|n": {
-   "bytes": 85735,
+   "bytes": 61027,
    "px": [
     512,
     512
    ]
   },
   "e:head_pig_side|b": {
-   "bytes": 81955,
+   "bytes": 63399,
    "px": [
     512,
     512
    ]
   },
   "e:head_pig_side|n": {
-   "bytes": 68487,
+   "bytes": 46783,
    "px": [
     512,
     512
    ]
   },
   "e:head_zombie_side|b": {
-   "bytes": 91927,
+   "bytes": 74591,
    "px": [
     512,
     512
    ]
   },
   "e:head_zombie_side|n": {
-   "bytes": 80635,
+   "bytes": 59199,
    "px": [
     512,
     512
    ]
   },
   "e:honeycomb|b": {
-   "bytes": 117943,
+   "bytes": 95911,
    "px": [
     512,
     512
    ]
   },
   "e:honeycomb|n": {
-   "bytes": 98919,
+   "bytes": 71071,
    "px": [
     512,
     512
    ]
   },
   "e:hoodie_creepah|b": {
-   "bytes": 22427,
+   "bytes": 17695,
    "px": [
     512,
     512
    ]
   },
   "e:hoodie_creepah|n": {
-   "bytes": 10347,
+   "bytes": 5027,
    "px": [
     512,
     512
    ]
   },
   "e:jog_dan|b": {
-   "bytes": 48643,
+   "bytes": 41407,
    "px": [
     512,
     512
    ]
   },
   "e:jog_dan|n": {
-   "bytes": 48327,
+   "bytes": 32383,
    "px": [
     512,
     512
    ]
   },
   "e:jog_zombie|b": {
-   "bytes": 84519,
+   "bytes": 66287,
    "px": [
     512,
     512
    ]
   },
   "e:jog_zombie|n": {
-   "bytes": 43059,
+   "bytes": 29959,
    "px": [
     512,
     512
    ]
   },
   "e:jumper_bee|b": {
-   "bytes": 133499,
+   "bytes": 112471,
    "px": [
     512,
     512
    ]
   },
   "e:jumper_bee|n": {
-   "bytes": 190819,
+   "bytes": 184351,
    "px": [
     512,
     512
    ]
   },
   "e:keg_staves|b": {
-   "bytes": 112759,
+   "bytes": 90439,
    "px": [
     512,
     512
    ]
   },
   "e:keg_staves|n": {
-   "bytes": 58679,
+   "bytes": 41363,
    "px": [
     512,
     512
    ]
   },
   "e:keg_staves|r": {
-   "bytes": 5087,
+   "bytes": 4315,
    "px": [
     256,
     256
    ]
   },
   "e:leggings_bee|b": {
-   "bytes": 88223,
+   "bytes": 69107,
    "px": [
     512,
     512
    ]
   },
   "e:leggings_bee|n": {
-   "bytes": 48331,
+   "bytes": 33507,
    "px": [
     512,
     512
    ]
   },
   "e:mat_bone|b": {
-   "bytes": 45119,
+   "bytes": 35379,
    "px": [
     512,
     512
    ]
   },
   "e:mat_bone|n": {
-   "bytes": 32815,
+   "bytes": 19719,
    "px": [
     512,
     512
    ]
   },
   "e:mat_bone|r": {
-   "bytes": 5523,
+   "bytes": 4163,
    "px": [
     256,
     256
    ]
   },
   "e:mat_burlap|b": {
-   "bytes": 148911,
+   "bytes": 143831,
    "px": [
     512,
     512
    ]
   },
   "e:mat_burlap|n": {
-   "bytes": 169015,
+   "bytes": 159115,
    "px": [
     512,
     512
    ]
   },
   "e:mat_burlap|r": {
-   "bytes": 28215,
+   "bytes": 24099,
    "px": [
     256,
     256
    ]
   },
   "e:mat_chitin|b": {
-   "bytes": 116827,
+   "bytes": 95395,
    "px": [
     512,
     512
    ]
   },
   "e:mat_chitin|n": {
-   "bytes": 116751,
+   "bytes": 90095,
    "px": [
     512,
     512
    ]
   },
   "e:mat_jersey|b": {
-   "bytes": 123375,
+   "bytes": 101207,
    "px": [
     512,
     512
    ]
   },
   "e:mat_jersey|n": {
-   "bytes": 88159,
+   "bytes": 64359,
    "px": [
     512,
     512
    ]
   },
   "e:mat_jersey|r": {
-   "bytes": 2283,
+   "bytes": 1647,
    "px": [
     256,
     256
    ]
   },
   "e:mat_mossflesh|b": {
-   "bytes": 123695,
+   "bytes": 101191,
    "px": [
     512,
     512
    ]
   },
   "e:mat_mossflesh|n": {
-   "bytes": 187119,
+   "bytes": 181467,
    "px": [
     512,
     512
    ]
   },
   "e:mat_mossflesh|r": {
-   "bytes": 21743,
+   "bytes": 18779,
    "px": [
     256,
     256
    ]
   },
   "e:mat_rotflesh|b": {
-   "bytes": 29135,
+   "bytes": 21199,
    "px": [
     512,
     512
    ]
   },
   "e:mat_rotflesh|n": {
-   "bytes": 82959,
+   "bytes": 56719,
    "px": [
     512,
     512
    ]
   },
   "e:mat_rotflesh|r": {
-   "bytes": 14367,
+   "bytes": 12091,
    "px": [
     256,
     256
    ]
   },
   "e:mat_skin|b": {
-   "bytes": 9039,
+   "bytes": 3071,
    "px": [
     512,
     512
    ]
   },
   "e:mat_skin|n": {
-   "bytes": 26231,
+   "bytes": 7995,
    "px": [
     512,
     512
    ]
   },
   "e:mat_skin|r": {
-   "bytes": 759,
+   "bytes": 535,
    "px": [
     256,
     256
    ]
   },
   "e:mat_wool|b": {
-   "bytes": 90047,
+   "bytes": 71687,
    "px": [
     512,
     512
    ]
   },
   "e:mat_wool|n": {
-   "bytes": 77899,
+   "bytes": 54319,
    "px": [
     512,
     512
    ]
   },
   "e:pgent_apron|b": {
-   "bytes": 55727,
+   "bytes": 44679,
    "px": [
     512,
     512
    ]
   },
   "e:pgent_apron|n": {
-   "bytes": 38899,
+   "bytes": 24063,
    "px": [
     512,
     512
    ]
   },
   "e:pgent_arm|b": {
-   "bytes": 104159,
+   "bytes": 83519,
    "px": [
     512,
     512
    ]
   },
   "e:pgent_arm|n": {
-   "bytes": 85143,
+   "bytes": 59711,
    "px": [
     512,
     512
    ]
   },
   "e:pgent_hand|b": {
-   "bytes": 35503,
+   "bytes": 25255,
    "px": [
     512,
     512
    ]
   },
   "e:pgent_hand|n": {
-   "bytes": 21459,
+   "bytes": 10515,
    "px": [
     512,
     512
    ]
   },
   "e:pgent_satchel|b": {
-   "bytes": 88759,
+   "bytes": 68859,
    "px": [
     512,
     512
    ]
   },
   "e:pgent_satchel|n": {
-   "bytes": 53051,
+   "bytes": 37527,
    "px": [
     512,
     512
    ]
   },
   "e:pgent_sneakers|b": {
-   "bytes": 106935,
+   "bytes": 87943,
    "px": [
     512,
     512
    ]
   },
   "e:pgent_sneakers|n": {
-   "bytes": 103687,
+   "bytes": 74623,
    "px": [
     512,
     512
    ]
   },
   "e:pgface_blank|b": {
-   "bytes": 57987,
+   "bytes": 43071,
    "px": [
     512,
     512
    ]
   },
   "e:pgface_blank|n": {
-   "bytes": 43943,
+   "bytes": 32207,
    "px": [
     512,
     512
    ]
   },
   "e:pgface_feltdan|b": {
-   "bytes": 96063,
+   "bytes": 77439,
    "px": [
     512,
     512
    ]
   },
   "e:pgface_feltdan|n": {
-   "bytes": 75103,
+   "bytes": 52503,
    "px": [
     512,
     512
    ]
   },
   "e:pgface_piglet|b": {
-   "bytes": 77647,
+   "bytes": 59531,
    "px": [
     512,
     512
    ]
   },
   "e:pgface_piglet|n": {
-   "bytes": 64183,
+   "bytes": 42191,
    "px": [
     512,
     512
    ]
   },
   "e:pgmat_cuff|b": {
-   "bytes": 10911,
+   "bytes": 2987,
    "px": [
     512,
     512
    ]
   },
   "e:pgmat_cuff|n": {
-   "bytes": 59215,
+   "bytes": 17239,
    "px": [
     512,
     512
    ]
   },
   "e:pgmat_cuff|r": {
-   "bytes": 1059,
+   "bytes": 879,
    "px": [
     256,
     256
    ]
   },
   "e:pgmat_felt|b": {
-   "bytes": 62075,
+   "bytes": 48103,
    "px": [
     512,
     512
    ]
   },
   "e:pgmat_felt|n": {
-   "bytes": 73219,
+   "bytes": 55959,
    "px": [
     512,
     512
    ]
   },
   "e:pgmat_felt|r": {
-   "bytes": 903,
+   "bytes": 647,
    "px": [
     256,
     256
    ]
   },
   "e:pgmat_frogfelt|b": {
-   "bytes": 58871,
+   "bytes": 45311,
    "px": [
     512,
     512
    ]
   },
   "e:pgmat_frogfelt|n": {
-   "bytes": 73219,
+   "bytes": 55959,
    "px": [
     512,
     512
    ]
   },
   "e:pgmat_frogfelt|r": {
-   "bytes": 903,
+   "bytes": 647,
    "px": [
     256,
     256
    ]
   },
   "e:pgmat_fur|b": {
-   "bytes": 87707,
+   "bytes": 68271,
    "px": [
     512,
     512
    ]
   },
   "e:pgmat_fur|n": {
-   "bytes": 156851,
+   "bytes": 149443,
    "px": [
     512,
     512
    ]
   },
   "e:pgmat_fur|r": {
-   "bytes": 24995,
+   "bytes": 21495,
    "px": [
     256,
     256
    ]
   },
   "e:pgmat_tongue|b": {
-   "bytes": 22175,
+   "bytes": 18327,
    "px": [
     512,
     512
    ]
   },
   "e:pgmat_tongue|n": {
-   "bytes": 75455,
+   "bytes": 48503,
    "px": [
     512,
     512
    ]
   },
   "e:pgmat_tongue|r": {
-   "bytes": 5507,
+   "bytes": 3379,
    "px": [
     256,
     256
    ]
   },
   "e:pig_flank|b": {
-   "bytes": 57771,
+   "bytes": 46107,
    "px": [
     512,
     256
    ]
   },
   "e:pig_flank|n": {
-   "bytes": 47191,
+   "bytes": 35039,
    "px": [
     512,
     256
    ]
   },
   "e:pig_hide|b": {
-   "bytes": 125727,
+   "bytes": 101495,
    "px": [
     512,
     512
    ]
   },
   "e:pig_hide|n": {
-   "bytes": 103419,
+   "bytes": 76959,
    "px": [
     512,
     512
    ]
   },
   "e:skin_arm|b": {
-   "bytes": 30203,
+   "bytes": 23247,
    "px": [
     512,
     512
    ]
   },
   "e:skin_arm|n": {
-   "bytes": 66319,
+   "bytes": 47163,
    "px": [
     512,
     512
    ]
   },
   "e:skull_front|b": {
-   "bytes": 286175,
+   "bytes": 233455,
    "px": [
     1024,
     1024
    ]
   },
   "e:skull_front|n": {
-   "bytes": 70519,
+   "bytes": 49295,
    "px": [
     512,
     512
    ]
   },
   "e:sleeve_brad|b": {
-   "bytes": 50307,
+   "bytes": 41111,
    "px": [
     512,
     512
    ]
   },
   "e:sleeve_brad|n": {
-   "bytes": 30511,
+   "bytes": 18871,
    "px": [
     512,
     512
    ]
   },
   "e:stump_section|b": {
-   "bytes": 128691,
+   "bytes": 106531,
    "px": [
     512,
     512
    ]
   },
   "e:stump_section|n": {
-   "bytes": 113263,
+   "bytes": 83383,
    "px": [
     512,
     512
    ]
   },
   "e:tee_dan|b": {
-   "bytes": 77723,
+   "bytes": 62551,
    "px": [
     512,
     512
    ]
   },
   "e:tee_dan|n": {
-   "bytes": 33463,
+   "bytes": 22447,
    "px": [
     512,
     512
    ]
   },
   "e:tee_zombie|b": {
-   "bytes": 63479,
+   "bytes": 50703,
    "px": [
     512,
     512
    ]
   },
   "e:tee_zombie|n": {
-   "bytes": 38191,
+   "bytes": 23335,
    "px": [
     512,
     512
    ]
   },
   "e:trousers_brad|b": {
-   "bytes": 50239,
+   "bytes": 43611,
    "px": [
     512,
     512
    ]
   },
   "e:trousers_brad|n": {
-   "bytes": 153555,
+   "bytes": 142487,
    "px": [
     512,
     512
    ]
   },
   "e:trousers_creepah|b": {
-   "bytes": 39575,
+   "bytes": 33695,
    "px": [
     512,
     512
    ]
   },
   "e:trousers_creepah|n": {
-   "bytes": 18451,
+   "bytes": 8063,
    "px": [
     512,
     512
    ]
   },
   "t:bed_s|c": {
-   "bytes": 88031,
+   "bytes": 69319,
    "px": [
     512,
     512
    ]
   },
   "t:bed_s|n": {
-   "bytes": 119215,
+   "bytes": 80735,
    "px": [
     512,
     1536
    ]
   },
   "t:bed_t|c": {
-   "bytes": 56143,
+   "bytes": 43471,
    "px": [
     512,
     512
    ]
   },
   "t:bed_t|n": {
-   "bytes": 69159,
+   "bytes": 47991,
    "px": [
     512,
     1536
    ]
   },
   "t:bedrock|c": {
-   "bytes": 101855,
+   "bytes": 81407,
    "px": [
     512,
     512
    ]
   },
   "t:bedrock|n": {
-   "bytes": 349859,
+   "bytes": 323431,
    "px": [
     512,
     1536
    ]
   },
   "t:brick|c": {
-   "bytes": 109235,
+   "bytes": 88827,
    "px": [
     512,
     512
    ]
   },
   "t:brick|n": {
-   "bytes": 154131,
+   "bytes": 108631,
    "px": [
     512,
     1536
    ]
   },
   "t:cactus_t|c": {
-   "bytes": 78267,
+   "bytes": 61699,
    "px": [
     512,
     512
    ]
   },
   "t:cactus_t|n": {
-   "bytes": 136463,
+   "bytes": 87767,
    "px": [
     512,
     1536
    ]
   },
   "t:cactus|c": {
-   "bytes": 59239,
+   "bytes": 46735,
    "px": [
     512,
     512
    ]
   },
   "t:cactus|n": {
-   "bytes": 110731,
+   "bytes": 74815,
    "px": [
     512,
     1536
    ]
   },
   "t:chest_f|c": {
-   "bytes": 87543,
+   "bytes": 68663,
    "px": [
     512,
     512
    ]
   },
   "t:chest_f|n": {
-   "bytes": 127043,
+   "bytes": 87203,
    "px": [
     512,
     1536
    ]
   },
   "t:chest_t|c": {
-   "bytes": 81519,
+   "bytes": 62419,
    "px": [
     512,
     512
    ]
   },
   "t:chest_t|n": {
-   "bytes": 114823,
+   "bytes": 78791,
    "px": [
     512,
     1536
    ]
   },
   "t:clay|c": {
-   "bytes": 95279,
+   "bytes": 73327,
    "px": [
     512,
     512
    ]
   },
   "t:clay|n": {
-   "bytes": 248983,
+   "bytes": 227759,
    "px": [
     512,
     1536
    ]
   },
   "t:cobble|c": {
-   "bytes": 134243,
+   "bytes": 108287,
    "px": [
     512,
     512
    ]
   },
   "t:cobble|n": {
-   "bytes": 316479,
+   "bytes": 290511,
    "px": [
     512,
     1536
    ]
   },
   "t:craft_s|c": {
-   "bytes": 100319,
+   "bytes": 81155,
    "px": [
     512,
     512
    ]
   },
   "t:craft_s|n": {
-   "bytes": 148327,
+   "bytes": 103183,
    "px": [
     512,
     1536
    ]
   },
   "t:craft_t|c": {
-   "bytes": 98007,
+   "bytes": 78087,
    "px": [
     512,
     512
    ]
   },
   "t:craft_t|n": {
-   "bytes": 192799,
+   "bytes": 137047,
    "px": [
     512,
     1536
    ]
   },
   "t:dirt|c": {
-   "bytes": 133191,
+   "bytes": 111031,
    "px": [
     512,
     512
    ]
   },
   "t:dirt|n": {
-   "bytes": 479999,
+   "bytes": 447431,
    "px": [
     512,
     1536
    ]
   },
   "t:door_l|c": {
-   "bytes": 89039,
+   "bytes": 68935,
    "px": [
     512,
     512
    ]
   },
   "t:door_l|n": {
-   "bytes": 128607,
+   "bytes": 89891,
    "px": [
     512,
     1536
    ]
   },
   "t:door_u|c": {
-   "bytes": 75515,
+   "bytes": 61199,
    "px": [
     512,
     512
@@ -1403,14 +1403,14 @@
    ]
   },
   "t:door_u|n": {
-   "bytes": 112399,
+   "bytes": 77711,
    "px": [
     512,
     1536
    ]
   },
   "t:flower_r|c": {
-   "bytes": 25063,
+   "bytes": 20435,
    "px": [
     512,
     512
@@ -1431,7 +1431,7 @@
    ]
   },
   "t:flower_y|c": {
-   "bytes": 26223,
+   "bytes": 22055,
    "px": [
     512,
     512
@@ -1452,35 +1452,35 @@
    ]
   },
   "t:furn_f|c": {
-   "bytes": 94755,
+   "bytes": 75931,
    "px": [
     512,
     512
    ]
   },
   "t:furn_f|n": {
-   "bytes": 150603,
+   "bytes": 99239,
    "px": [
     512,
     1536
    ]
   },
   "t:furn_t|c": {
-   "bytes": 113687,
+   "bytes": 92311,
    "px": [
     512,
     512
    ]
   },
   "t:furn_t|n": {
-   "bytes": 224911,
+   "bytes": 152879,
    "px": [
     512,
     1536
    ]
   },
   "t:glass|c": {
-   "bytes": 21435,
+   "bytes": 18471,
    "px": [
     512,
     512
@@ -1494,14 +1494,14 @@
    ]
   },
   "t:glass|n": {
-   "bytes": 65143,
+   "bytes": 47059,
    "px": [
     512,
     1536
    ]
   },
   "t:glowstone|c": {
-   "bytes": 99451,
+   "bytes": 82131,
    "px": [
     512,
     512
@@ -1515,56 +1515,56 @@
    ]
   },
   "t:glowstone|n": {
-   "bytes": 257447,
+   "bytes": 192751,
    "px": [
     512,
     1536
    ]
   },
   "t:grass_side|c": {
-   "bytes": 139571,
+   "bytes": 115879,
    "px": [
     512,
     512
    ]
   },
   "t:grass_side|n": {
-   "bytes": 488415,
+   "bytes": 453663,
    "px": [
     512,
     1536
    ]
   },
   "t:grass_top|c": {
-   "bytes": 178167,
+   "bytes": 172511,
    "px": [
     512,
     512
    ]
   },
   "t:grass_top|n": {
-   "bytes": 468007,
+   "bytes": 439575,
    "px": [
     512,
     1536
    ]
   },
   "t:gravel|c": {
-   "bytes": 129951,
+   "bytes": 105675,
    "px": [
     512,
     512
    ]
   },
   "t:gravel|n": {
-   "bytes": 278203,
+   "bytes": 206015,
    "px": [
     512,
     1536
    ]
   },
   "t:ice|c": {
-   "bytes": 85459,
+   "bytes": 63995,
    "px": [
     512,
     512
@@ -1578,14 +1578,14 @@
    ]
   },
   "t:ice|n": {
-   "bytes": 56327,
+   "bytes": 35323,
    "px": [
     512,
     1536
    ]
   },
   "t:lava|c": {
-   "bytes": 132671,
+   "bytes": 110943,
    "px": [
     512,
     512
@@ -1599,14 +1599,14 @@
    ]
   },
   "t:lava|n": {
-   "bytes": 258023,
+   "bytes": 187263,
    "px": [
     512,
     1536
    ]
   },
   "t:leaf_b|c": {
-   "bytes": 97847,
+   "bytes": 80355,
    "px": [
     512,
     512
@@ -1620,14 +1620,14 @@
    ]
   },
   "t:leaf_b|n": {
-   "bytes": 200931,
+   "bytes": 149407,
    "px": [
     512,
     1536
    ]
   },
   "t:leaf_o|c": {
-   "bytes": 77175,
+   "bytes": 61807,
    "px": [
     512,
     512
@@ -1641,14 +1641,14 @@
    ]
   },
   "t:leaf_o|n": {
-   "bytes": 156543,
+   "bytes": 110047,
    "px": [
     512,
     1536
    ]
   },
   "t:leaf_s|c": {
-   "bytes": 122607,
+   "bytes": 116407,
    "px": [
     512,
     512
@@ -1662,252 +1662,252 @@
    ]
   },
   "t:leaf_s|n": {
-   "bytes": 298243,
+   "bytes": 274283,
    "px": [
     512,
     1536
    ]
   },
   "t:log_b|c": {
-   "bytes": 150651,
+   "bytes": 127787,
    "px": [
     512,
     512
    ]
   },
   "t:log_b|n": {
-   "bytes": 415219,
+   "bytes": 383303,
    "px": [
     512,
     1536
    ]
   },
   "t:log_o|c": {
-   "bytes": 144215,
+   "bytes": 122547,
    "px": [
     512,
     512
    ]
   },
   "t:log_o|n": {
-   "bytes": 445803,
+   "bytes": 417327,
    "px": [
     512,
     1536
    ]
   },
   "t:log_s|c": {
-   "bytes": 148183,
+   "bytes": 140671,
    "px": [
     512,
     512
    ]
   },
   "t:log_s|n": {
-   "bytes": 332759,
+   "bytes": 306171,
    "px": [
     512,
     1536
    ]
   },
   "t:log_top|c": {
-   "bytes": 140935,
+   "bytes": 115823,
    "px": [
     512,
     512
    ]
   },
   "t:log_top|n": {
-   "bytes": 291639,
+   "bytes": 269555,
    "px": [
     512,
     1536
    ]
   },
   "t:nbrick|c": {
-   "bytes": 36359,
+   "bytes": 29207,
    "px": [
     512,
     512
    ]
   },
   "t:nbrick|n": {
-   "bytes": 279463,
+   "bytes": 252111,
    "px": [
     512,
     1536
    ]
   },
   "t:nethrock|c": {
-   "bytes": 125335,
+   "bytes": 102679,
    "px": [
     512,
     512
    ]
   },
   "t:nethrock|n": {
-   "bytes": 374231,
+   "bytes": 347943,
    "px": [
     512,
     1536
    ]
   },
   "t:obsidian|c": {
-   "bytes": 83415,
+   "bytes": 64607,
    "px": [
     512,
     512
    ]
   },
   "t:obsidian|n": {
-   "bytes": 203151,
+   "bytes": 140855,
    "px": [
     512,
     1536
    ]
   },
   "t:ore_coal|c": {
-   "bytes": 116687,
+   "bytes": 94711,
    "px": [
     512,
     512
    ]
   },
   "t:ore_coal|n": {
-   "bytes": 223455,
+   "bytes": 153543,
    "px": [
     512,
     1536
    ]
   },
   "t:ore_dia|c": {
-   "bytes": 120431,
+   "bytes": 98255,
    "px": [
     512,
     512
    ]
   },
   "t:ore_dia|n": {
-   "bytes": 222027,
+   "bytes": 153131,
    "px": [
     512,
     1536
    ]
   },
   "t:ore_gold|c": {
-   "bytes": 115507,
+   "bytes": 93379,
    "px": [
     512,
     512
    ]
   },
   "t:ore_gold|n": {
-   "bytes": 209091,
+   "bytes": 144575,
    "px": [
     512,
     1536
    ]
   },
   "t:ore_iron|c": {
-   "bytes": 125971,
+   "bytes": 101631,
    "px": [
     512,
     512
    ]
   },
   "t:ore_iron|n": {
-   "bytes": 229479,
+   "bytes": 207095,
    "px": [
     512,
     1536
    ]
   },
   "t:pg_armhole_t|c": {
-   "bytes": 12283,
+   "bytes": 9935,
    "px": [
     256,
     256
    ]
   },
   "t:pg_armhole_t|n": {
-   "bytes": 27251,
+   "bytes": 16751,
    "px": [
     256,
     768
    ]
   },
   "t:pg_backing|c": {
-   "bytes": 11327,
+   "bytes": 9135,
    "px": [
     256,
     256
    ]
   },
   "t:pg_backing|n": {
-   "bytes": 35999,
+   "bytes": 18723,
    "px": [
     256,
     768
    ]
   },
   "t:pg_bench_s|c": {
-   "bytes": 14655,
+   "bytes": 11867,
    "px": [
     256,
     256
    ]
   },
   "t:pg_bench_s|n": {
-   "bytes": 28495,
+   "bytes": 16675,
    "px": [
     256,
     768
    ]
   },
   "t:pg_bench_t|c": {
-   "bytes": 11507,
+   "bytes": 9155,
    "px": [
     256,
     256
    ]
   },
   "t:pg_bench_t|n": {
-   "bytes": 22627,
+   "bytes": 13935,
    "px": [
     256,
     768
    ]
   },
   "t:pg_brace|c": {
-   "bytes": 8319,
+   "bytes": 5835,
    "px": [
     256,
     256
    ]
   },
   "t:pg_brace|n": {
-   "bytes": 18783,
+   "bytes": 12811,
    "px": [
     256,
     768
    ]
   },
   "t:pg_burner_s|c": {
-   "bytes": 4087,
+   "bytes": 2803,
    "px": [
     256,
     256
    ]
   },
   "t:pg_burner_s|n": {
-   "bytes": 6671,
+   "bytes": 4167,
    "px": [
     256,
     768
    ]
   },
   "t:pg_burner_t|c": {
-   "bytes": 19815,
+   "bytes": 16191,
    "px": [
     256,
     256
@@ -1921,42 +1921,42 @@
    ]
   },
   "t:pg_burner_t|n": {
-   "bytes": 36967,
+   "bytes": 25495,
    "px": [
     256,
     768
    ]
   },
   "t:pg_can_s|c": {
-   "bytes": 17255,
+   "bytes": 13491,
    "px": [
     256,
     256
    ]
   },
   "t:pg_can_s|n": {
-   "bytes": 36611,
+   "bytes": 23723,
    "px": [
     256,
     768
    ]
   },
   "t:pg_can_t|c": {
-   "bytes": 26439,
+   "bytes": 20955,
    "px": [
     256,
     256
    ]
   },
   "t:pg_can_t|n": {
-   "bytes": 53723,
+   "bytes": 37719,
    "px": [
     256,
     768
    ]
   },
   "t:pg_cattail|c": {
-   "bytes": 3959,
+   "bytes": 3167,
    "px": [
     256,
     256
@@ -1970,126 +1970,126 @@
    ]
   },
   "t:pg_cattail|n": {
-   "bytes": 4223,
+   "bytes": 2251,
    "px": [
     256,
     768
    ]
   },
   "t:pg_counter_b|c": {
-   "bytes": 16023,
+   "bytes": 12215,
    "px": [
     256,
     256
    ]
   },
   "t:pg_counter_b|n": {
-   "bytes": 13799,
+   "bytes": 7551,
    "px": [
     256,
     768
    ]
   },
   "t:pg_counter_s|c": {
-   "bytes": 2343,
+   "bytes": 1855,
    "px": [
     256,
     256
    ]
   },
   "t:pg_counter_s|n": {
-   "bytes": 3707,
+   "bytes": 2375,
    "px": [
     256,
     768
    ]
   },
   "t:pg_counter_t|c": {
-   "bytes": 10023,
+   "bytes": 8807,
    "px": [
     256,
     256
    ]
   },
   "t:pg_counter_t|n": {
-   "bytes": 1399,
+   "bytes": 1039,
    "px": [
     256,
     768
    ]
   },
   "t:pg_deck|c": {
-   "bytes": 9647,
+   "bytes": 7479,
    "px": [
     256,
     256
    ]
   },
   "t:pg_deck|n": {
-   "bytes": 10171,
+   "bytes": 5887,
    "px": [
     256,
     768
    ]
   },
   "t:pg_door_s|c": {
-   "bytes": 11459,
+   "bytes": 8375,
    "px": [
     256,
     256
    ]
   },
   "t:pg_door_s|n": {
-   "bytes": 21615,
+   "bytes": 13467,
    "px": [
     256,
     768
    ]
   },
   "t:pg_door_t|c": {
-   "bytes": 2971,
+   "bytes": 1883,
    "px": [
     256,
     256
    ]
   },
   "t:pg_door_t|n": {
-   "bytes": 7195,
+   "bytes": 4159,
    "px": [
     256,
     768
    ]
   },
   "t:pg_dough|c": {
-   "bytes": 9995,
+   "bytes": 7143,
    "px": [
     256,
     256
    ]
   },
   "t:pg_dough|n": {
-   "bytes": 32927,
+   "bytes": 21559,
    "px": [
     256,
     768
    ]
   },
   "t:pg_eye|c": {
-   "bytes": 9047,
+   "bytes": 6111,
    "px": [
     256,
     256
    ]
   },
   "t:pg_eye|n": {
-   "bytes": 8103,
+   "bytes": 5135,
    "px": [
     256,
     768
    ]
   },
   "t:pg_fleece|c": {
-   "bytes": 24071,
+   "bytes": 18023,
    "px": [
     256,
     256
@@ -2103,70 +2103,70 @@
    ]
   },
   "t:pg_fleece|n": {
-   "bytes": 82535,
+   "bytes": 76195,
    "px": [
     256,
     768
    ]
   },
   "t:pg_foam|c": {
-   "bytes": 29387,
+   "bytes": 23743,
    "px": [
     256,
     256
    ]
   },
   "t:pg_foam|n": {
-   "bytes": 42751,
+   "bytes": 30783,
    "px": [
     256,
     768
    ]
   },
   "t:pg_forearm_s|c": {
-   "bytes": 8519,
+   "bytes": 6799,
    "px": [
     256,
     256
    ]
   },
   "t:pg_forearm_s|n": {
-   "bytes": 7915,
+   "bytes": 5175,
    "px": [
     256,
     768
    ]
   },
   "t:pg_forearm_x|c": {
-   "bytes": 25959,
+   "bytes": 20527,
    "px": [
     256,
     256
    ]
   },
   "t:pg_forearm_x|n": {
-   "bytes": 66819,
+   "bytes": 61487,
    "px": [
     256,
     768
    ]
   },
   "t:pg_hotplate_s|c": {
-   "bytes": 12583,
+   "bytes": 9663,
    "px": [
     256,
     256
    ]
   },
   "t:pg_hotplate_s|n": {
-   "bytes": 28607,
+   "bytes": 17619,
    "px": [
     256,
     768
    ]
   },
   "t:pg_hotplate_t|c": {
-   "bytes": 19815,
+   "bytes": 16191,
    "px": [
     256,
     256
@@ -2180,14 +2180,14 @@
    ]
   },
   "t:pg_hotplate_t|n": {
-   "bytes": 36967,
+   "bytes": 25495,
    "px": [
     256,
     768
    ]
   },
   "t:pg_lamp|c": {
-   "bytes": 1639,
+   "bytes": 1503,
    "px": [
     256,
     256
@@ -2201,476 +2201,476 @@
    ]
   },
   "t:pg_lamp|n": {
-   "bytes": 2127,
+   "bytes": 1575,
    "px": [
     256,
     768
    ]
   },
   "t:pg_lily_s|c": {
-   "bytes": 5423,
+   "bytes": 3367,
    "px": [
     256,
     256
    ]
   },
   "t:pg_lily_s|n": {
-   "bytes": 7303,
+   "bytes": 4155,
    "px": [
     256,
     768
    ]
   },
   "t:pg_lily_t|c": {
-   "bytes": 17959,
+   "bytes": 13535,
    "px": [
     256,
     256
    ]
   },
   "t:pg_lily_t|n": {
-   "bytes": 36775,
+   "bytes": 24623,
    "px": [
     256,
     768
    ]
   },
   "t:pg_lino|c": {
-   "bytes": 1355,
+   "bytes": 1175,
    "px": [
     256,
     256
    ]
   },
   "t:pg_lino|n": {
-   "bytes": 4415,
+   "bytes": 3295,
    "px": [
     256,
     768
    ]
   },
   "t:pg_mblack|c": {
-   "bytes": 12487,
+   "bytes": 9631,
    "px": [
     256,
     256
    ]
   },
   "t:pg_mblack|n": {
-   "bytes": 27759,
+   "bytes": 18887,
    "px": [
     256,
     768
    ]
   },
   "t:pg_mirror|c": {
-   "bytes": 12791,
+   "bytes": 10255,
    "px": [
     256,
     256
    ]
   },
   "t:pg_mirror|n": {
-   "bytes": 10495,
+   "bytes": 6715,
    "px": [
     256,
     768
    ]
   },
   "t:pg_ore_googly|c": {
-   "bytes": 30311,
+   "bytes": 24551,
    "px": [
     256,
     256
    ]
   },
   "t:pg_ore_googly|n": {
-   "bytes": 78283,
+   "bytes": 72559,
    "px": [
     256,
     768
    ]
   },
   "t:pg_ore_knuckle|c": {
-   "bytes": 29999,
+   "bytes": 24439,
    "px": [
     256,
     256
    ]
   },
   "t:pg_ore_knuckle|n": {
-   "bytes": 77935,
+   "bytes": 71551,
    "px": [
     256,
     768
    ]
   },
   "t:pg_ore_sequin|c": {
-   "bytes": 34375,
+   "bytes": 32391,
    "px": [
     256,
     256
    ]
   },
   "t:pg_ore_sequin|n": {
-   "bytes": 89111,
+   "bytes": 82447,
    "px": [
     256,
     768
    ]
   },
   "t:pg_ore_wire|c": {
-   "bytes": 32231,
+   "bytes": 26383,
    "px": [
     256,
     256
    ]
   },
   "t:pg_ore_wire|n": {
-   "bytes": 66115,
+   "bytes": 62415,
    "px": [
     256,
     768
    ]
   },
   "t:pg_phill|c": {
-   "bytes": 21499,
+   "bytes": 16879,
    "px": [
     256,
     256
    ]
   },
   "t:pg_phill|n": {
-   "bytes": 30259,
+   "bytes": 19799,
    "px": [
     256,
     768
    ]
   },
   "t:pg_pins_s|c": {
-   "bytes": 6827,
+   "bytes": 5447,
    "px": [
     256,
     256
    ]
   },
   "t:pg_pins_s|n": {
-   "bytes": 12271,
+   "bytes": 8443,
    "px": [
     256,
     768
    ]
   },
   "t:pg_pins_t|c": {
-   "bytes": 8447,
+   "bytes": 6635,
    "px": [
     256,
     256
    ]
   },
   "t:pg_pins_t|n": {
-   "bytes": 24935,
+   "bytes": 14343,
    "px": [
     256,
     768
    ]
   },
   "t:pg_plate|c": {
-   "bytes": 20159,
+   "bytes": 15219,
    "px": [
     256,
     256
    ]
   },
   "t:pg_plate|n": {
-   "bytes": 44411,
+   "bytes": 28883,
    "px": [
     256,
     768
    ]
   },
   "t:pg_psky|c": {
-   "bytes": 18647,
+   "bytes": 14687,
    "px": [
     256,
     256
    ]
   },
   "t:pg_psky|n": {
-   "bytes": 25023,
+   "bytes": 14587,
    "px": [
     256,
     768
    ]
   },
   "t:pg_ptrunk_s|c": {
-   "bytes": 19367,
+   "bytes": 15947,
    "px": [
     256,
     256
    ]
   },
   "t:pg_ptrunk_s|n": {
-   "bytes": 40603,
+   "bytes": 28967,
    "px": [
     256,
     768
    ]
   },
   "t:pg_ptrunk_t|c": {
-   "bytes": 20243,
+   "bytes": 15671,
    "px": [
     256,
     256
    ]
   },
   "t:pg_ptrunk_t|n": {
-   "bytes": 40111,
+   "bytes": 26895,
    "px": [
     256,
     768
    ]
   },
   "t:pg_rot|c": {
-   "bytes": 32947,
+   "bytes": 26707,
    "px": [
     256,
     256
    ]
   },
   "t:pg_rot|n": {
-   "bytes": 64987,
+   "bytes": 59255,
    "px": [
     256,
     768
    ]
   },
   "t:pg_satin|c": {
-   "bytes": 5771,
+   "bytes": 4883,
    "px": [
     256,
     256
    ]
   },
   "t:pg_satin|n": {
-   "bytes": 3983,
+   "bytes": 2335,
    "px": [
     256,
     768
    ]
   },
   "t:pg_scum|c": {
-   "bytes": 19199,
+   "bytes": 14287,
    "px": [
     256,
     256
    ]
   },
   "t:pg_scum|n": {
-   "bytes": 7051,
+   "bytes": 4387,
    "px": [
     256,
     768
    ]
   },
   "t:pg_seat_s|c": {
-   "bytes": 7903,
+   "bytes": 6087,
    "px": [
     256,
     256
    ]
   },
   "t:pg_seat_s|n": {
-   "bytes": 13927,
+   "bytes": 9863,
    "px": [
     256,
     768
    ]
   },
   "t:pg_seat_t|c": {
-   "bytes": 19415,
+   "bytes": 15719,
    "px": [
     256,
     256
    ]
   },
   "t:pg_seat_t|n": {
-   "bytes": 40679,
+   "bytes": 25159,
    "px": [
     256,
     768
    ]
   },
   "t:pg_shag_s|c": {
-   "bytes": 17983,
+   "bytes": 13959,
    "px": [
     256,
     256
    ]
   },
   "t:pg_shag_s|n": {
-   "bytes": 47463,
+   "bytes": 36679,
    "px": [
     256,
     768
    ]
   },
   "t:pg_shag_t|c": {
-   "bytes": 33647,
+   "bytes": 27659,
    "px": [
     256,
     256
    ]
   },
   "t:pg_shag_t|n": {
-   "bytes": 126979,
+   "bytes": 116823,
    "px": [
     256,
     768
    ]
   },
   "t:pg_sheet|c": {
-   "bytes": 7463,
+   "bytes": 5843,
    "px": [
     256,
     256
    ]
   },
   "t:pg_sheet|n": {
-   "bytes": 16823,
+   "bytes": 8283,
    "px": [
     256,
     768
    ]
   },
   "t:pg_skin|c": {
-   "bytes": 4391,
+   "bytes": 2203,
    "px": [
     256,
     256
    ]
   },
   "t:pg_skin|n": {
-   "bytes": 16671,
+   "bytes": 12719,
    "px": [
     256,
     768
    ]
   },
   "t:pg_sleeve_s|c": {
-   "bytes": 16815,
+   "bytes": 13339,
    "px": [
     256,
     256
    ]
   },
   "t:pg_sleeve_s|n": {
-   "bytes": 37311,
+   "bytes": 26359,
    "px": [
     256,
     768
    ]
   },
   "t:pg_sleeve_x|c": {
-   "bytes": 18055,
+   "bytes": 14151,
    "px": [
     256,
     256
    ]
   },
   "t:pg_sleeve_x|n": {
-   "bytes": 44599,
+   "bytes": 30235,
    "px": [
     256,
     768
    ]
   },
   "t:pg_soup|c": {
-   "bytes": 13571,
+   "bytes": 10807,
    "px": [
     256,
     256
    ]
   },
   "t:pg_soup|n": {
-   "bytes": 18195,
+   "bytes": 12655,
    "px": [
     256,
     768
    ]
   },
   "t:pg_strunk_s|c": {
-   "bytes": 15499,
+   "bytes": 12459,
    "px": [
     256,
     256
    ]
   },
   "t:pg_strunk_s|n": {
-   "bytes": 26383,
+   "bytes": 18271,
    "px": [
     256,
     768
    ]
   },
   "t:pg_strunk_t|c": {
-   "bytes": 12231,
+   "bytes": 9839,
    "px": [
     256,
     256
    ]
   },
   "t:pg_strunk_t|n": {
-   "bytes": 24583,
+   "bytes": 15535,
    "px": [
     256,
     768
    ]
   },
   "t:pg_stuffing|c": {
-   "bytes": 4735,
+   "bytes": 3679,
    "px": [
     256,
     256
    ]
   },
   "t:pg_stuffing|n": {
-   "bytes": 6319,
+   "bytes": 2647,
    "px": [
     256,
     768
    ]
   },
   "t:pg_swamp|c": {
-   "bytes": 18331,
+   "bytes": 13727,
    "px": [
     256,
     256
    ]
   },
   "t:pg_swamp|n": {
-   "bytes": 21195,
+   "bytes": 12971,
    "px": [
     256,
     768
    ]
   },
   "t:pg_tesla_s|c": {
-   "bytes": 16063,
+   "bytes": 12603,
    "px": [
     256,
     256
    ]
   },
   "t:pg_tesla_s|n": {
-   "bytes": 22231,
+   "bytes": 16383,
    "px": [
     256,
     768
    ]
   },
   "t:pg_tesla_t|c": {
-   "bytes": 27387,
+   "bytes": 22651,
    "px": [
     256,
     256
@@ -2684,224 +2684,224 @@
    ]
   },
   "t:pg_tesla_t|n": {
-   "bytes": 50103,
+   "bytes": 35599,
    "px": [
     256,
     768
    ]
   },
   "t:pg_traveler|c": {
-   "bytes": 6051,
+   "bytes": 4435,
    "px": [
     256,
     256
    ]
   },
   "t:pg_traveler|n": {
-   "bytes": 12315,
+   "bytes": 7891,
    "px": [
     256,
     768
    ]
   },
   "t:pg_velvet_s|c": {
-   "bytes": 6771,
+   "bytes": 5191,
    "px": [
     256,
     256
    ]
   },
   "t:pg_velvet_s|n": {
-   "bytes": 14743,
+   "bytes": 8059,
    "px": [
     256,
     768
    ]
   },
   "t:pg_velvet_t|c": {
-   "bytes": 5679,
+   "bytes": 4359,
    "px": [
     256,
     256
    ]
   },
   "t:pg_velvet_t|n": {
-   "bytes": 15239,
+   "bytes": 8155,
    "px": [
     256,
     768
    ]
   },
   "t:plank_b|c": {
-   "bytes": 121239,
+   "bytes": 95499,
    "px": [
     512,
     512
    ]
   },
   "t:plank_b|n": {
-   "bytes": 179867,
+   "bytes": 131543,
    "px": [
     512,
     1536
    ]
   },
   "t:plank_o|c": {
-   "bytes": 115863,
+   "bytes": 92827,
    "px": [
     512,
     512
    ]
   },
   "t:plank_o|n": {
-   "bytes": 123599,
+   "bytes": 84479,
    "px": [
     512,
     1536
    ]
   },
   "t:plank_s|c": {
-   "bytes": 121439,
+   "bytes": 96435,
    "px": [
     512,
     512
    ]
   },
   "t:plank_s|n": {
-   "bytes": 267375,
+   "bytes": 247999,
    "px": [
     512,
     1536
    ]
   },
   "t:sandstone_t|c": {
-   "bytes": 136803,
+   "bytes": 114287,
    "px": [
     512,
     512
    ]
   },
   "t:sandstone_t|n": {
-   "bytes": 233655,
+   "bytes": 219311,
    "px": [
     512,
     1536
    ]
   },
   "t:sandstone|c": {
-   "bytes": 103763,
+   "bytes": 79111,
    "px": [
     512,
     512
    ]
   },
   "t:sandstone|n": {
-   "bytes": 312983,
+   "bytes": 287927,
    "px": [
     512,
     1536
    ]
   },
   "t:sand|c": {
-   "bytes": 136011,
+   "bytes": 129327,
    "px": [
     512,
     512
    ]
   },
   "t:sand|n": {
-   "bytes": 298123,
+   "bytes": 279327,
    "px": [
     512,
     1536
    ]
   },
   "t:sbrick|c": {
-   "bytes": 47395,
+   "bytes": 38199,
    "px": [
     512,
     512
    ]
   },
   "t:sbrick|n": {
-   "bytes": 56251,
+   "bytes": 25451,
    "px": [
     512,
     1536
    ]
   },
   "t:snow_side|c": {
-   "bytes": 93543,
+   "bytes": 74091,
    "px": [
     512,
     512
    ]
   },
   "t:snow_side|n": {
-   "bytes": 345855,
+   "bytes": 318703,
    "px": [
     512,
     1536
    ]
   },
   "t:snow|c": {
-   "bytes": 64471,
+   "bytes": 50951,
    "px": [
     512,
     512
    ]
   },
   "t:snow|n": {
-   "bytes": 220135,
+   "bytes": 200835,
    "px": [
     512,
     1536
    ]
   },
   "t:soulsand|c": {
-   "bytes": 91027,
+   "bytes": 70647,
    "px": [
     512,
     512
    ]
   },
   "t:soulsand|n": {
-   "bytes": 289471,
+   "bytes": 258879,
    "px": [
     512,
     1536
    ]
   },
   "t:stonebrick|c": {
-   "bytes": 145807,
+   "bytes": 123663,
    "px": [
     512,
     512
    ]
   },
   "t:stonebrick|n": {
-   "bytes": 249559,
+   "bytes": 225087,
    "px": [
     512,
     1536
    ]
   },
   "t:stone|c": {
-   "bytes": 123155,
+   "bytes": 100987,
    "px": [
     512,
     512
    ]
   },
   "t:stone|n": {
-   "bytes": 224911,
+   "bytes": 152879,
    "px": [
     512,
     1536
    ]
   },
   "t:tallgrass|c": {
-   "bytes": 42079,
+   "bytes": 34755,
    "px": [
     512,
     512
@@ -2922,35 +2922,35 @@
    ]
   },
   "t:tnt_s|c": {
-   "bytes": 68747,
+   "bytes": 55895,
    "px": [
     512,
     512
    ]
   },
   "t:tnt_s|n": {
-   "bytes": 118779,
+   "bytes": 83559,
    "px": [
     512,
     1536
    ]
   },
   "t:tnt_t|c": {
-   "bytes": 81759,
+   "bytes": 67187,
    "px": [
     512,
     512
    ]
   },
   "t:tnt_t|n": {
-   "bytes": 123183,
+   "bytes": 84371,
    "px": [
     512,
     1536
    ]
   },
   "t:torch|c": {
-   "bytes": 6543,
+   "bytes": 5567,
    "px": [
     512,
     512
@@ -2964,14 +2964,14 @@
    ]
   },
   "t:torch|n": {
-   "bytes": 9375,
+   "bytes": 7211,
    "px": [
     512,
     1536
    ]
   },
   "t:water|c": {
-   "bytes": 14743,
+   "bytes": 10455,
    "px": [
     512,
     512
@@ -2985,28 +2985,28 @@
    ]
   },
   "t:water|n": {
-   "bytes": 231319,
+   "bytes": 177267,
    "px": [
     512,
     1536
    ]
   },
   "t:wool|c": {
-   "bytes": 84603,
+   "bytes": 64359,
    "px": [
     512,
     512
    ]
   },
   "t:wool|n": {
-   "bytes": 331103,
+   "bytes": 303135,
    "px": [
     512,
     1536
    ]
   }
  },
- "payloadBytes": 34458021,
+ "payloadBytes": 28071341,
  "pillow": "12.3.0",
  "profile": "std",
  "secs": 9.8,
@@ -3950,5 +3950,10 @@
   "tile pg_stuffing: weak normal/height correlation (x -0.17, y +0.18), kept",
   "tile pg_swamp: weak normal/height correlation (x -0.25, y +0.05), kept",
   "tile snow: DirectX normal, G flipped to OpenGL (corr x -0.38, y -0.28)"
- ]
+ ],
+ "compression": {
+  "source": "e265968",
+  "encoder": "cwebp 1.6.0",
+  "method": 6
+ }
 }

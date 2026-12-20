@@ -33,8 +33,8 @@ Small things that v6.3's byte freeze would not let us touch. Release 1.0 (game v
 
 ## 1. Lazy external textures (step 3)
 
-**Why.** The html is 42.5 MB (game 6.7), of which about 37 MB is the Hyperreal art as base64, and the cap is 45 MB:
-there is about 2.5 MB of headroom left. Every page load parses all of it, even in OG, and the art cannot grow.
+**Why.** The v7.3 candidate is about 35.25 MB after texture compression, with about 9.75 MB left under
+the 45 MB cap. Every page load still parses the embedded artwork, even in OG.
 
 **Plan.**
 

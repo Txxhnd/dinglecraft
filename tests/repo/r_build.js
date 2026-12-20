@@ -135,10 +135,17 @@ function build(dir) {
   ok('assets: manifest sha1 pins + contract hold', AS.problems.length === 0);
   ok('assets: assembled text equals the built gen files', Buffer.from(AS.hr, 'latin1').equals(hrGen) && Buffer.from(AS.mg, 'latin1').equals(mgGen));
   ok('assets: meta.json is verbatim (no trailing newline)', !read('assets/packed/hr/meta.json').toString('latin1').endsWith('\n'));
-  let badWebp = 0, nWebp = 0;
+  const hrManifest = JSON.parse(read('assets/packed/hr/manifest.json'));
+  const mgManifest = JSON.parse(read('assets/packed/mg/manifest.json'));
+  let badWebp = 0, nWebp = 0, badSizes = 0, hrBytes = 0;
   for (const dir of ['assets/packed/hr/t', 'assets/packed/hr/e', 'assets/packed/mg/m']) {
     for (const f of fs.readdirSync(path.join(REPO, dir))) {
       const b = fs.readFileSync(path.join(REPO, dir, f)); nWebp++;
+      const kind = dir.slice(-1), [id, map] = f.split('.');
+      const key = kind + ':' + id + '|' + map;
+      const bytes = 'data:image/webp;base64,'.length + 4 * Math.ceil(b.length / 3);
+      if (kind !== 'm') hrBytes += bytes;
+      if (bytes !== (kind === 'm' ? mgManifest.keys[key] : hrManifest.keys[key]?.bytes)) badSizes++;
       let o = 12;
       while (o + 8 <= b.length) {
         const id = b.toString('latin1', o, o + 4), sz = b.readUInt32LE(o + 4);
@@ -148,6 +155,8 @@ function build(dir) {
     }
   }
   ok('assets: every packed WebP carries image chunks only (no EXIF/XMP/ICC)', nWebp > 0 && badWebp === 0);
+  ok('texture URI lengths agree with both manifests and the pack metadata',
+    !badSizes && hrBytes === hrManifest.payloadBytes && hrBytes === JSON.parse(read('assets/packed/hr/meta.json')).bytes);
   const htmlFiles = listFiles(path.join(REPO, 'html'), ['.html', '.css']);
   const ph = htmlFiles.map((f) => fs.readFileSync(path.join(REPO, 'html', f), 'utf8').split('{{LOGO_PNG_BASE64}}').length - 1);
   ok('logo placeholder exactly once, in html/dom/title.html', ph.reduce((a, b) => a + b, 0) === 1 && ph[htmlFiles.indexOf('dom/title.html')] === 1);
