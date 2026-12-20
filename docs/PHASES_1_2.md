@@ -6,17 +6,16 @@ Ship one HTML file that opens from disk with networking disabled. Keep v7.2 as t
 
 ## Phase 1 — v7.3 compatibility and recovery
 
-1. **Test the candidate first.** Extend `tools/qa/windows_check.mjs` and the Windows workflow. Launch fresh profiles in Chrome and Edge. Before page scripts run, block only WebGL 2, then both WebGL APIs, in separate runs. Assert the matrix below. Fail on unexpected console errors or network requests. Keep the normal run and the byte comparison.
-2. **Integrate the fallback.** Bump to v7.3 before changing game bytes. Move renderer selection from `scripts/compat.mjs` into `scripts/build.mjs` and `html/99_scripts.html`. Inline both licensed bundles, initialize only one on the game canvas and apply the Lambert lighting correction only to r187. Remove the HTML string rewrites once the main build passes both paths. Update vendor checks, credits and build documentation. Verify the 45,000,000-byte limit and identical Windows and local builds.
-3. **Apply settings consistently.** Reuse `tpCaps`, `tpAutoQ` and `hrWWhy` in the graphics menu and pack loader. Explain unsupported controls. Test a saved Hyperreal preference on WebGL 1, then reopen on WebGL 2. Keep the original preference. Test limited texture arrays and missing float targets separately.
-4. **Recover lost contexts.** Exercise `WEBGL_lose_context` during OG play, Hyperreal play and a pack change. Check existing Three.js recovery and `hrWRestore` first. In `p07h_boot_loop.js` suspend play during loss, cancel stale work and resume only after a successful render. Preserve manual pause. If restoration fails, show recovery instructions and preserve the last good save. Repeat three times and verify one animation loop, working input and unchanged inventory.
+1. **Test the candidate first.** Extend `tools/qa/windows_check.mjs` and the Windows workflow. Launch fresh profiles in Chrome and Edge. Test with WebGL 2 available and blocked. Assert the matrix below. Fail on unexpected console errors or network requests. Keep the normal run and the byte comparison.
+2. **Bundle Three.js r187 only.** Require WebGL 2 in both graphics modes. Verify the 45,000,000-byte limit and identical Windows and local builds.
+3. **Apply settings consistently.** Reuse `tpCaps`, `tpAutoQ` and `hrWWhy` in the graphics menu and pack loader. Explain unsupported controls. Test a saved Hyperreal preference on a WebGL 2 device with limited texture support. Keep the original preference. Test limited texture arrays and missing float targets separately.
+4. **Recover lost contexts.** Exercise `WEBGL_lose_context` during OG play, Hyperreal play and a pack change. Check existing Three.js recovery first. In `p07h_boot_loop.js` suspend play during loss, cancel stale work and resume only after a successful render. Preserve manual pause. If restoration fails, show recovery instructions and preserve the last good save. Repeat three times and verify one animation loop, working input and unchanged inventory.
 5. **Audit and release.** Check both paths for obsolete renderer properties, warnings and shader failures in terrain, water, paintings, shadows and Malgorath. Run the three real-renderer suites, OG replays, old-save round trips and the matrix. Compare screenshots against v7.2. Investigate any changed replay before accepting new fixtures.
 
 | Browser capability | Expected result |
 |---|---|
 | WebGL 2 | r187, OG → each supported Hyperreal tier → OG |
-| WebGL 1 only | r128, OG, Hyperreal unavailable with explanation |
-| Neither | Legible alert, no crash or save changes |
+| WebGL 2 unavailable | Legible alert, no crash or save changes |
 
 For each playable path, load copies of v7.1 and v7.2 saves, play 200 frames, change a block, save, reload and verify block, position and inventory. Check a real older device before claiming hardware coverage.
 
@@ -38,7 +37,7 @@ A one-pixel readback synchronizes the browser and GPU. That adds overhead, so co
 
 ### Initial diagnostic completed on v7.2
 
-Rebuilt with `node scripts/compat.mjs`. Offline headless Chromium with SwiftShader, 640×360, survival seed 1337, distance 3, spawning and day cycle off. Used `tools/qa/texpacks/tB_browser.js` with `bqa.perf({frames:60,tiers:[]})` after six setup frames. The helper warms up for 20 more frames, times OG with gl.finish, then attempts Hyperreal even with an empty tier list.
+Historical measurements from the retired compatibility build. Offline headless Chromium with SwiftShader, 640×360, survival seed 1337, distance 3, spawning and day cycle off. Used `tools/qa/texpacks/tB_browser.js` with `bqa.perf({frames:60,tiers:[]})` after six setup frames. The helper warms up for 20 more frames, times OG with gl.finish, then attempts Hyperreal even with an empty tier list.
 
 | Context | Mean ms | p95 ms | Calls | Triangles | Pack after request |
 |---|---:|---:|---:|---:|---|

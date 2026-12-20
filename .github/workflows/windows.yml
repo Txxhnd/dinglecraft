@@ -26,7 +26,7 @@ jobs:
       fail-fast: false
       matrix:
         browser: [chrome, edge]
-        webgl: ['2', '1', 'none']
+        webgl: ['2', 'none']
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

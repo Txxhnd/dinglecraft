@@ -9,14 +9,14 @@ function boot(){
     const message=document.createElement('p');
     message.setAttribute('role','alert');
     message.style.cssText='color:#fff;padding:1rem;text-align:center';
-    message.textContent='Dinglecraft needs WebGL 1 or 2. Enable hardware acceleration or try another browser.';
+    message.textContent='Dinglecraft needs WebGL 2. Enable hardware acceleration or try another browser.';
     document.body.replaceChildren(message);
     console.error(error);
     return;
   }
-  if(THREE.LinearSRGBColorSpace)renderer.outputColorSpace=THREE.LinearSRGBColorSpace;
+  renderer.outputColorSpace=THREE.LinearSRGBColorSpace;
   // OG Lambert lighting used irradiance scaled by PI. Hyperreal uses physical light units.
-  if(THREE.REVISION!=='128'&&THREE.ShaderChunk?.lights_lambert_fragment){
+  if(THREE.ShaderChunk?.lights_lambert_fragment){
     THREE.ShaderChunk.lights_lambert_fragment+='\n#ifndef HR_LINEAR\nmaterial.diffuseColor *= PI;\n#endif\n';
   }
   const canvas=$('gl');

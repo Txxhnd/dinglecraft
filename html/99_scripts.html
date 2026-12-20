@@ -1,6 +1,6 @@
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
-<!-- three.js r187 and r128 (assets/vendor/), bundled under its licence (assets/vendor/three.LICENSE):
+<!-- three.js r187 (assets/vendor/three.r187.min.js), bundled under its licence (assets/vendor/three.LICENSE):
 The MIT License
 
 Copyright © 2010-2026 three.js authors
@@ -23,17 +23,5 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 -->
-<script>function supportsWebGL2(){
-  // The large game script parses before boot. Let Three create a fresh context at boot.
-  const probe=document.createElement('canvas').getContext('webgl2');
-  if(!probe)return false;
-  probe.getExtension('WEBGL_lose_context')?.loseContext();
-  return true;
-}
-if(supportsWebGL2()){
-{{THREE_JS}}
-}else{
-{{THREE_LEGACY}}
-}
-</script>
+<script>{{THREE_JS}}</script>
 <script>

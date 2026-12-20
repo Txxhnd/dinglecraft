@@ -2,7 +2,7 @@
 /* windows_check.mjs: plays the committed DINGLECRAFT.html the way a player does (double-click: a file:// page, no server) in a
    MUTED headless Chrome or Edge, on any OS. Written for the Windows runner in .github/workflows/windows.yml.
 
-   node tools/qa/windows_check.mjs --browser chrome|edge|<path to the browser exe> [--port 9461] [--out DIR] [--no-hr] [--candidate] [--webgl 1|2|none]
+   node tools/qa/windows_check.mjs --browser chrome|edge|<path to the browser exe> [--port 9461] [--out DIR] [--no-hr] [--candidate] [--webgl 2|none]
    node tools/qa/windows_check.mjs --repro          the build reproduces DINGLECRAFT.html byte for byte on this machine
 
    Checks: the page loads from file:// with WebGL2, the expected three.js and game version, sound off; an OG world
@@ -60,11 +60,11 @@ const checks=[],shots=[];
 const check=(name,cond,info)=>{checks.push({name,ok:!!cond,info:info===undefined?null:info});console.log((cond?'ok   ':'FAIL ')+name+(info!==undefined?'  '+JSON.stringify(info).slice(0,300):''));};
 const C=await connect(PORT);
 const mode=A.webgl||'2';
-if(!['1','2','none'].includes(mode))throw Error('Expected --webgl 1, 2 or none');
+if(!['2','none'].includes(mode))throw Error('Expected --webgl 2 or none');
 if(mode!=='2')await C.send('Page.addScriptToEvaluateOnNewDocument',{source:`
   const originalContext=HTMLCanvasElement.prototype.getContext;
   HTMLCanvasElement.prototype.getContext=function(kind,...args){
-    if(kind==='webgl2'||(${mode==='none'}&&['webgl','experimental-webgl'].includes(kind)))return null;
+    if(kind==='webgl2')return null;
     return originalContext.call(this,kind,...args);
   };`});
 await C.send('Page.addScriptToEvaluateOnNewDocument',{source:"window.__glev=[];for(const k of ['webglcontextlost','webglcontextrestored','webglcontextcreationerror'])"+
@@ -84,7 +84,7 @@ await C.open(URL_);
 const loadS=(Date.now()-t0)/1000;
 if(mode==='none'){
   const visible=await C.ev(`const a=document.querySelector('[role="alert"]');
-    return !!a&&a.offsetHeight>0&&a.textContent.includes('WebGL')&&getComputedStyle(a).color!==getComputedStyle(document.body).backgroundColor;`);
+    return !!a&&a.offsetHeight>0&&a.textContent.includes('WebGL 2')&&getComputedStyle(a).color!==getComputedStyle(document.body).backgroundColor;`);
   check('Readable WebGL alert',visible&&!C.logs.some(l=>l.startsWith('exception')));
   await shot('unsupported');C.close();stop();
   try{fs.rmSync(prof,{recursive:true,force:true,maxRetries:5});}catch(e){console.warn(e.message);}
@@ -100,9 +100,8 @@ const I=await C.ev(`const c=document.createElement('canvas');return {ver:__vox.G
   title:{live:document.getElementById('title').classList.contains('tbg-live'),css:document.getElementById('title').classList.contains('tbg-css')},glev:window.__glev};`);
 console.log('gpu: '+I.gpu+' | title panorama: '+JSON.stringify(I.title)+' | webgl events: '+JSON.stringify(I.glev));
 check(`page loads from ${I.proto} (${loadS.toFixed(1)} s): GAME_VERSION ${I.ver} = expected ${EXPECTED}`,I.ver===EXPECTED&&I.proto==='file:',I);
-const revision=mode==='2'&&Number(EXPECTED)>=7.2?'187':'128';
-check('three r'+revision,I.three===revision,I.three);
-check('WebGL '+mode+' (browser and the game renderer)',I.gl2===(mode==='2')&&I.rgl2===I.gl2,{gl2:I.gl2,renderer:I.rgl2});
+check('three r187',I.three==='187',I.three);
+check('WebGL 2 (browser and the game renderer)',I.gl2&&I.rgl2,{gl2:I.gl2,renderer:I.rgl2});
 check('sound off, tp og at load; world storage available',I.sound===false&&I.tp==='og'&&I.storage===true,{sound:I.sound,tp:I.tp,storage:I.storage});
 check('no console errors at load',errs().length===0,errs().slice(0,5));
 await shot('title');
@@ -162,14 +161,7 @@ async function checkRecovery(){
 }
 await checkRecovery();
 
-if(mode==='1'){
-  check('Stored Hyperreal preference survives fallback',await C.ev(`
-    const key='vx_vox_settings',s=JSON.parse(localStorage.getItem(key));
-    localStorage.setItem(key,JSON.stringify({...s,tp:'hr'}));
-    await __vox.loadSettings();__vox.saveSettings();
-    return JSON.parse(localStorage.getItem(key)).tp==='hr'&&__vox.getTP().id==='og'&&document.querySelector('#s_pack option[value=hr]').disabled;`));
-  check('Hyperreal stays off on WebGL 1',await C.ev("return !(await __vox.setPack('hr'))&&__vox.getTP().id==='og';"));
-}else if(DO_HR&&R.playing){
+if(DO_HR&&R.playing){
   const H=await C.ev(`await __vox.setQuality(1);const ok=await __vox.setPack('hr');__wc.stp(30);return {ok,tp:__vox.getTP(),pic:__wc.pic(),sound:soundOn};`);
   check('Hyperreal switches on',H.ok===true&&H.tp.hr===true&&H.tp.id==='hr',{id:H.tp.id,hr:H.tp.hr,q:H.tp.q,qr:H.tp.qr});
   check('Hyperreal renders a real picture',real(H.pic),H.pic);

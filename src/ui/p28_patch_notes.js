@@ -3,8 +3,8 @@
    frozen core suite keep working, but players never see it. PATCH_LOG still feeds CHANGELOG.md (scripts/changelog.mjs)
    and the release tooling. Data-driven off GAME_VERSION so it can't drift from the shipped build. */
 const PATCH_LOG=[
- {v:GAME_VERSION,label:RELEASE_LABEL,title:'Offline renderer compatibility',lines:[
-    'The same offline file now runs OG graphics on WebGL 1 and supports Hyperreal on WebGL 2.',
+ {v:GAME_VERSION,label:RELEASE_LABEL,title:'WebGL 2 recovery and performance',lines:[
+    'The game pauses if the WebGL 2 context is lost and resumes when graphics recover.',
     'Reduced chunk meshing work by skipping enclosed blocks and caching neighbor offsets.',
     'When opening the game from disk, new world saves also use a local IndexedDB backup where available.',
   ]},

@@ -71,7 +71,7 @@ boot.run(async()=>{
   /* ---- shader sources ---- */
   const src=V.hrFXSrc();
   const passes=['vs','ao','blur','pre','down','up','comp','fxaa','dome'];
-  ok('pass and dome shaders sample with texture2D only (no texture( on the WebGL1 path)',passes.every(k=>!/\btexture\s*\(/.test(src[k])));
+  ok('pass and dome shaders sample with texture2D only',passes.every(k=>!/\btexture\s*\(/.test(src[k])));
   ok('the composite carries three\'s ACES matrices and /0.6',src.comp.includes('vec3(0.59719,0.07600,0.02840)')&&src.comp.includes('vec3(1.60475,-0.10208,-0.00327)')&&src.comp.includes('c/0.6'));
   ok('the composite does AO, haze, bloom, ACES, sRGB, vignette and grain',['uUseAO','uUseHaze','uUseBloom','hrACES','hrSRGB','uVig','uGrain'].every(t=>src.comp.includes(t)));
   ok('FXAA uses the classic reduce (sum/32, min 1/128) and an 8 px span',src.fxaa.includes('*.03125')&&src.fxaa.includes('1./128.')&&src.fxaa.includes('vec2(8.)'));
