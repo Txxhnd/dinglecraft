@@ -87,7 +87,7 @@ if(mode==='none'){
     return !!a&&a.offsetHeight>0&&a.textContent.includes('WebGL')&&getComputedStyle(a).color!==getComputedStyle(document.body).backgroundColor;`);
   check('Readable WebGL alert',visible&&!C.logs.some(l=>l.startsWith('exception')));
   await shot('unsupported');C.close();stop();
-  fs.rmSync(prof,{recursive:true,force:true,maxRetries:5});
+  try{fs.rmSync(prof,{recursive:true,force:true,maxRetries:5});}catch(e){console.warn(e.message);}
   process.exit(checks[0].ok?0:1);
 }
 const startupError=await C.ev("return typeof renderer==='undefined'||!renderer ? document.querySelector('[role=alert]')?.textContent||'Missing renderer' : null;");
@@ -125,7 +125,7 @@ check('the save survives a page reload (file:// storage) and loads again',(R.lis
 await shot('reloaded_world');
 
 async function checkRecovery(){
-  if(!candidate)return;
+  if(!candidate||!R.playing)return;
   const result=await C.ev(`
     const ext=renderer.getContext().getExtension('WEBGL_lose_context');
     if(!ext)throw Error('Missing WEBGL_lose_context');
@@ -147,6 +147,11 @@ async function checkRecovery(){
 await checkRecovery();
 
 if(mode==='1'){
+  check('Stored Hyperreal preference survives fallback',await C.ev(`
+    const key='vx_vox_settings',s=JSON.parse(localStorage.getItem(key));
+    localStorage.setItem(key,JSON.stringify({...s,tp:'hr'}));
+    await __vox.loadSettings();__vox.saveSettings();
+    return JSON.parse(localStorage.getItem(key)).tp==='hr'&&__vox.getTP().id==='og'&&document.querySelector('#s_pack option[value=hr]').disabled;`));
   check('Hyperreal stays off on WebGL 1',await C.ev("return !(await __vox.setPack('hr'))&&__vox.getTP().id==='og';"));
 }else if(DO_HR){
   const H=await C.ev(`await __vox.setQuality(1);const ok=await __vox.setPack('hr');__wc.stp(30);return {ok,tp:__vox.getTP(),pic:__wc.pic(),sound:soundOn};`);

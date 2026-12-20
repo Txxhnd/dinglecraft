@@ -25,26 +25,25 @@ concurrency:
 
 jobs:
   play:
-    name: play in ${{ matrix.browser }}
+    name: ${{ matrix.browser }} WebGL ${{ matrix.webgl }}
     runs-on: windows-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         browser: [chrome, edge]
+        webgl: ['2', '1', 'none']
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
       - run: npm run build
-      - run: node tools/qa/windows_check.mjs --candidate --browser ${{ matrix.browser }} --out out/qa/windows_${{ matrix.browser }}
-      - run: node tools/qa/windows_check.mjs --candidate --browser ${{ matrix.browser }} --webgl 1 --out out/qa/windows_${{ matrix.browser }}/legacy
-      - run: node tools/qa/windows_check.mjs --candidate --browser ${{ matrix.browser }} --webgl none --out out/qa/windows_${{ matrix.browser }}/unsupported
+      - run: node tools/qa/windows_check.mjs --candidate --browser ${{ matrix.browser }} --webgl ${{ matrix.webgl }} --out out/qa/windows_${{ matrix.browser }}
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: windows-${{ matrix.browser }}
+          name: windows-${{ matrix.browser }}-${{ matrix.webgl }}
           path: out/qa/windows_${{ matrix.browser }}
           retention-days: 30
 
