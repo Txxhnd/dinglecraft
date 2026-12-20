@@ -1,5 +1,7 @@
 # Roadmap
 
+Current priorities and measurements are in the [Phase 1 and 2 implementation plan](PHASES_1_2.md).
+
 The restructure had four steps. Steps 1 and 2 are done: the project is a git-ready repository, and the game is built
 from real per-system source files with a byte-identical result. Steps 3 and 4 are planned here and not
 started; the first round of smaller cleanups shipped in Release 1.0.
