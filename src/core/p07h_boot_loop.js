@@ -1,5 +1,5 @@
 /* ----- boot + main loop ----- */
-let autoT=0,lastT=0,_lastVig=-1,_lastWov=-1;
+let autoT=0,lastT=0,_lastVig=-1,_lastWov=-1,_pausedRendered=false;
 let vegSway=false,RES_SCALE=1;
 const _vegU={uVegT:{value:0},uVegOn:{value:0}};
 function setVegSway(on){vegSway=!!on;_vegU.uVegOn.value=vegSway?1.0:0.0;}
@@ -13,7 +13,14 @@ function setResScale(v){
   }
 }
 function boot(){
-  renderer=new THREE.WebGLRenderer({canvas:$('gl'),antialias:true});
+  let wantMsaa=true;
+  try{
+    const raw=typeof localStorage!=='undefined'?localStorage.getItem('vx_vox_settings'):null;
+    const saved=raw?JSON.parse(raw):null;
+    if(saved&&saved.gfx&&saved.gfx.msaa!==undefined)wantMsaa=!!saved.gfx.msaa;
+    else if(typeof isLowPowerGPU==='function'&&typeof uiLive==='function'&&uiLive())wantMsaa=!isLowPowerGPU();
+  }catch(e){}
+  renderer=new THREE.WebGLRenderer({canvas:$('gl'),antialias:wantMsaa,powerPreference:'low-power'});
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
   renderer.setSize(window.innerWidth,window.innerHeight);
   camera=new THREE.PerspectiveCamera(75,window.innerWidth/window.innerHeight,0.08,1200);
@@ -36,6 +43,7 @@ function boot(){
   setupSky();setupTorchLights();
   buildHotbar();setupInput();wireMenus();
   addEventListener('resize',()=>{
+    _pausedRendered=false;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2)*RES_SCALE);
     renderer.setSize(window.innerWidth,window.innerHeight);
     camera.aspect=window.innerWidth/window.innerHeight;
@@ -62,11 +70,12 @@ function boot(){
       addEventListener('beforeunload',flushSave);
     }
   }
-  setInterval(musicTick,300);
+  setInterval(()=>{if(paused||(typeof document!=='undefined'&&document.hidden))return;musicTick();},300);
   requestAnimationFrame(frame);
 }
 function stepSimulation(dt){
   if(!playing||!P)return;
+  if(typeof photoOpen!=='undefined'&&photoOpen){photoTick(dt);return;}
   pollGamepad(dt);
   if(!paused){
     if(GR.dayCycle)timeOfDay+=dt/DAY_LEN;
@@ -90,13 +99,17 @@ function stepSimulation(dt){
 }
 function renderFrame(dt){
   if(!playing||!P)return;
+  if(typeof photoOpen!=='undefined'&&photoOpen)return;
   if(!paused){
+    _pausedRendered=false;
     updateSky(dt);
     if(vegSway)_vegU.uVegT.value+=dt;
     updateTorchLights();
     if(TP.hr)tpFrame(dt);
     updateHand(dt);
     updateCamera();applyShake();
+  }else if(_pausedRendered){
+    return;
   }
   updatePlayerMesh(dt);
   const hideCur=playing&&!paused&&P&&!P.dead&&!modalOpen();
@@ -116,7 +129,7 @@ function renderFrame(dt){
     renderer.setRenderTarget(SHD.rt);renderer.render(scene,camera);
     renderer.setRenderTarget(null);renderer.render(SHD.scn,SHD.cam);
   }else renderer.render(scene,camera);
-  if(typeof recFrame==='function')recFrame();   /* replays (features/replay.js): grab the frame while the buffer holds it */
+  if(paused)_pausedRendered=true;
   frameCount++;
 }
 const DC_LOOP=typeof DC_RT!=='undefined'?DC_RT.createFrameLoop({
@@ -127,6 +140,7 @@ const DC_LOOP=typeof DC_RT!=='undefined'?DC_RT.createFrameLoop({
 let _fpsLast=0;
 function frame(t){
   requestAnimationFrame(frame);
+  if(typeof document!=='undefined'&&document.hidden){lastT=t;return;}
   if(typeof GFX!=='undefined'&&GFX.fps>0&&t>0&&_fpsLast>0){
     const minMs=1000/GFX.fps;
     if(t-_fpsLast<minMs-0.5)return;

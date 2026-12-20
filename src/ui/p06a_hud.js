@@ -93,10 +93,14 @@ function drawStats(){
 }
 
 /* break progress ring + crosshair handled in frame */
+let _ringDirty=true;
 function drawRing(){
+  const active=MINE.active&&MINE.need>0;
+  if(!active&&!_ringDirty)return;
   const cv=$('ring'),g=uiCv(cv,40,40,uiK(1));
   g.clearRect(0,0,40,40);
-  if(!MINE.active||MINE.need<=0)return;
+  if(!active){_ringDirty=false;return;}
+  _ringDirty=true;
   const p=clamp(MINE.prog/MINE.need,0,1);
   g.strokeStyle='rgba(0,0,0,0.5)';g.lineWidth=6;
   g.beginPath();g.arc(20,20,13,0,Math.PI*2);g.stroke();

@@ -1,6 +1,6 @@
 /* ----- customizable keybindings + gamepad ----- */
-const KEYBINDS_DEF={fwd:'KeyW',back:'KeyS',left:'KeyA',right:'KeyD',jump:'Space',sneak:'ShiftLeft',sprint:'ControlLeft',inv:'KeyE',drop:'KeyQ',cam:'KeyF',pow:'KeyP',sort:'KeyR',debug:'F3'};
-const KEYBIND_LABELS=[['fwd','Forward'],['back','Backward'],['left','Strafe Left'],['right','Strafe Right'],['jump','Jump'],['sneak','Sneak'],['sprint','Sprint'],['inv','Inventory'],['drop','Drop Item'],['cam','Camera View'],['pow','Superpowers'],['sort','Sort Inv'],['debug','Debug HUD']];
+const KEYBINDS_DEF={fwd:'KeyW',back:'KeyS',left:'KeyA',right:'KeyD',jump:'Space',sneak:'ShiftLeft',sprint:'ControlLeft',inv:'KeyE',drop:'KeyQ',cam:'KeyF',pow:'KeyP',sort:'KeyR',debug:'F3',photo:'F2'};
+const KEYBIND_LABELS=[['fwd','Forward'],['back','Backward'],['left','Strafe Left'],['right','Strafe Right'],['jump','Jump'],['sneak','Sneak'],['sprint','Sprint'],['inv','Inventory'],['drop','Drop Item'],['cam','Camera View'],['pow','Superpowers'],['sort','Sort Inv'],['debug','Debug HUD'],['photo','Photo Mode']];
 const KEYBINDS={...KEYBINDS_DEF};
 const _KB_MOVE=['fwd','back','left','right','jump','sneak','sprint'];
 const _RAWKEY={};
@@ -123,6 +123,15 @@ function setupInput(){
       if(typeof syncSetUI==='function')syncSetUI();
       return;
     }
+    if(e.code===KEYBINDS.photo){
+      e.preventDefault();
+      if(e.repeat)return;
+      if(!playing)showToast('📸 Photo Mode works once you are in a world');
+      else if(typeof photoOpen!=='undefined'&&photoOpen)closePhoto();
+      else if(typeof openPhoto==='function')openPhoto();
+      return;
+    }
+    if(typeof photoOpen!=='undefined'&&photoOpen&&typeof photoKey==='function'&&e.code!=='Escape'){photoKey(e);return;}
     if(chatKey(e))return;
     if(crOn&&crKey(e))return;
     if(e.code==='Tab'){tabHeld=true;if(playing&&!paused&&!modalOpen())e.preventDefault();}   /* menus keep Tab for keyboard focus */
@@ -178,12 +187,13 @@ function setupInput(){
       else if(casOpen)closeCas();
       else if(dlgOpen)closeDlg();
       else if(pcOpen)closePC();
+      else if(typeof photoOpen!=='undefined'&&photoOpen)closePhoto();
       else if(modalOpen())closeModal();
       else if(playing&&!P.dead){if(paused)resumeGame();else pauseGame();}
     }
     if([KEYBINDS.jump,KEYBINDS.fwd,KEYBINDS.left,KEYBINDS.back,KEYBINDS.right,KEYBINDS.sneak,KEYBINDS.sprint,'Space','KeyW','KeyA','KeyS','KeyD','ShiftLeft','ControlLeft'].includes(e.code)||(e.code==='Tab'&&!paused&&!modalOpen()))e.preventDefault();
   });
-  addEventListener('keyup',e=>{_RAWKEY[e.code]=false;KEY[e.code]=false;kbSyncMirror();if(e.code===KEYBINDS.fwd)DBLW.on=false;if(e.code==='Tab')tabHeld=false;});
+  addEventListener('keyup',e=>{if(typeof photoKeyUp==='function')photoKeyUp(e);_RAWKEY[e.code]=false;KEY[e.code]=false;kbSyncMirror();if(e.code===KEYBINDS.fwd)DBLW.on=false;if(e.code==='Tab')tabHeld=false;});
   addEventListener('blur',()=>{for(const k in _RAWKEY)_RAWKEY[k]=false;for(const k in KEY)KEY[k]=false;MB.l=MB.r=false;tabHeld=false;_sneakTog=false;});
   addEventListener('gamepadconnected',e=>{GP.connected=true;GP.id=(e.gamepad&&e.gamepad.id)||'Gamepad';showToast('Controller connected');if(typeof syncSetUI==='function')syncSetUI();});
   addEventListener('gamepaddisconnected',()=>{GP.connected=false;GP.id='';showToast('Controller disconnected');if(typeof syncSetUI==='function')syncSetUI();});

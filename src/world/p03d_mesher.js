@@ -297,9 +297,11 @@ function updateChunks(){
       }
     }
     if(_need.length>1)_need.sort((a,b)=>a[0]-b[0]);
+    const eco=typeof GFX!=='undefined'&&(GFX.preset==='laptop'||GFX.preset==='fast');
+    const budget=eco?5:8;
     let builtAll=true;
     for(let i=0;i<_need.length;i++){
-      if(performance.now()-t0>8){builtAll=false;break;}
+      if(performance.now()-t0>budget){builtAll=false;break;}
       const nd=_need[i];
       let ch=chunks.get(ckey(nd[1],nd[2]));
       if(!ch)ch=createChunk(nd[1],nd[2]);
@@ -308,8 +310,9 @@ function updateChunks(){
     _ucPending=!builtAll;
   }
   if(frameCount%180===0){
+    const unloadMargin=(typeof GFX!=='undefined'&&(GFX.preset==='laptop'||GFX.preset==='fast'))?1:2;
     for(const [k,ch] of chunks){
-      if(Math.max(Math.abs(ch.cx-pcx),Math.abs(ch.cz-pcz))>RD+2){
+      if(Math.max(Math.abs(ch.cx-pcx),Math.abs(ch.cz-pcz))>RD+unloadMargin){
         if(AG_ACTIVE&&ticketHeld(k)){if(ch.meshes){disposeChunkMeshes(ch);}ch.dirty=true;_ucPending=true;continue;}
         disposeChunkMeshes(ch);
         chunks.delete(k);

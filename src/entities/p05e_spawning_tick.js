@@ -69,6 +69,7 @@ function mobsTick(dt){
 const AETHER_VOID_DESPAWN={mob:1,car:1,skate:1,cart:1,boat:1,plane:1,drop:1};
 function updateEntities(dt){
   if(TP.hr)hrEntFrame(dt);
+  const farD2=(typeof GFX!=='undefined'&&GFX.preset==='laptop')?2304:3136;
   let _mi=0;
   for(const e of entities){
     _mi++;
@@ -116,7 +117,7 @@ function updateEntities(dt){
         const mt=MOBT[e.mt];
         if(mt&&!mt.boss&&!mt.pmob&&!mt.pnc){
           const dx=e.x-P.x,dz=e.z-P.z,d2=dx*dx+dz*dz;
-          if(d2>3136){
+          if(d2>farD2){
             e._dtAcc=(e._dtAcc||0)+dt;
             if(((frameCount+_mi)&3)!==0)continue;
             const adt=Math.min(e._dtAcc,0.2);e._dtAcc=0;

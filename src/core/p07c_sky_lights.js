@@ -2,7 +2,7 @@
 let ambL=null,sunL=null,sunSpr=null,moonSpr=null,stars=null,cloudG=null,cloudMat=null,ugT=0;
 let _wthPts=null,_wthPos=null,_wthVel=null,_wthT=0,_wthKind=0,_wthAmt=0,_wthSeed=0;
 let _tCache=[],_tSeed=0,_tClock=0,_tVer=-1,_tDim='';
-let _cloudInst=null,_cloudData=null,_cloudDummy=null;
+let _cloudInst=null,_cloudData=null,_cloudDummy=null,_cloudAcc=0,_cloudMode=-1;
 function discSprite(col,glow){
   const c=document.createElement('canvas');c.width=c.height=32;
   const g=c.getContext('2d');
@@ -128,11 +128,14 @@ const DAYC=[125,198,240],NIGHTC=[10,14,34],DAWNC=[255,168,108],DUSKC=[255,126,74
 function _tickClouds(dt){
   const cm=typeof GFX!=='undefined'?GFX.cld:2;
   if(!cloudG||!cloudG.visible||cm===0)return;
+  _cloudAcc+=dt;
+  if(cm===_cloudMode&&_cloudAcc<0.05)return;   /* throttle cloud matrix upload to ~20 Hz */
+  const cdt=_cloudAcc;_cloudAcc=0;_cloudMode=cm;
   const sy=cm===1?0.25:1;
   if(_cloudInst&&_cloudData){
     for(let i=0;i<_cloudData.length;i++){
       const c=_cloudData[i];
-      c.x+=dt*1.6;
+      c.x+=cdt*1.6;
       if(c.x-P.x>230)c.x-=460;
       if(P.x-c.x>230)c.x+=460;
       if(c.z-P.z>230)c.z-=460;
@@ -145,7 +148,7 @@ function _tickClouds(dt){
     _cloudInst.instanceMatrix.needsUpdate=true;
   }else{
     for(const c of cloudG.children){
-      c.position.x+=dt*1.6;
+      c.position.x+=cdt*1.6;
       if(c.scale)c.scale.y=sy;
       if(c.position.x-P.x>230)c.position.x-=460;
       if(P.x-c.position.x>230)c.position.x+=460;
@@ -300,8 +303,10 @@ function setupTorchLights(){
 }
 function updateTorchLights(){
   if(TP.hr&&HRL.on){hrTorches();return;}
+  const maxTL=typeof GFX!=='undefined'?Math.min(TLIGHTS.length,GFX.tlit|0):TLIGHTS.length;
+  if(maxTL<=0){for(let i=0;i<TLIGHTS.length;i++)TLIGHTS[i].intensity=0;return;}
   _tClock+=0.016;
-  if(frameCount%12===0||_tDim!==DIM){
+  if(frameCount%24===0||_tDim!==DIM){
     const near=[];
     _tDim=DIM;
     for(const k of torches){
@@ -315,8 +320,6 @@ function updateTorchLights(){
     near.sort((q,w)=>q[0]-w[0]);
     _tCache=near;
   }
-  const maxTL=typeof GFX!=='undefined'?Math.min(TLIGHTS.length,GFX.tlit|0):TLIGHTS.length;
-  if(maxTL<=0){for(let i=0;i<TLIGHTS.length;i++)TLIGHTS[i].intensity=0;return;}
   const st=typeof heldStack==='function'?heldStack():null;
   const holdingTorch=st&&st.id===B.TORCH;
   let slot=0;

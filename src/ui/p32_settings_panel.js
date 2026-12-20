@@ -1,12 +1,34 @@
 /* PART 32 — settings panel (tabbed: Graphics, Controls, Audio, Access & HUD) */
 let setOpen=false,_setTab='gfx';
 const A11Y={hc:false,rm:false,bt:false,xh:1};
-const GFX={preset:'balanced',shq:0,ao:2,tlit:6,brt:1.0,fog:2,cld:2,wth:2,wat:1,fps:0,aa:1};
+const GFX={preset:'balanced',shq:0,ao:2,tlit:6,brt:1.0,fog:2,cld:2,wth:2,wat:1,fps:0,aa:1,msaa:1};
 const GFX_PRESETS={
-  fast:{rd:5,res:0.75,shq:0,ao:1,tlit:2,fog:1,cld:1,wth:0,wat:0,veg:false,sh:false,aa:0},
-  balanced:{rd:8,res:1.0,shq:0,ao:2,tlit:6,fog:2,cld:2,wth:2,wat:1,veg:false,sh:false,aa:1},
-  fancy:{rd:10,res:1.0,shq:2,ao:2,tlit:6,fog:2,cld:2,wth:2,wat:1,veg:true,sh:true,aa:1}
+  laptop:{rd:5,res:0.75,shq:0,ao:1,tlit:2,fog:1,cld:1,wth:0,wat:0,veg:false,sh:false,aa:0,fps:45,msaa:0},
+  fast:{rd:5,res:0.75,shq:0,ao:1,tlit:2,fog:1,cld:1,wth:0,wat:0,veg:false,sh:false,aa:0,fps:0,msaa:0},
+  balanced:{rd:8,res:1.0,shq:0,ao:2,tlit:6,fog:2,cld:2,wth:2,wat:1,veg:false,sh:false,aa:1,fps:0,msaa:1},
+  fancy:{rd:10,res:1.0,shq:2,ao:2,tlit:6,fog:2,cld:2,wth:2,wat:1,veg:true,sh:true,aa:1,fps:0,msaa:1}
 };
+let _lowPowerCache=null;
+function isLowPowerGPU(){
+  if(_lowPowerCache!==null)return _lowPowerCache;
+  let low=false;
+  try{
+    if(typeof navigator!=='undefined'&&navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4)low=true;
+    if(!low&&typeof document!=='undefined'&&document.createElement){
+      const c=document.createElement('canvas');
+      const gl=c.getContext&&(c.getContext('webgl')||c.getContext('experimental-webgl'));
+      if(gl){
+        const ext=gl.getExtension&&gl.getExtension('WEBGL_debug_renderer_info');
+        const r=ext?String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)||''):String(gl.getParameter(gl.RENDERER)||'');
+        if(/intel\s*(hd|uhd|iris)|swiftshader|llvmpipe|software|angle.*intel/i.test(r))low=true;
+        const lose=gl.getExtension&&gl.getExtension('WEBGL_lose_context');
+        if(lose&&lose.loseContext)lose.loseContext();
+      }
+    }
+  }catch(e){}
+  _lowPowerCache=low;
+  return low;
+}
 function applyGfxSettings(opts){
   opts=opts||{};
   if(typeof matWat!=='undefined'&&matWat){
@@ -25,6 +47,7 @@ function applyGfxSettings(opts){
   else if(typeof AO_CURVES!=='undefined')AO_CURVE=AO_CURVES[clamp(GFX.ao|0,0,2)];
   if(typeof applyShadows==='function')applyShadows(SHD.on||GFX.shq>0);
   if(typeof cloudG!=='undefined'&&cloudG)cloudG.visible=(GFX.cld>0&&ugT<0.92);
+  if(typeof _pausedRendered!=='undefined')_pausedRendered=false;
 }
 function applyGfxPreset(name,skipSave){
   const p=GFX_PRESETS[name];
@@ -32,6 +55,8 @@ function applyGfxPreset(name,skipSave){
   const prevAO=GFX.ao;
   GFX.preset=name;
   GFX.shq=p.shq;GFX.ao=p.ao;GFX.tlit=p.tlit;GFX.fog=p.fog;GFX.cld=p.cld;GFX.wth=p.wth;GFX.wat=p.wat;GFX.aa=p.aa;
+  if(p.fps!==undefined)GFX.fps=p.fps;
+  if(p.msaa!==undefined)GFX.msaa=p.msaa?1:0;
   if(typeof setRD==='function')setRD(p.rd,true);
   if(typeof setResScale==='function')setResScale(p.res);
   if(typeof setVegSway==='function')setVegSway(p.veg);
@@ -94,6 +119,7 @@ function syncSetUI(){
   t('p_bright','Fullbright: '+(fullbright?'On':'Off'));
   t('s_shaders','✨ Shaders: '+(SHD.on?'On':'Off'));
   t('s_aa','FXAA: '+(GFX.aa?'On':'Off'));
+  t('s_msaa','MSAA: '+(GFX.msaa?'On':'Off')+' (reload)');
   t('s_wat','Water: '+(GFX.wat?'Translucent':'Fast'));
   t('s_vegsway','🌿 Veg Sway: '+(vegSway?'On':'Off'));
   t('s_lock','Mouse Capture: '+(usePLock?'On':'Off'));
@@ -131,7 +157,6 @@ function syncSetUI(){
   if(ld){const est=gfxLoadEstimate();ld.textContent=est.txt;ld.className='gfx-load '+est.cls;}
   syncKbUI();
   if(typeof grApplyUI==='function')grApplyUI();
-  if(typeof rpSync==='function')rpSync();
 }
 function openSet(){setOpen=true;setTab(_setTab);syncSetUI();const el=$('settings');if(el)el.style.display='flex';}
 function closeSet(noBack){_kbListen=null;setOpen=false;const el=$('settings');if(el)el.style.display='none';if(!noBack&&playing)restorePause();}
@@ -161,6 +186,7 @@ function closeSet(noBack){_kbListen=null;setOpen=false;const el=$('settings');if
   bindSeg('s_cld','data-cld',v=>{GFX.preset='custom';GFX.cld=clamp(+v|0,0,2);applyGfxSettings();});
   bindSeg('s_wth','data-wth',v=>{GFX.preset='custom';GFX.wth=clamp(+v|0,0,2);});
   const aa=$('s_aa');if(aa)aa.onclick=()=>{GFX.preset='custom';GFX.aa=GFX.aa?0:1;applyGfxSettings();syncSetUI();saveSettings();playS('click');};
+  const ms=$('s_msaa');if(ms)ms.onclick=()=>{GFX.preset='custom';GFX.msaa=GFX.msaa?0:1;syncSetUI();saveSettings();playS('click');showToast('Reload page to apply Hardware MSAA');};
   const wt=$('s_wat');if(wt)wt.onclick=()=>{GFX.preset='custom';GFX.wat=GFX.wat?0:1;applyGfxSettings();syncSetUI();saveSettings();playS('click');};
   const grst=$('s_gfx_reset');if(grst)grst.onclick=()=>{resetGfxDefaults();playS('click');};
   const sh=$('s_shaders');if(sh)sh.onclick=()=>{GFX.preset='custom';setShaders(!SHD.on);syncSetUI();saveSettings();playS('click');

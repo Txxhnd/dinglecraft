@@ -55,6 +55,7 @@ function updateHand(dt){
 let curFov=75;
 let FOVB=75;   /* Release 1.0: the Field of View slider (Settings); 75 is the classic default */
 function updateCamera(){
+  if(typeof photoOpen!=='undefined'&&photoOpen){photoCam();return;}
   if(CUT.on){cutCam();return;}
   camera.position.set(P.x,P.y+P.eyeY,P.z);
   camera.rotation.y=P.yaw;

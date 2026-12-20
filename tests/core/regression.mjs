@@ -164,7 +164,7 @@ const StubRenderer = /** @type {any} */ (globalThis).THREE.WebGLRenderer;
 /** @type {any} */ (globalThis).THREE.WebGLRenderer = StubRenderer;
 
 const gameCode = fs.readFileSync(GAME_JS, 'utf8')
-  + '\nglobalThis.__reg={DC_RT,DC_LOOP,stepSimulation,renderFrame,chunks,entities,cloudG:()=>cloudG,toggleXray,xrayRefresh,saveToStorage,listWorlds,getSaveMeta,listBackups,restoreBackup,deleteWorldData,undoDeleteWorld,validateSave,repairSave,storageUsage,KEYBINDS,kbApply,kbReset,look,drainLook,setResScale,getRes:()=>RES_SCALE,uiCompute,A11Y,applyA11y,GFX,applyGfxPreset,applyGfxSettings,shadowMapRes,gfxLoadEstimate,setPerf:v=>{PERF_MODE=v;},updatePerfHud,setInvY:v=>{INVERT_Y=v;},setSmooth:v=>{CAM_SMOOTH=v;},invCollectStack,MODAL,P:()=>P,B,AGENTS,agJoinAll,agLeaveAll,agPoiRemember,agPoiFind,agLmem,agSnapshot,agRestore,offSay,setOffChat:v=>{OFF_CHAT=!!v;},navStart,navStep,tickBots,CHAT};\n';
+  + '\nglobalThis.__reg={DC_RT,DC_LOOP,stepSimulation,renderFrame,chunks,entities,cloudG:()=>cloudG,toggleXray,xrayRefresh,saveToStorage,listWorlds,getSaveMeta,listBackups,restoreBackup,deleteWorldData,undoDeleteWorld,validateSave,repairSave,storageUsage,KEYBINDS,kbApply,kbReset,look,drainLook,setResScale,getRes:()=>RES_SCALE,getRD:()=>RD,getTime:()=>timeOfDay,setTime:v=>{timeOfDay=v;},getPaused:()=>paused,getCamMode:()=>camMode,getCurFov:()=>curFov,camera:()=>camera,photoOpen:()=>photoOpen,openPhoto,closePhoto,photoCam,photoCropRect,PHOTO,isLowPowerGPU,noReplays:()=>(typeof recFrame==="undefined"&&typeof rpIntro==="undefined"&&typeof RP==="undefined"),uiCompute,A11Y,applyA11y,GFX,applyGfxPreset,applyGfxSettings,shadowMapRes,gfxLoadEstimate,setPerf:v=>{PERF_MODE=v;},updatePerfHud,setInvY:v=>{INVERT_Y=v;},setSmooth:v=>{CAM_SMOOTH=v;},invCollectStack,MODAL,P:()=>P,B,AGENTS,agJoinAll,agLeaveAll,agPoiRemember,agPoiFind,agLmem,agSnapshot,agRestore,offSay,setOffChat:v=>{OFF_CHAT=!!v;},navStart,navStep,tickBots,CHAT};\n';
 delete /** @type {any} */ (globalThis).__VOXTEST;
 (0, eval)(gameCode);
 
@@ -321,6 +321,59 @@ await test('ai: diagonal A*, persistent lmem round-trip, offline dialogue variet
   // Run tickBots across loaded chunks cleanly
   for (let i = 0; i < 6; i++) R.tickBots(0.016);
   R.agLeaveAll();
+});
+
+await test('laptop: cool/quiet preset, replays removed, and Photo Mode round-trip', () => {
+  // Replays completely removed
+  assert.equal(R.noReplays(), true, 'recFrame, rpIntro, and RP must be undefined');
+
+  // Laptop preset matches coolest/quietest target
+  R.applyGfxPreset('laptop', true);
+  assert.equal(R.GFX.preset, 'laptop');
+  assert.equal(R.getRD(), 5);
+  assert.equal(R.getRes(), 0.75);
+  assert.equal(R.GFX.shq, 0);
+  assert.equal(R.GFX.ao, 1);
+  assert.equal(R.GFX.tlit, 2);
+  assert.equal(R.GFX.wth, 0);
+  assert.equal(R.GFX.wat, 0);
+  assert.equal(R.GFX.fps, 45);
+  assert.equal(R.GFX.msaa, 0);
+  assert.equal(R.gfxLoadEstimate().cls, 'light');
+  R.applyGfxPreset('balanced', true);
+
+  // Photo Mode round-trip preserves exact player state + applies roll/FOV/crop safely
+  R.setTime(0.37);
+  const y0 = R.P().yaw, p0 = R.P().pitch, f0 = R.getCurFov(), cf0 = R.camera().fov, cm0 = R.getCamMode(), pa0 = R.getPaused();
+  R.openPhoto();
+  assert.equal(R.photoOpen(), true);
+  assert.equal(R.getPaused(), true);
+  R.PHOTO.roll = 18;
+  R.PHOTO.fov = 52;
+  R.PHOTO.yaw += 0.5;
+  R.PHOTO.pitch -= 0.2;
+  R.setTime(0.82);
+  R.photoCam();
+  assert.ok(Math.abs(R.camera().rotation.z - (18 * Math.PI / 180)) < 1e-4);
+  assert.equal(R.camera().fov, 52);
+
+  const sq = R.photoCropRect(1440, 900, '1:1');
+  assert.deepEqual(sq, { sx: 270, sy: 0, sw: 900, sh: 900 });
+  const wide = R.photoCropRect(1440, 900, '21:9');
+  assert.equal(wide.sw, 1440);
+  assert.ok(wide.sh < 900 && wide.sy > 0);
+  assert.equal(R.KEYBINDS.photo, 'F2');
+
+  R.closePhoto();
+  assert.equal(R.photoOpen(), false);
+  assert.equal(R.P().yaw, y0);
+  assert.equal(R.P().pitch, p0);
+  assert.equal(R.getCurFov(), f0);
+  assert.equal(R.camera().fov, cf0);
+  assert.equal(R.camera().rotation.z, 0);
+  assert.equal(R.getCamMode(), cm0);
+  assert.equal(R.getPaused(), pa0);
+  assert.ok(Math.abs(R.getTime() - 0.37) < 1e-6);
 });
 
 // =========================================================================

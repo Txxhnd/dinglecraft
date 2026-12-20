@@ -193,7 +193,6 @@ function tmBoot(){
   on('t_back_load',()=>{tmShow('main');playS('click');});
   on('t_credits',()=>{tmShow('cred');playS('click');});
   on('t_back_cred',()=>{tmShow('main');playS('click');});
-  on('t_reddit',()=>{playS('click');try{window.open('https://www.reddit.com/r/DanDingle/','_blank','noopener');}catch(e){}});
   on('t_mode_s',()=>{tmMode('s');playS('click');});
   on('t_mode_c',()=>{tmMode('c');playS('click');});
   {const ch=$('tr_cheats');if(ch&&ch.addEventListener)ch.addEventListener('change',()=>{if(ch.dataset)ch.dataset.touched='1';});}
@@ -207,7 +206,7 @@ function tmBoot(){
     if(n){await deleteWorldData(n);showToast('Deleted "'+n+'" — click Undo to restore');}
     tmShow('load');refreshWorldList();
   });
-  on('t_pname_ok',()=>{const i=$('t_pname');if(pnSet(i&&i.value)){tmShow('main');playS('click');if(typeof rpIntro==='function')rpIntro();}
+  on('t_pname_ok',()=>{const i=$('t_pname');if(pnSet(i&&i.value)){tmShow('main');playS('click');}
     else if(i){if(pnClean(i.value))showToast('Pick another name: 2 or more letters, and not an AI player\u2019s name');i.focus();}});
   tmShow('main');
   if(!TM.live)return;
@@ -215,8 +214,7 @@ function tmBoot(){
      them, so a returning player is not asked for a name again, and Sound: Off or Music volume 0 never creates an AudioContext. */
   const ready=()=>{TM.ready=true;if(!tmTitleUp())return;
     if(!PNAME_SET&&TM.view==='main')tmShow('name');            /* first launch: ask for a name (any text) before anything else */
-    tmusStart();
-    if(PNAME_SET&&typeof rpIntro==='function')rpIntro();};   /* the replays intro, once, for a returning player too */
+    tmusStart();};
   /* right-click a saved world (or the Load World button) to edit its game rules */
   {const gl=$('t_go_load');if(gl&&gl.addEventListener)gl.addEventListener('contextmenu',e=>{e.preventDefault();tmShow('load');});}
   document.addEventListener('keydown',tmKey);
@@ -343,7 +341,9 @@ function tmusStop(){
 function tbgLoop(ts){
   if(!TBG.on){TBG.raf=0;return;}
   TBG.raf=requestAnimationFrame(tbgLoop);
-  const dt=TBG.last?Math.min(0.1,Math.max(0,(ts-TBG.last)/1000)):1/60;TBG.last=ts;
+  if(typeof document!=='undefined'&&document.hidden){TBG.last=ts;return;}
+  if(TBG.last&&ts-TBG.last<33)return;   /* cap title panorama at ~30 fps for cool/quiet laptops */
+  const dt=TBG.last?Math.min(0.1,Math.max(0,(ts-TBG.last)/1000)):1/30;TBG.last=ts;
   /* (Release 1.0: the old slow-machine fallback is gone. Six textured quads cost nothing, and it mistook the page's
      start-up stutter for a slow machine, dropping to half resolution and then a still frame.) */
   TBG.t+=dt;

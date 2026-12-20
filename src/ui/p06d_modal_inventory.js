@@ -49,7 +49,7 @@ function invCollectStack(target){
 if(typeof addEventListener==='function'){
   addEventListener('pointerup',()=>{_rDrag=false;_rDragSeen=null;});
 }
-function modalOpen(){return !!MODAL.kind||crOn||pcOpen||dlgOpen||casOpen||dselOpen||enchOpen||storeOpen||powOpen||winOpen||cmpOpen||dbgmOpen||patchOpen||setOpen||terrOpen||helpOpen||cineOpen||chatOpen||pguOn||presOn;}
+function modalOpen(){return !!MODAL.kind||crOn||pcOpen||dlgOpen||casOpen||dselOpen||enchOpen||storeOpen||powOpen||winOpen||cmpOpen||dbgmOpen||patchOpen||setOpen||terrOpen||helpOpen||cineOpen||chatOpen||pguOn||presOn||(typeof photoOpen!=='undefined'&&photoOpen);}
 
 function slotDiv(cls){
   const d=document.createElement('div');d.className='slot'+(cls?' '+cls:'');
@@ -457,10 +457,11 @@ function pauseGame(){
   $('p_music').textContent='World Music: '+(musicOn?'On':'Off');
   $('p_rd').value=RD;$('p_rdv').textContent=RD;
   if(typeof grApplyUI==='function')grApplyUI();
+  if(typeof _pausedRendered!=='undefined')_pausedRendered=false;
   $('pause').style.display='flex';
 }
 function resumeGame(){
-  paused=false;$('pause').style.display='none';
+  paused=false;if(typeof _pausedRendered!=='undefined')_pausedRendered=false;$('pause').style.display='none';
   tryLock();
 }
 function showDeath(){

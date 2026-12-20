@@ -145,7 +145,7 @@ function saveSettings(){
     tp:TP.id,tq:TP.q,ui:UIS.pref,fov:FOVB,ms:MSENS,sv:SFXVOL,mv:MUSVOL,pn:PNAME_SET?PNAME:undefined,
     res:RES_SCALE,invy:INVERT_Y?1:0,csmooth:CAM_SMOOTH,tsnk:TOGGLE_SNEAK?1:0,tch:TOUCH_MODE,kb:KEYBINDS,
     perf:PERF_MODE,hc:A11Y.hc?1:0,rm:A11Y.rm?1:0,bt:A11Y.bt?1:0,xh:A11Y.xh,
-    gfx:{preset:GFX.preset,shq:GFX.shq,ao:GFX.ao,tlit:GFX.tlit,brt:GFX.brt,fog:GFX.fog,cld:GFX.cld,wth:GFX.wth,wat:GFX.wat,fps:GFX.fps,aa:GFX.aa}
+    gfx:{preset:GFX.preset,shq:GFX.shq,ao:GFX.ao,tlit:GFX.tlit,brt:GFX.brt,fog:GFX.fog,cld:GFX.cld,wth:GFX.wth,wat:GFX.wat,fps:GFX.fps,aa:GFX.aa,msaa:GFX.msaa}
   }));}catch(err){}
 }
 async function loadSettings(){
@@ -186,9 +186,12 @@ async function loadSettings(){
         if(g.cld!==undefined)GFX.cld=clamp(g.cld|0,0,2);
         if(g.wth!==undefined)GFX.wth=clamp(g.wth|0,0,2);
         if(g.wat!==undefined)GFX.wat=g.wat?1:0;
-        if(g.fps!==undefined)GFX.fps=(g.fps===30||g.fps===60)?g.fps:0;
+        if(g.fps!==undefined)GFX.fps=(g.fps===30||g.fps===45||g.fps===60)?g.fps:0;
         if(g.aa!==undefined)GFX.aa=g.aa?1:0;
+        if(g.msaa!==undefined)GFX.msaa=g.msaa?1:0;
         if(typeof applyGfxSettings==='function')applyGfxSettings();
+      }else if(typeof uiLive==='function'&&uiLive()&&typeof isLowPowerGPU==='function'&&isLowPowerGPU()&&typeof applyGfxPreset==='function'){
+        applyGfxPreset('laptop',true);
       }
       if(typeof applyA11y==='function')applyA11y();
       if(s.pn&&pnValid(pnClean(s.pn))){PNAME=pnClean(s.pn);PNAME_SET=true;const fw=$('t_foot_who');if(fw)fw.textContent='Player: '+PNAME;}
@@ -198,9 +201,15 @@ async function loadSettings(){
       uiSetPref(s.ui===undefined?'auto':s.ui,true);   /* UI scale (p06e); settings saved before Release 1.0 have none: Auto */
       if(!soundOn&&typeof tmusStop==='function')tmusStop();                        /* Sound: Off silences the menu music */
       if(PNAME_SET&&typeof TM!=='undefined'&&TM.view==='name')tmShow('main');     /* a returning player is never asked again */
+    }else if(typeof uiLive==='function'&&uiLive()&&typeof isLowPowerGPU==='function'&&isLowPowerGPU()&&typeof applyGfxPreset==='function'){
+      applyGfxPreset('laptop',true);
     }
     if(typeof syncSetUI==='function')syncSetUI();
-  }catch(err){}
+  }catch(err){
+    if(typeof uiLive==='function'&&uiLive()&&typeof isLowPowerGPU==='function'&&isLowPowerGPU()&&typeof applyGfxPreset==='function'){
+      applyGfxPreset('laptop',true);
+    }
+  }
 }
 const SETTINGS_P=loadSettings();   /* the title (tmBoot) waits for it: the name prompt and the menu music need the saved settings */
 
