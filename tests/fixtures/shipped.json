@@ -308,6 +308,42 @@
           "sha1": "10e1541a08f77d49833a9e833f0f15444667c174"
         }
       }
+    },
+    "7.2": {
+      "label": "Release 1.2",
+      "bytes": 42661103,
+      "md5": "082c05174158833952344b599e1b6e4a",
+      "date": "2026-12-20",
+      "parts": {
+        "head": {
+          "bytes": 2737025,
+          "md5": "e9b1ad6be222e693a4b5f4cd20d65615"
+        },
+        "game": {
+          "bytes": 3140289,
+          "md5": "c5386b7becec53d6e14d1d29f075332e"
+        },
+        "hrassets": {
+          "bytes": 36783763,
+          "md5": "11250fdee19a8b0b735a1154a3d05a17"
+        },
+        "tail": {
+          "bytes": 26,
+          "md5": "6ad4ea15127078e6949350f7e3821449"
+        }
+      },
+      "assets": {
+        "hr_assets.gen.js": {
+          "bytes": 34483285,
+          "md5": "d047cc7b7bf35ea2cfda9d2618b22b97",
+          "sha1": "71c3e7fbc4cbdb17a66fd0e044ad2628ec886736"
+        },
+        "mg_assets.gen.js": {
+          "bytes": 2300478,
+          "md5": "8f653d2b420efaa190f9ec005aad2d40",
+          "sha1": "10e1541a08f77d49833a9e833f0f15444667c174"
+        }
+      }
     }
   }
 }

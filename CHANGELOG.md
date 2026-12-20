@@ -21,6 +21,21 @@ A version appears once `npm run release` has recorded it in `tests/fixtures/ship
 
 <!-- generated from PATCH_LOG: do not edit below this line (up to the next manual block) -->
 
+## Release 1.2 — Three.js renderer upgrade
+
+*Game version 7.2, released 2026-12-20.*
+
+- Upgraded the bundled Three.js renderer to r187. The game now requires WebGL 2 and still opens offline from disk.
+- Updated terrain, paintings, lighting and shadows for both graphics modes.
+
+## Release 1.1 — Dependency updates
+
+*Game version 7.1.*
+
+- Updated the optional art-tool dependencies to Pillow 13.0.0, numpy 2.5.5 and scipy 1.18.1.
+- Updated GitHub Actions checkout, Node setup and artifact upload workflows to their current v7 releases.
+- The packed artwork remains byte-identical; repacking art with the newer toolchain is treated as a new version.
+
 ## Release 1.1 — Offline mode
 
 *Game version 7.0, released 2026-12-20.*
