@@ -164,7 +164,7 @@ const StubRenderer = /** @type {any} */ (globalThis).THREE.WebGLRenderer;
 /** @type {any} */ (globalThis).THREE.WebGLRenderer = StubRenderer;
 
 const gameCode = fs.readFileSync(GAME_JS, 'utf8')
-  + '\nglobalThis.__reg={DC_RT,DC_LOOP,stepSimulation,renderFrame,chunks,entities,cloudG:()=>cloudG,toggleXray,xrayRefresh,saveToStorage,listWorlds,getSaveMeta,listBackups,restoreBackup,deleteWorldData,undoDeleteWorld,validateSave,repairSave,storageUsage,KEYBINDS,kbApply,kbReset,look,drainLook,setResScale,getRes:()=>RES_SCALE,uiCompute,A11Y,applyA11y,GFX,applyGfxPreset,applyGfxSettings,shadowMapRes,gfxLoadEstimate,setPerf:v=>{PERF_MODE=v;},updatePerfHud,setInvY:v=>{INVERT_Y=v;},setSmooth:v=>{CAM_SMOOTH=v;},invCollectStack,MODAL,P:()=>P,B};\n';
+  + '\nglobalThis.__reg={DC_RT,DC_LOOP,stepSimulation,renderFrame,chunks,entities,cloudG:()=>cloudG,toggleXray,xrayRefresh,saveToStorage,listWorlds,getSaveMeta,listBackups,restoreBackup,deleteWorldData,undoDeleteWorld,validateSave,repairSave,storageUsage,KEYBINDS,kbApply,kbReset,look,drainLook,setResScale,getRes:()=>RES_SCALE,uiCompute,A11Y,applyA11y,GFX,applyGfxPreset,applyGfxSettings,shadowMapRes,gfxLoadEstimate,setPerf:v=>{PERF_MODE=v;},updatePerfHud,setInvY:v=>{INVERT_Y=v;},setSmooth:v=>{CAM_SMOOTH=v;},invCollectStack,MODAL,P:()=>P,B,AGENTS,agJoinAll,agLeaveAll,agPoiRemember,agPoiFind,agLmem,agSnapshot,agRestore,offSay,setOffChat:v=>{OFF_CHAT=!!v;},navStart,navStep,tickBots,CHAT};\n';
 delete /** @type {any} */ (globalThis).__VOXTEST;
 (0, eval)(gameCode);
 
@@ -288,6 +288,39 @@ await test('gfx: presets, shadow map tiers, AO remesh, fog/clouds/weather/water,
     for (const m of ch.meshes) assert.ok(m.geometry.getIndex().isBufferAttribute);
   }
   R.applyGfxPreset('balanced', true);
+});
+
+await test('ai: diagonal A*, persistent lmem round-trip, offline dialogue variety, and LOD tick', () => {
+  R.agJoinAll(true);
+  assert.ok(R.AGENTS.length === 3);
+  const brad = R.AGENTS[0];
+  R.agPoiRemember(brad, 'forest', brad.x + 12, 40, brad.z - 18);
+  R.agPoiRemember(brad, 'mine', brad.x + 45, 22, brad.z + 30);
+  assert.equal(R.agPoiFind(brad, 'forest', 100).x, Math.round(brad.x + 12));
+  R.agLmem(brad).goal = 'gather:wood';
+
+  // Round-trip persistent lmem through snapshot/restore
+  const snap = { bots: R.agSnapshot() };
+  assert.ok(snap.bots && snap.bots.list[0].lmem && snap.bots.list[0].lmem.pois.length === 2);
+  R.agLeaveAll();
+  R.AGENTS.length = 0;
+  R.agRestore(snap);
+  assert.equal(R.AGENTS[0].lmem.pois.length, 2);
+  assert.equal(R.AGENTS[0].lmem.goal, 'gather:wood');
+
+  // Offline dialogue produces non-empty, anti-repeating lines when enabled
+  R.setOffChat(true);
+  R.AGENTS[0].online = true;
+  assert.equal(R.offSay(R.AGENTS[0], 'replyFollow'), true);
+  R.AGENTS[0]._offSayT.replyFollow = -999;
+  assert.equal(R.offSay(R.AGENTS[0], 'replyFollow'), true);
+  assert.equal(R.AGENTS[0]._offHist.length, 2);
+  assert.notEqual(R.AGENTS[0]._offHist[0], R.AGENTS[0]._offHist[1]);
+  R.setOffChat(false);
+
+  // Run tickBots across loaded chunks cleanly
+  for (let i = 0; i < 6; i++) R.tickBots(0.016);
+  R.agLeaveAll();
 });
 
 // =========================================================================

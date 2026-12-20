@@ -234,9 +234,21 @@ function bjWet(x,z){if(!chunkAt(x,z))return colInfo(x,z).h<SEA;for(let y=WH-1;y>
 function bjWetFrac(x,z){let w=0,n=0;for(let dx=-3;dx<=3;dx+=2)for(let dz=-3;dz<=3;dz+=2){n++;if(bjWet(Math.floor(x+dx),Math.floor(z+dz)))w++;}return w/n;}
 function bjDrySpot(x,z){
   if(bjWetFrac(x,z)<=0.25)return null;
-  for(let r=3;r<=27;r+=3)for(let k=0;k<12;k++){const an=k/12*Math.PI*2,cx=x+Math.sin(an)*r,cz=z+Math.cos(an)*r;
-    if(chunkAt(Math.floor(cx),Math.floor(cz))&&bjWetFrac(cx,cz)<=0.15)return {x:cx,z:cz};}
-  return null;
+  let best=null,bestScore=1e9;
+  for(let r=3;r<=27;r+=3)for(let k=0;k<12;k++){
+    const an=k/12*Math.PI*2,cx=x+Math.sin(an)*r,cz=z+Math.cos(an)*r;
+    if(!chunkAt(Math.floor(cx),Math.floor(cz)))continue;
+    const wf=bjWetFrac(cx,cz);
+    if(wf>0.2)continue;
+    /* prefer flatter ground clear of existing owned builds */
+    const gy=bjGroundY(cx,cz);
+    let flat=0;
+    for(const [ox,oz] of [[2,0],[-2,0],[0,2],[0,-2]])flat+=Math.abs(bjGroundY(cx+ox,cz+oz)-gy);
+    const crowded=BOWN.has(bkey(Math.floor(cx),gy,Math.floor(cz)))?25:0;
+    const sc=r*0.6+wf*20+flat*2.5+crowded;
+    if(sc<bestScore){bestScore=sc;best={x:cx,z:cz};}
+  }
+  return best;
 }
 function bjRej(j,m){j.rej.push(m);(j.rejLog=j.rejLog||[]).push(m);if(j.rejLog.length>80)j.rejLog.shift();}
 function bjNew(a,mode,goal,cx,cz,target){
@@ -321,6 +333,16 @@ function bjShelterOps(a,j){
   for(const [lx,lz] of roof){const id=take();if(id==null)break;ops.push({k:'pl',lx,ly:t.h+1,lz,id});}
   if(agHas(a,IT.DOOR)>0)ops.push({k:'pl',lx:0,ly:1,lz:R,id:IT.DOOR});
   if(R>=2&&agHas(a,B.TORCH)>0)ops.push({k:'pl',lx:-1,ly:1,lz:-1,id:B.TORCH});
+  /* interior furnishing & perimeter lighting based on personality and carried items */
+  if(R>=2){
+    if(agHas(a,B.TABLE)>0)ops.push({k:'pl',lx:R-1,ly:1,lz:-R+1,id:B.TABLE});
+    if(agHas(a,B.FURNACE)>0)ops.push({k:'pl',lx:R-1,ly:1,lz:-R+2,id:B.FURNACE});
+    if(agHas(a,B.CHEST)>0)ops.push({k:'pl',lx:-R+1,ly:1,lz:R-1,id:B.CHEST});
+    if(sh==='brad'&&agHas(a,B.TORCH)>=3){
+      ops.push({k:'pl',lx:-R-1,ly:1,lz:R+1,id:B.TORCH});
+      ops.push({k:'pl',lx:R+1,ly:1,lz:R+1,id:B.TORCH});
+    }
+  }
   if(sh==='bee'){const fl=[];for(const st of a.inv)if(st&&FLOWER_IDS.has(st.id))for(let i=0;i<st.count;i++)fl.push(st.id);
     for(const [lx,lz] of [[-R-1,R+1],[R+1,R+1],[-R-1,-R-1],[R+1,-R-1],[-1,R+1],[1,R+1]]){const f=fl.shift();if(f==null)break;ops.push({k:'pl',lx,ly:1,lz,id:f});}}
   return {ops,t};

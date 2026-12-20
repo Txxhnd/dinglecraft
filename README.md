@@ -5,15 +5,16 @@
 
 
 
-A fan-made, Minecraft-style voxel sandbox that ships as **one HTML file**. Punch trees, build a house, then find out
-the game also has a casino, a stock market, rideable dragons, a microtransaction store that sells "Remove Ads" (there
-are no ads), walking Nuke Kegs, a nuclear bomb you drop from a prop plane, three AI players with their own grudges, a
-photoreal texture pack, a trip to Puppet Purgatory, an easel and a record player, and a sixteen-metre demon who has
-taken a bite out of the world.
+A fan-made, Minecraft-style voxel sandbox that ships as **one offline HTML file** (~5.1 MB, OG 16px voxel aesthetic).
+Punch trees, build a house, then find out the game also has a casino, a stock market, rideable dragons, a
+microtransaction store that sells "Remove Ads" (there are no ads), walking Nuke Kegs, a nuclear bomb you drop from a
+prop plane, three AI players with their own grudges, a trip to Puppet Purgatory, an easel and a record player, and a
+sixteen-metre demon who has taken a bite out of the world.
 
-It runs on [three.js](https://threejs.org) r128 and nothing else: no framework, no bundler, no npm packages in the game.
-The whole game is about 41,000 lines of plain JavaScript, built here from per-system source files into a single
-`dinglecraft_v<version>.html` you can double-click. three.js is bundled inside that file, so it plays offline.
+It runs on [three.js](https://threejs.org) r128 and nothing else: no framework, no npm runtime dependencies. The game is
+built from per-system source files plus JSDoc-typed ES modules (`src/esm/*.mjs`) into a single
+`dinglecraft_v<version>.html` (synced to [`DINGLECRAFT.html`](DINGLECRAFT.html)) that you can double-click. three.js
+is bundled inside that file, so it plays completely offline.
 
 > DINGLECRAFT is an independent fan-made game. NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG
 > OR MICROSOFT. Other names belong to their owners. Free to play and tinker with, not to redistribute: see [LICENSE](LICENSE).
@@ -22,33 +23,39 @@ The whole game is about 41,000 lines of plain JavaScript, built here from per-sy
 
 ## Play it
 
-**Just want to play?** Download [`DINGLECRAFT.html`](DINGLECRAFT.html) (the newest release, about 42.5 MB: open it on
-GitHub and press the download button) and double-click it. That is the whole game, on Windows, macOS or Linux. It is
-developed and tested in Chrome, so an up-to-date Chrome or Edge is the safest bet.
+**Just want to play?** Download [`DINGLECRAFT.html`](DINGLECRAFT.html) (about 5.1 MB, OG-only, self-contained) and
+double-click it. That is the whole game, on Windows, macOS or Linux. It works in Chrome, Edge, Firefox, and Safari with
+WebGL.
 
-You need a desktop browser with WebGL (WebGL2 for the Hyperreal texture pack). No internet connection: three.js is
-bundled into the file. To build the file yourself you need [Node.js](https://nodejs.org) 20 or newer (22 is what we use; see
-`.nvmrc`). Nothing else.
+No internet connection is needed: three.js r128 is bundled into the file. To build it yourself you need
+[Node.js](https://nodejs.org) 20 or newer (22 is recommended; see `.nvmrc`). Nothing else.
 
 ```
-npm run build
+npm run build:compat        # build, sync DINGLECRAFT.html, audit offline compat, typecheck, and run regression tests
 ```
 
-That writes `dist/dinglecraft_v<game version>.html` (Release 1.0 builds `dinglecraft_v6.9.html`; about 42.5 MB, every
-texture is inside it). Then either:
+Or run `npm run build` to write `dist/dinglecraft_v<game version>.html` only. Then either:
 
-- **double-click it** (it works straight from disk), or
+- **double-click [`DINGLECRAFT.html`](DINGLECRAFT.html)** (works straight from `file://`), or
 - **serve it:** `npm run serve`, then open the `dist/` link it prints (`http://127.0.0.1:8643/...`).
 
-Your worlds are saved locally in the browser. Clearing browsing data deletes them, so use Export World (pause menu) to
-keep a copy.
+Your worlds are saved locally in the browser with **rotating backups (up to 3 slots)**, **checksum corruption detection**,
+a **Backups & Recovery** screen (`↺` next to any world), **storage capacity warnings**, **delete confirmation with Undo**,
+and **Export / drag-and-drop Import (`.vxw.json`)**.
 
-**Controls** (the full list is in Help & Controls on the title screen): WASD to move, Space to jump, Shift to sneak,
-double-tap W or hold Ctrl to sprint, hold left mouse to mine or attack, right mouse to place, use or eat, 1-9 or the
-scroll wheel for the hotbar, E for the inventory, Q to drop, F to change camera, T or Enter for chat, Esc to pause,
-F3 for the debug overlay. Settings → Texture pack switches between **OG** (16 px, the classic look) and **Hyperreal**;
-Settings → UI Scale makes the whole interface bigger or smaller (Auto picks a size for your screen); the sliders set the
-field of view, mouse sensitivity and the sound and music volume.
+**Controls & Settings** (accessible from both the main menu and pause menu):
+- **Keyboard & Mouse:** WASD move, Space jump, Shift sneak, Ctrl / double-tap W sprint, Left-click mine/attack,
+  Right-click place/use, 1–9 / wheel hotbar, E inventory (hover tooltips, 1–9 hotbar swap, double-click stack collect,
+  right-click drag distribute), Q drop, F camera, T/Enter chat, Esc pause, F3 debug overlay. All 13 primary actions can
+  be rebound in **Settings → Controls**, with **Invert Y-Axis**, **Camera Smoothing**, and **Toggle Sneak**.
+- **Touch & Gamepad:** Virtual joystick with auto-sprint, dedicated **MINE** / **USE** buttons, **Touch UI: Auto / On / Off**,
+  and standard **Gamepad API** controller support.
+- **Graphics:** Quality presets (**Fast / Balanced / Fancy / Custom**), UI Scale (`Auto`, `75%`–`200%`), Resolution Scale
+  (`50%`–`100%`), Render Distance (`2`–`32`), FOV, Brightness, FPS Cap (`Unlimited / 60 / 30`), Shadow Quality
+  (`Off / Low / Med / High`), Ambient Occlusion (`Off / Classic / Strong`), Dynamic Torch Lights, Fog, Clouds, Weather
+  Particles, Water Quality, Veg Sway, Shaders, and FXAA.
+- **Accessibility & HUD:** High-Contrast UI, Reduced Motion (auto-detects `prefers-reduced-motion`), Larger HUD Text,
+  Crosshair Size, and an optional **Performance Monitor** (`Off / FPS / Detailed`).
 
 ## AI players (offline)
 
@@ -59,38 +66,19 @@ rules and hold grudges using the built-in offline autopilot. They do not connect
    World and turn the rule on. In a world, `/bots join` and `/bots leave` do the same.
 There is no API key, server, or setup step. In a world, `/bots join` and `/bots leave` invite or remove them.
 
-## Build
-
-```
-npm run build              # about 1 second
-```
-
-`scripts/build.mjs` concatenates `src/` (in `src/ORDER.txt` order) into `game.js`, `html/` into `head.html`, assembles
-the packed art in `assets/packed/` into `hrassets.js`, and writes:
-
-- `build/`: `head.html`, `game.js`, `hrassets.js`, `tail.html`, the two asset files and `build.json` (sizes and md5s);
-- `dist/dinglecraft_v<VER>.html`: the game, `head + game + hrassets + tail`.
-
-It checks a lot on the way (order files, syntax, size caps, version strings, asset hashes) and stops with a clear message
-when something is off. A version that has already shipped is **frozen**: if your change alters the output of a shipped
-version, the build warns you to bump the version first. Full contract: [docs/BUILD.md](docs/BUILD.md).
-
-When the game moved into this repository, the build reproduced the shipped v6.3 file byte for byte. That is how we know
-the move lost nothing. The proof was measured on the pre-release tree, which is not public (this history starts at
-Release 1.0); [docs/PARITY.md](docs/PARITY.md) records it and gives the check you can run today: a clone of a release tag
-rebuilds that release's file byte for byte (`git checkout <tag> && npm run build`, then compare the md5 with
-`tests/fixtures/shipped.json`). Release 1.0 is the first release built here.
-
-## Test
+## Build & Test
 
 | command | what | time |
 |---|---|---|
-| `npm run test:quick` | build + the repo checks + every static suite + the core logic suite + the UI suites + one og_trace session | about 45 s |
-| `npm test` | build + every suite once | about 11 min |
-| `npm run gate` | the release gate: every suite, smokes repeated to catch flakes | about 20 min |
+| `npm run build` | concatenate `src/` + inlined `src/esm/*.mjs` + `html/` + `assets/` into `dist/dinglecraft_v<VER>.html` | < 1 s |
+| `npm run build:compat` | offline build + sync `DINGLECRAFT.html` + compat audit (`dist/compat-report.json`) + `typecheck` + `test:regression` | ~2 s |
+| `npm run typecheck` | JSDoc `@ts-check` + syntax verification on `src/esm/*.mjs` and build scripts (uses `tsc` when installed) | < 1 s |
+| `npm run test:regression` | native ESM unit tests, real Three.js r128 geometry/rendering checks, save hardening, UX/graphics, offline HTML audit | ~1 s |
+| `node --expose-gc tools/bench.mjs` | repeatable headless CPU, meshing, streaming, mob LOD, and GPU-leak benchmark (`--save` / `--compare`) | ~3 s |
+| `node scripts/gate.mjs --only smoke.js` | 6×220 full-simulation world smoke checks | ~3 min |
+| `npm run test:quick` / `npm test` | repo/core/feature test suites | 45 s / 11 min |
 
-Every suite is a plain Node script that boots the real game against stubs and prints `N passed, M failed`. There are
-no test frameworks and no network calls. How to write one: [docs/TESTING.md](docs/TESTING.md).
+Full build contract: [docs/BUILD.md](docs/BUILD.md). Testing guide: [docs/TESTING.md](docs/TESTING.md).
 
 **Browser checks are always muted.** If you drive the game in a browser for testing, use headless Chrome with
 `--mute-audio`, and set `soundOn=false; if(AC)AC.suspend()` on every page load. See [docs/QA.md](docs/QA.md).
@@ -98,20 +86,19 @@ no test frameworks and no network calls. How to write one: [docs/TESTING.md](doc
 ## Project map
 
 ```
-src/                 the game's JavaScript, one file per system (about 190 files), joined in src/ORDER.txt order
+src/                 the game's JavaScript, joined in src/ORDER.txt order + inlined ES modules
+  esm/               JSDoc-typed ES modules (errors, resources, entities, state, loop, index)
   core/ world/ entities/ ui/ features/     the original sandbox, PARTs 1-52
-  ai_players/        PART 53, the AI players
-  texpacks/          PART 54, OG | Hyperreal texture packs (models/ = the Hyperreal cast)
+  ai_players/        PART 53, the offline AI players
   purgatory/         PART 55, Puppet Purgatory
   creativity/        PART 56, easels, record players, jukeboxes
-  malgorath/         PART 57, the Malgorath Update (hr/ = his Hyperreal block)
-  boot/              the node test export and the browser boot
+  malgorath/         PART 57, the Malgorath Update (OG)
+  boot/              OG-only compatibility stubs (og_only.js), node test export, and browser boot
 html/                the page shell: CSS per system, DOM by region, the 26-byte tail
-assets/              the title logo, title/ (the menu panorama), vendor/ (three.js r128, bundled), the packed Hyperreal
-                     art (429 WebP files), packer inputs
-scripts/             build, serve, bump, release, gate, changelog (Node, no dependencies)
-tests/               every test suite, fixtures, and the repo's own checks
-tools/               art packers and art tools, muted browser QA rigs, the secrets scan
+assets/              logo.png, title/ (menu panorama), vendor/ (three.js r128, bundled)
+scripts/             build, compat_build, typecheck, serve, bump, release, gate, changelog (Node, zero deps)
+tests/               core/regression.mjs, smoke/feature suites, fixtures
+tools/               headless benchmark (bench.mjs), QA rigs, secrets scan
 docs/                how everything works (start with ARCHITECTURE.md)
 ```
 

@@ -29,7 +29,7 @@ and no packages. It takes about a second.
    example `/* ---- PART 56: c1_art.js ---- */` or `/* ---- PART 57 HR: m4_a_core.js ---- */`. Models, loaders, the
    AI-player files, the core and the boot file carry no marker. The folder-to-PART table is `MARKER_DIRS` in
    `scripts/lib/order.mjs`: a new update adds its folder there.
-4. **game.js** = the `src/ORDER.txt` files joined as raw bytes.
+4. **game.js** = `src/core/p01a_prologue.js` (`'use strict'`), followed by the deterministic inline bundle of `src/esm/*.mjs` (`scripts/lib/esm_bundle.mjs`, exposing `DC_MOD` and `DC_RT`), followed by the remaining `src/ORDER.txt` files joined as raw bytes.
 5. **JS guards** on `game.js`: no `\r`; no `</script` and no `<!--` anywhere (either would end the page's script tag
    early); the export-branch marker exactly once; ends with `\n`; and the section size guards in `scripts/guards.json`.
 6. **head.html** = the `html/ORDER.txt` files joined, with three placeholders filled, each exactly once:
@@ -38,9 +38,7 @@ and no packages. It takes about a second.
    `{{TITLE_PANO_JSON}}` (in `html/dom/title.html`) by the title panorama: `assets/title/pano.json` plus its six WebP faces
    as data URIs. It must end with `<script>\n`, and its two release-label sites (`#t_ver` on the title screen, `#winsmall`
    on the win screen: `LABEL_SITES` in `scripts/lib/version.mjs`) must equal `RELEASE_LABEL`.
-7. **Assets.** Assembles `hr_assets.gen.js` and `mg_assets.gen.js` from `assets/packed/` ([ASSETS.md](ASSETS.md)). Each
-   must be pure ASCII, contain no `<`, end with `\n`, contain its functions, and hash (sha1) to the value its manifest
-   records. `hrassets.js` = the two joined.
+7. **Assets.** OG-only build: `hr_assets.gen.js`, `mg_assets.gen.js`, and `hrassets.js` are written as 0-byte buffers (the Hyperreal texture pack was removed to keep the offline HTML around ~5.1 MB).
 8. **tail.** `html/tail.html` must begin with `</script>`.
 9. **Write** (each file to a temp name, then renamed into place):
    - `build/`: `head.html`, `game.js`, `hr_assets.gen.js`, `mg_assets.gen.js`, `hrassets.js`, `tail.html`, `build.json`;
@@ -108,6 +106,9 @@ reproducible: its md5 is recorded in `tests/fixtures/shipped.json` and checked b
 
 | script | what |
 |---|---|
+| `npm run build:compat` (`scripts/compat_build.mjs`) | full offline build, syncs `DINGLECRAFT.html`, checks offline/browser compat guards, writes `dist/compat-report.json`, and runs `typecheck` + `test:regression` |
+| `npm run typecheck` (`scripts/typecheck.mjs`) | validates JSDoc `@ts-check` annotations and syntax on `src/esm/*.mjs` and scripts (plus `tsc --noEmit -p jsconfig.json` when TypeScript is installed) |
+| `npm run test:regression` (`tests/core/regression.mjs`) | runs native ESM unit tests, real Three.js r128 rendering/geometry checks, save hardening, UX/graphics, and offline HTML checks |
 | `npm run serve` (`scripts/serve.mjs [--port N] [--root DIR]`) | a dev-only static server on `127.0.0.1:8643` with `Cache-Control: no-store` (the game itself remains playable from `file://`) |
 | `npm run bump -- X.Y "Title"` (`scripts/bump.mjs`) | changes the version everywhere at once ([RELEASING.md](RELEASING.md)) |
 | `npm run release` (`scripts/release.mjs`) | records a release after a green gate ([RELEASING.md](RELEASING.md)) |
@@ -115,4 +116,5 @@ reproducible: its md5 is recorded in `tests/fixtures/shipped.json` and checked b
 | `npm run gate` / `npm test` / `npm run test:quick` (`scripts/gate.mjs`) | the test runner ([TESTING.md](TESTING.md)) |
 
 The helpers live in `scripts/lib/`: `paths.mjs` (repo-relative paths), `order.mjs`, `guards.mjs`, `version.mjs` (version
-sites and `PATCH_LOG`), `assets.mjs` (the asset assembler) and `syntax.mjs` (the `node --check` pass).
+sites and `PATCH_LOG`), `esm_bundle.mjs` (zero-dep inline ES module bundler), `assets.mjs` (legacy asset assembler) and
+`syntax.mjs` (the `node --check` pass).

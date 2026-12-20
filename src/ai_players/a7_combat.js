@@ -151,6 +151,32 @@ function agFight(a,dt,st,tgt,isDan){
     if(r.startsWith('fail'))return 'fail';
     return 'run';
   }
+  /* explosive-mob kiting: hit and backstep away from creepers/nukers before blast range */
+  const isBoom=tb&&(tb.mt==='creep'||tb.mt==='nuker'||tb.mt==='boomer')&&tb.fuseT>0;
+  if(isBoom&&d<6.5){
+    const fx=dx/(d||1),fz=dz/(d||1);
+    a.ctl.mx=-fx;a.ctl.mz=-fz;a.ctl.spd=1;a.ctl.sprint=true;
+    if(e.wall&&e.onGround)a.ctl.jump=true;
+    if(typeof offSay==='function')offSay(a,'creeper',{mob:mobNameOf(tb.mt)});
+    return 'run';
+  }
+  /* ranged bow engagement when carrying bow + arrows at 6..18m */
+  if(d>=6&&d<=18&&typeof IT!=='undefined'&&agHas(a,IT.BOW)>0&&agHas(a,IT.ARROW)>0){
+    const bi=a.inv.findIndex(x=>x&&x.id===IT.BOW);
+    if(bi>=0){
+      a.sel=bi;
+      a.atkCd=(a.atkCd||0)-dt;
+      if(a.atkCd<=0&&typeof spawnArrow==='function'){
+        a.atkCd=1.35;a.swing=1;
+        agConsume(a,IT.ARROW,1);
+        const ds=Math.hypot(dx,ty-e.y,dz)||1;
+        spawnArrow(e.x,e.y+1.4,e.z,dx/ds*22,(ty-e.y+1.2)/ds*22+2.2,dz/ds*22,false,a.name);
+        playSAt(e.x,e.y,e.z,'bow');
+      }
+      a.ctl.mx=0;a.ctl.mz=0;
+      return 'run';
+    }
+  }
   /* close range: strafe a little, jump now and then for crits */
   st.strafe=st.strafe||((Math.random()<0.5)?1:-1);
   if(Math.random()<dt*0.6)st.strafe=-st.strafe;
@@ -248,7 +274,11 @@ function agReflexes(a,dt){
   if(a.rx&&a.rx.k==='flee')return;
   const recent=AG_T-a.lastHurtT<1.6?a.lastHurtBy:null;
   if(a.hp<=D.fleeHp&&recent&&recent!==a.name){
-    if(!(a.rx&&a.rx.k==='flee')&&Math.random()<0.9){a.rx={k:'flee',a:{target:recent},st:{},t:0};agThink(a,'[reflex] too hurt - running from '+recent);return;}
+    if(!(a.rx&&a.rx.k==='flee')&&Math.random()<0.9){a.rx={k:'flee',a:{target:recent},st:{},t:0};agThink(a,'[reflex] too hurt - running from '+recent);if(typeof offSay==='function')offSay(a,'lowHp');return;}
+  }
+  /* eat food urgently when injured and carrying food */
+  if(!a.rx&&a.hp<=8&&a.inv.some(s=>s&&DEFS[s.id]&&DEFS[s.id].food)){
+    a.rx={k:'eat',a:{},st:{},t:0};if(typeof offSay==='function')offSay(a,'lowHp');return;
   }
   if(recent&&!(a.rx&&a.rx.k==='attack')){
     const isP=recent==='Dan'||!!agByName(recent);
@@ -275,14 +305,21 @@ function agReflexes(a,dt){
     return;
   }
   if(!a.rx&&frameCount%8===0){
+    let bestM=null,bestD=1e9,hostilesNear=0;
     for(const m of entities){
       if(m.t!=='mob'||m.dead||m.bot||!m.hostile||m.mgNoBot)continue;
       const d=Math.hypot(m.x-e.x,m.z-e.z);
+      if(d<9&&Math.abs(m.y-e.y)<5)hostilesNear++;
       if(d<7&&Math.abs(m.y-e.y)<4){
-        if(D.courage>0.5||(D.courage>0.15&&a.hp>14&&m.mt!=='boomer'))a.rx={k:'attack',a:{target:mobNameOf(m.mt).toLowerCase(),secs:15},st:{mob:m,init:true},t:0};
-        else a.rx={k:'flee',a:{fromX:m.x,fromZ:m.z,dist:16},st:{},t:0};
-        break;
+        const threat=d-(m.mt==='creep'||m.mt==='nuker'?2:0);
+        if(threat<bestD){bestD=threat;bestM=m;}
       }
+    }
+    if(bestM){
+      const outnumbered=hostilesNear>=3&&a.hp<=12;
+      if(!outnumbered&&(D.courage>0.5||(D.courage>0.15&&a.hp>12&&bestM.mt!=='boomer'))){
+        a.rx={k:'attack',a:{target:mobNameOf(bestM.mt).toLowerCase(),secs:15},st:{mob:bestM,init:true},t:0};
+      }else a.rx={k:'flee',a:{fromX:bestM.x,fromZ:bestM.z,dist:16},st:{},t:0};
     }
   }
 }

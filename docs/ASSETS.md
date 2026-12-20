@@ -1,31 +1,21 @@
-# Assets: the packed art, the source art, and how to repack
+# Assets (OG-Only Edition)
 
-OG needs no image files at all: every 16 px block texture, mob face and icon is painted in code. The **Hyperreal**
-texture pack is different: it uses about 30 MB of photoreal material maps, which ship inside the html as base64 WebP.
-This page explains how that art is stored in the repo, where its sources live, and how to rebuild it.
+This fork is **OG-only**: every 16 px block texture, mob face, and item icon is painted procedurally in code
+(`src/core/p02_atlas_icons.js`), keeping the single-file offline build around **~5.1 MB**. The Hyperreal texture pack
+(`assets/packed/` and `assets/pack-inputs/`) was removed.
 
-## What is in the repo
+## What is in `assets/`
 
 ```
 assets/
-  logo.png                    the title-screen logo (inlined into html/dom/title.html by the build)
-  title/                      the title panorama: pano_0..5.webp (six 90-degree cube faces) + pano.json (start yaw, pitch,
-                              seconds per turn); the build inlines them as {{TITLE_PANO_JSON}} (tools/art/title_pano.mjs)
-  vendor/                     three.r128.min.js (MIT, byte-identical to the official r128 build) + three.LICENSE; the
-                              build inlines it as {{THREE_JS}}, so the game plays offline (THIRD_PARTY.md)
-  packed/hr/                  the Hyperreal pack (PART 54 + Puppet Purgatory's art)
-    header.txt                line 1 of the generated asset script, kept verbatim
-    meta.json                 the hrAssetMeta() JSON, verbatim, no trailing newline
-    manifest.json             what the packer recorded: sizes, coverage, the sha1 of the assembled text, source hashes
-    t/<tile>.<c|n|m>.webp     259 block-tile maps
-    e/<id>.<b|n|r>.webp       140 entity maps (the cast, Dan, the bots, purgatory's puppets)
-  packed/mg/                  Malgorath's Hyperreal skin (PART 57 HR)
-    header.txt  order.json  manifest.json
-    m/<id>.<b|n|r|m>.webp     30 maps
-  pack-inputs/
-    hr_tiles.json             hand-written per-tile overrides (rotation, flags) read by the packer and two suites
-    tiles.json                the tile list and art flags from the source-art folder (copied in because suites read it)
+  logo.png                    the title-screen logo (inlined into html/dom/title.html by the build; metadata-stripped PNG)
+  title/                      the title panorama: pano_0..5.webp (six 90-degree cube faces, VP8-only) + pano.json;
+                              inlined as {{TITLE_PANO_JSON}}, converted to off-heap Blob URLs at runtime, and cleared from DOM
+  vendor/                     three.r128.min.js (MIT, byte-identical to the official r128 build) + three.LICENSE;
+                              inlined as {{THREE_JS}}, so the game plays completely offline (THIRD_PARTY.md)
 ```
+
+> Historical note: the sections below document the legacy Hyperreal packer workflow retained only for reference.
 
 | map | key | meaning |
 |---|---|---|

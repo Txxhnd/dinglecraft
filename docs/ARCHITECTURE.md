@@ -16,9 +16,9 @@ dinglecraft_v<VER>.html = head.html + game.js + hrassets.js + tail.html
 
 | part | built from | what it is |
 |---|---|---|
-| `head.html` | `html/` (18 pieces, `html/ORDER.txt`) + `assets/logo.png`, `assets/title/` (the menu panorama) and `assets/vendor/three.r128.min.js` | doctype, all CSS, every UI panel, the help screen, the title panorama as JSON, three.js r128 inlined, and an opening `<script>` |
-| `game.js` | `src/` (192 pieces, `src/ORDER.txt`) | the entire game, about 41,000 lines |
-| `hrassets.js` | `assets/packed/` | the Hyperreal art: 429 WebP images as base64 data URIs inside two functions, `hrAssets()` and `hrMgAssets()` |
+| `head.html` | `html/` (19 pieces, `html/ORDER.txt`) + `assets/logo.png`, `assets/title/` (the menu panorama) and `assets/vendor/three.r128.min.js` | doctype, all CSS, every UI panel, the help screen, the title panorama as JSON, three.js r128 inlined, and an opening `<script>` |
+| `game.js` | `src/` (143 pieces, `src/ORDER.txt`) + bundled `src/esm/*.mjs` (6 ES modules via `scripts/lib/esm_bundle.mjs`) | the entire OG-only game + `DC_MOD`/`DC_RT` runtime container |
+| `hrassets.js` | empty (0 bytes) | Hyperreal texture pack removed in this OG-only fork (kept as 0-byte placeholder for pipeline compatibility) |
 | `tail.html` | `html/tail.html` | `</script></body></html>` (26 bytes) |
 
 `game.js` and `hrassets.js` share **one classic `<script>` element**. That single fact explains most of the rules in
@@ -42,14 +42,13 @@ The original game was written as numbered `PART`s, 1 to 52. Every big update sin
 **inserted before the previous update**, so in the file the newest update loads first:
 
 ```
-src/core, world, entities, ui, features   PARTs 1-52    the original sandbox (v1.0 to v5.8), with every update's core hooks in place
-src/ai_players/                           PART 53       AI players (v5.9)
-src/malgorath/                            PART 57       the Malgorath Update (v6.3)        <- newest update
-src/creativity/                           PART 56       the Creativity Update (v6.2)
-src/purgatory/                            PART 55       Puppet Purgatory (v6.1, recast in Release 1.0)
-src/texpacks/t*.js                        PART 54       texture packs (v6.0)
-src/malgorath/hr/                         PART 57 HR    Malgorath's Hyperreal block + his model loader
-src/texpacks/loaders + models/            PART 54       hrLoadModels() (the cast) and hrLoadPModels() (the purgatory cast)
+src/esm/*.mjs                             ESM           JSDoc-typed runtime modules (errors, resources, entities, state, loop) inlined right after 'use strict'
+src/core, world, entities, ui, features   PARTs 1-52    the original sandbox, with separated stepSimulation/renderFrame loop
+src/ai_players/                           PART 53       offline AI players
+src/malgorath/                            PART 57       the Malgorath Update (OG)
+src/creativity/                           PART 56       the Creativity Update
+src/purgatory/                            PART 55       Puppet Purgatory (OG)
+src/boot/og_only.js                       PART 54       lightweight OG-only stubs replacing Hyperreal hooks
 src/boot/export_boot.js                   -             node test exports, or window.__vox + boot() in the browser
 ```
 

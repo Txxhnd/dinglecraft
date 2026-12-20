@@ -45,6 +45,23 @@ class MinHeap{constructor(){this.a=[];}push(n){const a=this.a;a.push(n);let i=a.
       if(m===i)break;[a[m],a[i]]=[a[i],a[m]];i=m;}}return top;}
   get size(){return this.a.length;}}
 const NAV_DIRS=[[1,0],[-1,0],[0,1],[0,-1]];
+const NAV_DIAG=[[1,1],[1,-1],[-1,1],[-1,-1]];
+function _navKey(x,y,z){
+  if(x>=-4096&&x<4096&&z>=-4096&&z<4096&&y>=0&&y<256)return (((x+4096)*8192+(z+4096))*256)+y;
+  return x+','+y+','+z;
+}
+function _navHazardPenalty(x,y,z){
+  let p=0;
+  for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){
+    if(!dx&&!dz)continue;
+    const id=nb(x+dx,y,z+dz);
+    if(id===B.LAVA)p+=4.0;
+    else if(id===B.CACTUS)p+=2.2;
+  }
+  const u1=nb(x,y-1,z);
+  if(u1===B.LAVA)p+=6.0;
+  return p;
+}
 function navStart(a,gx,gy,gz,r,opt){
   opt=opt||{};
   const e=a.e;
@@ -56,7 +73,7 @@ function navStart(a,gx,gy,gz,r,opt){
   a.pf={gx,gy,gz,r:r==null?1.2:r,ry:opt.ry==null?2:opt.ry,open:new MinHeap(),seen:new Map(),
     best:s,bestH:s.f,n:0,max:opt.max||3500,done:false,path:null,h,noDig:!!opt.noDig,noBuild:!!opt.noBuild||scaf<=0,
     scaf,t0:AG_T,hard:!!opt.hard};
-  a.pf.open.push(s);a.pf.seen.set(sx+','+sy+','+sz,0);
+  a.pf.open.push(s);a.pf.seen.set(_navKey(sx,sy,sz),0);
 }
 function navGoal(pf,x,y,z){
   return Math.abs(x+0.5-pf.gx)<=pf.r+0.5&&Math.abs(z+0.5-pf.gz)<=pf.r+0.5&&Math.abs(y-pf.gy)<=pf.ry;
@@ -95,6 +112,15 @@ function navExpand(a,pf,n,push){
       }
     }
   }
+  /* diagonal steps (only when both flanking cardinal cells are clear to avoid corner clipping) */
+  for(const [dx,dz] of NAV_DIAG){
+    const nx=x+dx,nz=z+dz;
+    const f=nb(nx,y,nz),hd=nb(nx,y+1,nz);
+    if(f===-1||!nFree(f)||!nFree(hd)||!nStand(nx,y,nz))continue;
+    if(!nFree(nb(x+dx,y,z))||!nFree(nb(x+dx,y+1,z))||!nFree(nb(x,y,z+dz))||!nFree(nb(x,y+1,z+dz)))continue;
+    if(!nStand(x+dx,y,z)&&!nStand(x,y,z+dz))continue;
+    push(nx,y,nz,(f===B.WATER||hereW?2.2:1.414)+_navHazardPenalty(nx,y,nz),'w');
+  }
   /* pillar up */
   if(!pf.noBuild&&(n.sb||0)<pf.scaf&&y+3<WH&&!hereW&&(DIM!=='puppet'||mpPlaceOK(x,y,z,-1))){
     const up=nb(x,y+2,z);
@@ -113,7 +139,7 @@ function navStep(a,budget){
   const pf=a.pf;if(!pf||pf.done)return 0;
   let used=0;
   const push=(x,y,z,c,m)=>{
-    const k=x+','+y+','+z;const g=pf.cur.g+c;
+    const k=_navKey(x,y,z);const g=pf.cur.g+c+(m==='w'||m==='d'?_navHazardPenalty(x,y,z)*0.5:0);
     const old=pf.seen.get(k);
     if(old!==undefined&&old<=g)return;
     pf.seen.set(k,g);
@@ -122,7 +148,7 @@ function navStep(a,budget){
   };
   while(pf.open.size&&used<budget){
     const n=pf.open.pop();used++;pf.n++;
-    if((pf.seen.get(n.x+','+n.y+','+n.z)??1e9)<n.g)continue;
+    if((pf.seen.get(_navKey(n.x,n.y,n.z))??1e9)<n.g)continue;
     const hh=n.hh!==undefined?n.hh:pf.h(n.x,n.y,n.z);
     if(hh<pf.bestH){pf.bestH=hh;pf.best=n;}
     if(navGoal(pf,n.x,n.y,n.z)){pf.done=true;pf.path=navTrace(n);pf.full=true;return used;}
@@ -132,5 +158,21 @@ function navStep(a,budget){
   if(!pf.open.size||pf.n>=pf.max){pf.done=true;pf.path=navTrace(pf.best);pf.full=false;}
   return used;
 }
-function navTrace(n){const out=[];while(n){out.push({x:n.x,y:n.y,z:n.z,m:n.m});n=n.p;}out.reverse();out.shift();return out;}
+function navTrace(n){
+  const raw=[];while(n){raw.push({x:n.x,y:n.y,z:n.z,m:n.m});n=n.p;}
+  raw.reverse();raw.shift();
+  if(raw.length<3)return raw;
+  /* prune collinear flat walk steps so bots move smoothly across open ground */
+  const out=[raw[0]];
+  for(let i=1;i<raw.length-1;i++){
+    const a=out[out.length-1],b=raw[i],c=raw[i+1];
+    if(a.m==='w'&&b.m==='w'&&c.m==='w'&&a.y===b.y&&b.y===c.y){
+      const dx1=b.x-a.x,dz1=b.z-a.z,dx2=c.x-b.x,dz2=c.z-b.z;
+      if(dx1*dz2===dz1*dx2&&dx1*dx2+dz1*dz2>0)continue;
+    }
+    out.push(b);
+  }
+  out.push(raw[raw.length-1]);
+  return out;
+}
 let NAV_BUDGET=0;

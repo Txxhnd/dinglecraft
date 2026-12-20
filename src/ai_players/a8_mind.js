@@ -573,16 +573,132 @@ function agTypingTick(a,dt){
   if(a.typingT>0&&a.e&&!a.rx){const p=a.heard.length?agTargetPos(a,a.heard[a.heard.length-1].from):null;if(p)a.look={x:p.x,y:p.y+1.5,z:p.z,t:AG_T+0.3};}
 }
 
+/* ----- persistent local bot memory (POIs, social notes, active goal) ----- */
+function agLmem(a){
+  if(!a.lmem||typeof a.lmem!=='object')a.lmem={pois:[],social:{},goal:null};
+  if(!Array.isArray(a.lmem.pois))a.lmem.pois=[];
+  if(!a.lmem.social||typeof a.lmem.social!=='object')a.lmem.social={};
+  return a.lmem;
+}
+function agPoiRemember(a,kind,x,y,z){
+  const m=agLmem(a),rx=Math.round(x),ry=Math.round(y),rz=Math.round(z);
+  const idx=m.pois.findIndex(p=>p.k===kind&&Math.hypot(p.x-rx,p.z-rz)<10);
+  if(idx>=0){const p=m.pois.splice(idx,1)[0];p.x=rx;p.y=ry;p.z=rz;p.t=Math.round(AG_T);m.pois.push(p);}
+  else m.pois.push({k:kind,x:rx,y:ry,z:rz,t:Math.round(AG_T)});
+  while(m.pois.length>16)m.pois.shift();
+}
+function agPoiFind(a,kind,maxDist){
+  const m=agLmem(a);let best=null,bd=maxDist||90;
+  for(let i=m.pois.length-1;i>=0;i--){
+    const p=m.pois[i];if(p.k!==kind)continue;
+    const d=Math.hypot(p.x-a.x,p.z-a.z);
+    if(d<bd){bd=d;best=p;}
+  }
+  return best;
+}
+/* ----- offline dialogue variety (zero network, distinct voices, anti-repetition) ----- */
+const OFF_LINES={
+  brad:{
+    greet:['yo {player}','hey {player}, bunker perimeter looks clear','sup {player}, need cobble or a wall?','alright {player}, stay out of lava'],
+    nightfall:['getting dark, sealing up the bunker','night soon — watch your back {player}','torches up, mobs incoming','heads up {player}, sun is dipping'],
+    sunrise:['morning {player}, perimeter held','daylight, time to reinforce walls','coast is clear, going back out'],
+    lowHp:['taking hits, pulling back','low hp, need food and cover','not good, falling back to regroup'],
+    creeper:['keg! backing off!','fuse lit! clear out {player}','oh no, nuke keg — moving'],
+    build:['laying down bunker walls','fortifying this spot','building cover before dark'],
+    gather:['stocking up on {item}','grabbing more {item} for the base','mining a quick batch of {item}'],
+    replyFollow:['roger, right behind you {player}','on your six {player}','moving with you'],
+    replyStop:['holding position here','copy that, staying put','standing guard'],
+    replyHelp:['omw {player}, hang tight','coming to back you up','heading your way now'],
+    replyTrade:['got spare cobble, toss you some','here, take a little extra supply','sharing some gear for the cause'],
+    replyBase:['base is lit and holding','heading back to check the bunker','walls are solid so far'],
+    banter:['{other}, stop digging near my door','keeping an eye on the ridge','always carry extra dirt for bridges']
+  },
+  bee:{
+    greet:['hiii {player}!!','oh hey {player}! how is your build going?','hi hi {player} :)','welcome back {player}!'],
+    nightfall:['oh no its getting dark! stay safe {player}','night time already? heading inside','eep, hear any mobs yet?'],
+    sunrise:['good morning {player}! pretty sky today','yay sunrise! going flower hunting','morning! time to gather wood'],
+    lowHp:['ouch ouch!! running away','hp is low, eating something','too close, backing off!'],
+    creeper:['ahhh keg!! run run!!','hissing!! get back {player}!','nope nope nope, backing up'],
+    build:['making a cozy cottage here','building something cute with wood','adding walls and a flower patch'],
+    gather:['picking up some {item}!','found a nice spot for {item}','grabbing {item} for my cottage'],
+    replyFollow:['yay coming {player}!','right behind you :)','okie, following along!'],
+    replyStop:['okay, stopping right here!','sure, I will wait here','taking a little breather'],
+    replyHelp:['coming to help {player}!','hang on, on my way!','running over!'],
+    replyTrade:['here, have a gift {player}!','sharing some spare goodies :)','hope this helps!'],
+    replyBase:['my cottage feels so cozy now','planted flowers around the door!','checking on my house'],
+    banter:['found any rare flowers yet {other}?','this sunlight looks so nice','don’t forget to eat!']
+  },
+  creep:{
+    greet:['yo {player}','oh its {player}','hey {player}, seen any boomers?','sup'],
+    nightfall:['finally dark, good hunting','night = action','time to hunt mobs'],
+    sunrise:['sun ruined the vibe','morning already? ugh','daytime, checking caves'],
+    lowHp:['ow okay backing off','low hp, tactical retreat','brb eating'],
+    creeper:['bro is fusing, nope','backing up from the keg','boom incoming'],
+    build:['slapping together a hideout','quick shelter, nothing fancy','box house time'],
+    gather:['snagging {item}','grabbing {item} real quick','mining {item}'],
+    replyFollow:['fine, following','k coming','sure lead the way'],
+    replyStop:['stopping','alright chilling here','staying put'],
+    replyHelp:['omw to swing at whatever hit u','coming {player}','got u'],
+    replyTrade:['yeah sure take this','fine u can have some spare stuff','dont waste it'],
+    replyBase:['stash is fine','hut is still standing','checking my spot'],
+    banter:['{other} your walls look flammable','might raid a cave later','boomers never learn']
+  }
+};
+let OFF_CHAT=typeof uiLive==='function'&&uiLive();
+function offSay(a,trigger,ctx){
+  if(!a||!a.online||BRAIN.mock||a.offMute||!OFF_CHAT)return false;
+  const D=AG_DEF[a.name];if(!D)return false;
+  const bank=(OFF_LINES[D.short]||{})[trigger];if(!bank||!bank.length)return false;
+  const direct=trigger.startsWith('reply');
+  const cd=direct?4:(trigger==='creeper'||trigger==='lowHp'?18:32);
+  a._offSayT=a._offSayT||{};
+  if(AG_T-(a._offSayT[trigger]||-999)<cd)return false;
+  if(!direct&&AG_T-(a._offLastAny||-999)<22)return false;
+  a._offHist=a._offHist||[];
+  const pool=bank.filter(l=>!a._offHist.includes(l));
+  const pick=(pool.length?pool:bank)[(Math.random()*(pool.length?pool.length:bank.length))|0];
+  a._offHist.push(pick);if(a._offHist.length>8)a._offHist.shift();
+  const c=ctx||{};
+  const otherObj=AGENTS.find(o=>o.online&&o.name!==a.name);
+  const txt=pick
+    .replace(/\{player\}/g,c.player||(typeof PNAME==='string'?PNAME:'Dan'))
+    .replace(/\{item\}/g,c.item||'supplies')
+    .replace(/\{mob\}/g,c.mob||'mob')
+    .replace(/\{other\}/g,otherObj?otherObj.name:'everyone');
+  a._offSayT[trigger]=AG_T;a._offLastAny=AG_T;
+  agSay(a,txt,direct?'Dan':null,false,direct);
+  return true;
+}
 /* ----- autopilot when there is no brain ----- */
 function offTick(a,dt){
   const bs=a.bs,D=AG_DEF[a.name];
-  /* talked to while the brain is away: no words (they can't chat without it), just a look and a wave */
-  if(bs.need&&bs.why.some(w=>/talked|whispered/.test(w))&&AG_T-(bs.lastOffSay||-99)>6){
+  /* talked to while offline: react to keywords with personality actions + varied offline dialogue */
+  if(bs.need&&bs.why.some(w=>/talked|whispered/.test(w))&&AG_T-(bs.lastOffSay||-99)>4){
     bs.lastOffSay=AG_T;
-    const h=a.heard.slice().reverse().find(x=>!x.self&&(x.to===a.name||x.wh));
+    const h=a.heard.slice().reverse().find(x=>!x.self&&(x.to===a.name||x.wh||x.from==='Dan'));
     const p=h?agTargetPos(a,h.from):null;
     if(p&&a.e&&!a.rx)a.look={x:p.x,y:p.y+1.5,z:p.z,t:AG_T+1.8};
     a.swing=1;
+    if(h&&h.from==='Dan'&&!BRAIN.mock){
+      const low=(h.txt||'').toLowerCase();
+      const lm=agLmem(a);lm.social.Dan=(lm.social.Dan||{});lm.social.Dan.lastChat=Math.round(AG_T);
+      if(/\b(follow|come with|with me)\b/.test(low)){a.q=[{k:'follow',a:{target:'Dan',secs:45},t:0,st:{}}];offSay(a,'replyFollow');}
+      else if(/\b(stop|stay|wait|hold)\b/.test(low)){a.sk=null;a.q=[{k:'wait',a:{count:8},t:0,st:{}}];offSay(a,'replyStop');}
+      else if(/\b(help|save me|mob|attack)\b/.test(low)){a.q=[{k:'follow',a:{target:'Dan',secs:30},t:0,st:{}}];offSay(a,'replyHelp');}
+      else if(/\b(trade|share|spare|give)\b/.test(low)){
+        const r=agRel(a,'Dan');
+        if(r.aff>=-10&&agHas(a,B.COBBLE)>=4){agConsume(a,B.COBBLE,4);spawnDrop(P.x,P.y+1,P.z,{id:B.COBBLE,count:4},0,1.5,0);offSay(a,'replyTrade');}
+        else if(r.aff>=-10&&D.short==='bee'&&a.flowers.length){offSay(a,'replyTrade');}
+        else offSay(a,'greet');
+      }else if(/\b(base|home|house|bunker|cottage)\b/.test(low))offSay(a,'replyBase');
+      else if(/\b(hi|hey|hello|yo|sup|morning)\b/.test(low))offSay(a,'greet');
+    }
+  }
+  /* subtle ambient time-of-day callouts */
+  if(!BRAIN.mock&&a.online&&a.e&&P&&agDist(a,P.x,P.z)<42){
+    const dayNow=sunUp();
+    if(a._lastDay!=null&&a._lastDay!==dayNow)offSay(a,dayNow?'sunrise':'nightfall');
+    a._lastDay=dayNow;
   }
   bs.need=false;bs.why=[];
   if(a.sk||a.q.length||a.rx)return;
@@ -590,7 +706,10 @@ function offTick(a,dt){
   if(bs.offT>0){a.ctl.mx=a.ctl.mz=0;return;}
   bs.offT=1+Math.random()*2;
   const q=offPlan(a);
-  if(q&&q.length)a.q=q.map(x=>({k:x[0],a:x[1]||{},t:0,st:{}}));
+  if(q&&q.length){
+    a.q=q.map(x=>({k:x[0],a:x[1]||{},t:0,st:{}}));
+    agLmem(a).goal=q[0][0]+(q[0][1]&&q[0][1].item?':'+q[0][1].item:'');
+  }
 }
 /* the autopilot plays the same survival game: wood -> wooden pickaxe -> stone -> stone tools ->
    a shelter from what it carries -> then its own personality */
@@ -728,7 +847,8 @@ function tickBots(dt){
   AG_T+=dt;
   NAV_BUDGET=1200;
   tickTickets(dt);
-  for(const a of AGENTS){
+  for(let _bi=0;_bi<AGENTS.length;_bi++){
+    const a=AGENTS[_bi];
     if(!a.online)continue;
     if(a.dim!==DIM){agDropBody(a);continue;}
     if(a.dead){a.deadT-=dt;if(a.deadT<=0)agRespawn(a);continue;}
@@ -737,12 +857,26 @@ function tickBots(dt){
       if(boxCollides(a.x,a.y,a.z,0.3,1.8)){a.y=surfaceTop(fx,fz)+1.02;}
       agSpawnBody(a);}else continue;}
     if(!chunkAt(Math.floor(a.e.x),Math.floor(a.e.z)))continue;
-    agTypingTick(a,dt);
-    agRegen(a,dt);
+    /* distance-based AI simulation LOD (conserves accumulated dt) */
+    let stepDt=dt;
+    if(P&&!a.rx){
+      const dist=Math.hypot(a.e.x-P.x,a.e.z-P.z);
+      if(dist>96){
+        a._lodDt=(a._lodDt||0)+dt;
+        if(((frameCount+_bi)&3)!==0)continue;
+        stepDt=Math.min(0.2,a._lodDt);a._lodDt=0;
+      }else if(dist>48){
+        a._lodDt=(a._lodDt||0)+dt;
+        if(((frameCount+_bi)&1)!==0)continue;
+        stepDt=Math.min(0.1,a._lodDt);a._lodDt=0;
+      }else if(a._lodDt){stepDt=Math.min(0.1,dt+a._lodDt);a._lodDt=0;}
+    }
+    agTypingTick(a,stepDt);
+    agRegen(a,stepDt);
     if(GR.freezeMobs){a.ctl.mx=a.ctl.mz=0;continue;}
-    agReflexes(a,dt);
-    agSkillTick(a,dt);
-    agMindTick(a,dt);
+    agReflexes(a,stepDt);
+    agSkillTick(a,stepDt);
+    agMindTick(a,stepDt);
   }
   if(frameCount%30===0)flushGrief();
   if(frameCount%120===0)for(const a of AGENTS){
@@ -788,7 +922,7 @@ function agSnapshot(){
       hp:a.hp,inv:a.inv.map(sv),armor:a.armor.map(sv),sel:a.sel,spawn:a.spawn,home:a.home,dead:a.dead?1:0,
       rel:a.rel,mem:a.mem,ev:a.ev.slice(-20),proj:a.proj,projHist:a.projHist.slice(-10),flowers:a.flowers,
       thoughts:a.thoughts.slice(-10),stats:a.stats,mood:a.mood,base:a.base,notes2:a.selfNotes||[],
-      hunger:a.hunger,exh:+(a.exh||0).toFixed(2),myTable:a.myTable||null,myFurnace:a.myFurnace||null,lastDeath:a.lastDeath||null}))};
+      hunger:a.hunger,exh:+(a.exh||0).toFixed(2),myTable:a.myTable||null,myFurnace:a.myFurnace||null,lastDeath:a.lastDeath||null,lmem:a.lmem||null}))};
 }
 function agReset(){
   for(const a of AGENTS)agDropBody(a);
@@ -823,6 +957,7 @@ function agRestore(d){
       a.stats=Object.assign({k:0,d:0,placed:0,broke:0},s.stats||{});a.mood=s.mood!=null?s.mood:60;a.base=s.base||null;
       a.hunger=s.hunger!=null?clamp(+s.hunger,0,20):20;a.exh=+s.exh||0;a.myTable=s.myTable||null;a.myFurnace=s.myFurnace||null;
       a.lastDeath=s.lastDeath&&s.lastDeath.t!=null?Object.assign({},s.lastDeath,{t:Math.min(+s.lastDeath.t,AG_T)}):null;
+      a.lmem=s.lmem&&typeof s.lmem==='object'?{pois:Array.isArray(s.lmem.pois)?s.lmem.pois.slice(-16):[],social:s.lmem.social||{},goal:s.lmem.goal||null}:null;
       a.online=false;
       if(a.proj)a.proj.t0=AG_T-60;
       AGENTS.push(a);

@@ -8,6 +8,10 @@ prints `N passed, M failed`. Nothing touches the network and nothing makes a sou
 ## Running
 
 ```
+npm run build:compat       # ~2 s: offline build, sync DINGLECRAFT.html, compat audit, typecheck, and regression.mjs
+npm run typecheck          # <1 s: JSDoc @ts-check + syntax validation on src/esm/*.mjs and scripts
+npm run test:regression    # ~1 s: native ESM tests, real Three.js r128 geometry/rendering checks, save/UX/graphics/offline checks
+node --expose-gc tools/bench.mjs --compare <baseline.json>  # ~3 s: CPU/meshing/streaming/mob-LOD/GPU-leak benchmark
 npm run test:quick         # about 45 s: build, the repo checks, every static suite, test.js, the UI suites, one og_trace session
 npm test                   # about 11 min: build, every suite once
 npm run gate               # about 20 min: the release gate, smokes repeated (smoke.js x6, botsmoke.js x3, feature smokes x2)
@@ -113,10 +117,9 @@ fires and that none of the Release 1.0 names matches it. Old names that the code
 
 ### Continuous integration
 
-`.github/workflows/ci.yml` runs on every push and pull request with a read-only token and no secrets: one job per gate
-group (`node scripts/gate.mjs --once --group <g>`, which builds with `--strict` first), plus the secrets and privacy scan
-(`node tools/scan_secrets.mjs`). The Release 1.0 scans above run in the `repo` job, and `u_scale.js` and `u_title.js` in the
-`core` job. CI does not run the history scan: contributors' commits keep their own identities and zones.
+`.github/workflows/ci.yml` runs on every push to `main` and pull request:
+1. `npm run build:compat` — runs the offline build, syncs `DINGLECRAFT.html`, checks offline/browser compatibility guards, runs `npm run typecheck`, and runs `tests/core/regression.mjs` (native ESM + real Three.js r128 + save + UX/graphics + offline HTML checks).
+2. `node scripts/gate.mjs --only smoke.js --once` — runs the full-simulation world smoke suite.
 
 ### Optional steps
 

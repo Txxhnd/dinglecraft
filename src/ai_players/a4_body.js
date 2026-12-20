@@ -420,9 +420,39 @@ function agPathTick(a,dt){
   if(e.wall&&e.onGround)c.jump=true;
   if(getBlock(cx,Math.floor(e.y+0.4),cz)===B.WATER&&n.y>=fy)c.up=true;
   if(n.m==='b')c.sneak=true;
+  /* rolling displacement & cell-oscillation anti-stuck watchdog */
+  const ck=cx+','+fy+','+cz;
+  a._wdT=(a._wdT||0)+dt;
+  if(a._wdT>=2.4){
+    const moved=a._wdX!=null?Math.hypot(e.x-a._wdX,e.y-a._wdY,e.z-a._wdZ):99;
+    a._wdX=e.x;a._wdY=e.y;a._wdZ=e.z;a._wdT=0;
+    if(moved<0.45&&n.m!=='g'&&n.m!=='v'){
+      /* brief corner strafe + jump before escalating to replan */
+      a.stuckT=Math.max(a.stuckT||0,1.6);
+      c.jump=true;
+      const sx=(Math.random()<0.5?-1:1);
+      c.mx+=(-dz/(dist||1))*sx*0.45;c.mz+=(dx/(dist||1))*sx*0.45;
+    }
+  }
+  if(a._lastCell!==ck){
+    a._oscHist=a._oscHist||[];
+    a._oscHist.push(ck);
+    if(a._oscHist.length>6)a._oscHist.shift();
+    if(a._oscHist.length>=6&&a._oscHist[0]===a._oscHist[2]&&a._oscHist[2]===a._oscHist[4]&&a._oscHist[1]===a._oscHist[3]&&a._oscHist[3]===a._oscHist[5]){
+      a._oscHist.length=0;a.stuckT=0;a.bestD=99;return 'stuck';
+    }
+    a._lastCell=ck;
+  }
   /* stuck detection */
   if(dist<(a.bestD||99)-0.08){a.bestD=dist;a.stuckT=0;}
-  else{a.stuckT+=dt;if(a.stuckT>2.6){a.stuckT=0;a.bestD=99;return 'stuck';}}
+  else{a.stuckT+=dt;if(a.stuckT>2.4){
+    /* water exit assist: swim up and steer toward nearest dry bank */
+    if(getBlock(cx,Math.floor(e.y+0.4),cz)===B.WATER){
+      c.up=true;c.jump=true;
+      for(const [ox,oz] of NAV_DIRS){if(nStand(cx+ox,fy+1,cz+oz)&&nb(cx+ox,fy+1,cz+oz)!==B.WATER){agSteer(a,cx+ox+0.5,cz+oz+0.5,1);break;}}
+    }
+    a.stuckT=0;a.bestD=99;return 'stuck';
+  }}
   return 'run';
 }
 function agSteer(a,tx,tz,spd){

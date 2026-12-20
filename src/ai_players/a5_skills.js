@@ -260,10 +260,19 @@ function agScanFor(a,ids,R,vis,dyMin,anyOwned){
     if(vis){const x=cx+dx,y=cy+dy,z=cz+dz;let open=false;
       for(const [ox,oy,oz] of [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]){const n=nb(x+ox,y+oy,z+oz);if(n===B.AIR||n===B.WATER||(DEFS[n]&&DEFS[n].solid===false)){open=true;break;}}
       if(!open)continue;}
-    const d=dx*dx+dz*dz+dy*dy*(dy<0?4:2.5);      /* digging down is the last resort */
+    let d=dx*dx+dz*dz+dy*dy*(dy<0?4:2.5);      /* digging down is the last resort */
     if(d>=bd)continue;
-    if(bc){const t=bc.get((cx+dx)+','+(cy+dy)+','+(cz+dz));if(t!==undefined&&AG_T-t<90)continue;}
-    bd=d;best={x:cx+dx,y:cy+dy,z:cz+dz,id};
+    if(bc){const t=bc.get((cx+dx)+','+(cy+dy)+','+(cz+dz));if(t!==undefined&&AG_T-t<45)continue;}
+    /* cluster bonus: prefer full trees and ore veins over isolated single blocks */
+    let adj=0;const bx=cx+dx,by=cy+dy,bz=cz+dz;
+    for(const [ox,oy,oz] of [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]])if(set.has(nb(bx+ox,by+oy,bz+oz)))adj++;
+    const score=d-adj*3.5;
+    if(score>=bd)continue;
+    bd=score;best={x:bx,y:by,z:bz,id};
+  }
+  if(best&&typeof agPoiRemember==='function'){
+    const pk=isLogId(best.id)?'forest':(FLOWER_IDS.has(best.id)?'flowers':'mine');
+    agPoiRemember(a,pk,best.x,best.y,best.z);
   }
   return best;
 }
