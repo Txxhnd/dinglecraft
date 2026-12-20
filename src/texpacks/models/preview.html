@@ -7,7 +7,7 @@
 </style></head><body>
 <div id="hud">Hyperreal cast — drag orbit · wheel zoom · <b>D</b> day/cave · <b>W</b> walk · <b>A</b> attack · <b>H</b> hurt · <b>T</b> turntable · <b>F</b> fuse · <b>K</b> die · <b>←/→</b> focus · <b>0</b> lineup</div>
 <div id="lab"></div>
-<script src="../../../assets/vendor/three.r128.min.js"></script>   <!-- the bundled r128 (serve the repo root: npm run serve) -->
+<script src="../../../assets/vendor/three.r187.min.js"></script>   <!-- the bundled r187 (serve the repo root: npm run serve) -->
 <script>window.HR={BUST:Date.now()};</script>
 <script src="rig.js"></script>
 <script>
@@ -21,15 +21,15 @@ const ONLY=(new URLSearchParams(location.search).get('only')||'').split(',').fil
 const CAST=ONLY.length?ALL.filter(n=>ONLY.includes(n)||(/^pg_(0lib|ids)$/.test(n)&&ONLY.some(o=>/^pg_/.test(o)))):ALL;
 const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
 R.setPixelRatio(Math.min(2,devicePixelRatio));R.setSize(innerWidth,innerHeight);
-R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.0;
-R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.physicallyCorrectLights=true;
+R.outputColorSpace=THREE.SRGBColorSpace;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.0;
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;
 document.body.appendChild(R.domElement);HR.setAnisotropy(R.capabilities.getMaxAnisotropy());
 const S=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,0.05,200);
 /* lighting rigs */
 const sc=document.createElement('canvas');sc.width=4;sc.height=256;const g2=sc.getContext('2d');
 const gr=g2.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#3d6fa8');gr.addColorStop(0.6,'#a9bccb');gr.addColorStop(0.8,'#f2c48d');gr.addColorStop(1,'#f4a35c');g2.fillStyle=gr;g2.fillRect(0,0,4,256);
-const sky=new THREE.CanvasTexture(sc);sky.encoding=THREE.sRGBEncoding;
+const sky=new THREE.CanvasTexture(sc);sky.colorSpace=THREE.SRGBColorSpace;
 const sun=new THREE.DirectionalLight(0xffc98a,4.5);sun.position.set(-8,6,9);sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);
 Object.assign(sun.shadow.camera,{left:-14,right:14,top:10,bottom:-6,near:0.5,far:50});sun.shadow.bias=-0.0003;sun.shadow.normalBias=0.02;S.add(sun);
 const hemi=new THREE.HemisphereLight(0x9cc4ff,0x5a4630,0.8);S.add(hemi);
@@ -38,7 +38,7 @@ let cave=false;function setCave(on){cave=on;sun.intensity=on?0:4.5;hemi.intensit
 setCave(false);
 /* floor: approved block textures */
 const L=new THREE.TextureLoader();
-function blockMat(k,rep){const m=new THREE.MeshStandardMaterial({roughness:1});for(const [p,s] of [['map','basecolor'],['normalMap','normal'],['roughnessMap','roughness']]){const t=L.load('../final/'+k+'_'+s+'.png');t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1]);if(s==='basecolor')t.encoding=THREE.sRGBEncoding;m[p]=t;}return m;}
+function blockMat(k,rep){const m=new THREE.MeshStandardMaterial({roughness:1});for(const [p,s] of [['map','basecolor'],['normalMap','normal'],['roughnessMap','roughness']]){const t=L.load('../final/'+k+'_'+s+'.png');t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1]);if(s==='basecolor')t.colorSpace=THREE.SRGBColorSpace;m[p]=t;}return m;}
 const floor=new THREE.Mesh(new THREE.BoxGeometry(34,1,12),[blockMat('dirt',[34,1]),blockMat('dirt',[34,1]),blockMat('grass_top',[34,12]),blockMat('dirt',[34,12]),blockMat('grass_side',[34,1]),blockMat('grass_side',[34,1])]);
 floor.position.set(0,-0.5,0);floor.receiveShadow=true;S.add(floor);
 const wall=new THREE.Mesh(new THREE.BoxGeometry(34,6,1),blockMat('cobblestone',[34,6]));wall.position.set(0,3,-4.5);wall.receiveShadow=true;S.add(wall);
@@ -69,9 +69,9 @@ let drag=null;addEventListener('pointerdown',e=>drag=[e.clientX,e.clientY]);addE
 addEventListener('pointermove',e=>{if(!drag)return;V.yaw-=(e.clientX-drag[0])*0.005;V.pitch=Math.max(-0.2,Math.min(1.3,V.pitch+(e.clientY-drag[1])*0.005));drag=[e.clientX,e.clientY];});
 addEventListener('wheel',e=>{V.r=Math.max(1.5,Math.min(40,V.r*(1+e.deltaY*0.001)));});
 addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();R.setSize(innerWidth,innerHeight);});
-const clock=new THREE.Clock();let T=0;const v3=new THREE.Vector3();
+const clock=new THREE.Timer();let T=0;const v3=new THREE.Vector3();
 (function loop(){
-  const dt=Math.min(0.05,clock.getDelta());T+=dt;
+  clock.update();const dt=Math.min(0.05,clock.getDelta());T+=dt;
   cam.position.set(V.t[0]+V.r*Math.cos(V.pitch)*Math.sin(V.yaw),V.t[1]+V.r*Math.sin(V.pitch),V.t[2]+V.r*Math.cos(V.pitch)*Math.cos(V.yaw));cam.lookAt(V.t[0],V.t[1],V.t[2]);
   torches.forEach((l,i)=>{l.intensity=cave?(26+8*Math.sin(T*9+i*2.1)+5*HR.noise(T*7,i)):0;});
   for(const a of actors){

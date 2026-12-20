@@ -1,5 +1,5 @@
 /* PLAYER (Dan): "The Tree-Puncher". DESIGN_BIBLE.md section 1.
-   Hyperreal pack, Three.js r128. Registers HR.MODELS.player.
+   Hyperreal pack, Three.js r187. Registers HR.MODELS.player.
    Feet at y=0, faces +z, model's left = +x. In game wrap root in a Group with rot.y = PI
    (mkPlayerModel / agHumanoid face -z). handles = {head, aL, aR, lL, lR} for syncArmTool / applyHat / syncArmorModel.
    Extra API on the returned object:
@@ -71,7 +71,7 @@ function healMats(pairs) {
       if (!r) {
         r = RETRY[url] = new THREE.TextureLoader().load(HR.retryURL(url), undefined, undefined, () => { r.failed = true; });
         r.anisotropy = t.anisotropy; r.wrapS = t.wrapS; r.wrapT = t.wrapT; r.repeat.copy(t.repeat);
-        if (key === 'map') r.encoding = THREE.sRGBEncoding;
+        if (key === 'map') r.colorSpace = THREE.SRGBColorSpace;
       }
       if (r.failed) { c[key] = null; c.needsUpdate = true; } else if (t !== r) { c[key] = r; c.needsUpdate = true; }
     }

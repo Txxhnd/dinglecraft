@@ -2,26 +2,26 @@
 /* windows_check.mjs: plays the committed DINGLECRAFT.html the way a player does (double-click: a file:// page, no server) in a
    MUTED headless Chrome or Edge, on any OS. Written for the Windows runner in .github/workflows/windows.yml.
 
-   node tools/qa/windows_check.mjs --browser chrome|edge|<path to the browser exe> [--port 9461] [--out DIR] [--no-hr]
+   node tools/qa/windows_check.mjs --browser chrome|edge|<path to the browser exe> [--port 9461] [--out DIR] [--no-hr] [--candidate]
    node tools/qa/windows_check.mjs --repro          the build reproduces DINGLECRAFT.html byte for byte on this machine
 
-   Checks: the page loads from file:// with WebGL2, three r128 and the newest shipped GAME_VERSION, sound off; an OG world
+   Checks: the page loads from file:// with WebGL2, the expected three.js and game version, sound off; an OG world
    starts and renders (not black, not flat); the world saves, survives a page reload (file:// storage) and loads again;
    Hyperreal switches on and renders, and back to OG; zero console errors or exceptions. Screenshots + summary.json go to
    --out (default out/qa/windows_check_<time>/). Exit 1 on any failed check.
    MUTED, always (tools/qa/lib/cdp.mjs): --mute-audio, vx_vox_settings {snd:0,mus:0,tp:'og'} before the page runs,
-   soundOn=false + AC.suspend() on every evaluation, rAF disabled (only __vox.frameStep moves the game), the brain on a dead
-   port. CI has no GPU, so WebGL runs on SwiftShader (software): slow, but the same WebGL2 code path. */
+   soundOn=false + AC.suspend() on every evaluation, rAF disabled (only __vox.frameStep moves the game). CI has no GPU, so WebGL runs on SwiftShader (software): slow, but the same WebGL2 code path. */
 import fs from 'fs';import os from 'os';import path from 'path';import crypto from 'crypto';
 import {spawn,spawnSync} from 'child_process';import {pathToFileURL} from 'url';
-import {args,connect,REPO,outDir,rel} from './lib/cdp.mjs';
+import {args,connect,REPO,outDir,rel,defaultBuild,gameVersion} from './lib/cdp.mjs';
 
-const A=args(),PLAY=path.join(REPO,'DINGLECRAFT.html');
+const A=args(),candidate=A.candidate&&!A.repro;
+const PLAY=path.join(REPO,candidate?defaultBuild():'DINGLECRAFT.html');
 const md5=f=>crypto.createHash('md5').update(fs.readFileSync(f)).digest('hex');
 const vcmp=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);return x[0]-y[0]||x[1]-y[1];};
 const shipped=JSON.parse(fs.readFileSync(path.join(REPO,'tests','fixtures','shipped.json'),'utf8')).shipped||{};
-const NEWEST=Object.keys(shipped).sort(vcmp).pop();
-if(!fs.existsSync(PLAY)){console.log('windows_check: DINGLECRAFT.html not found (npm run release puts it at the repo root)');process.exit(2);}
+const EXPECTED=candidate?gameVersion():Object.keys(shipped).sort(vcmp).pop();
+if(!fs.existsSync(PLAY)){console.log('windows_check: missing '+rel(PLAY));process.exit(2);}
 
 /* --repro: build here and compare with the committed play file (only meaningful when the sources are that release) */
 if(A.repro){
@@ -29,7 +29,7 @@ if(A.repro){
   const out=(r.stdout||'')+(r.stderr||'');console.log(out.split('\n').filter(l=>/FROZEN|BUILD|WARNING|not shipped/.test(l)).join('\n'));
   if(r.status!==0){console.log('windows_check --repro: FAIL the build failed on '+os.platform());process.exit(1);}
   const info=JSON.parse(fs.readFileSync(path.join(REPO,'build','build.json'),'utf8'));
-  if(info.version!==NEWEST){console.log(`windows_check --repro: skipped (the sources are v${info.version}, the play file is the v${NEWEST} release)`);process.exit(0);}
+  if(info.version!==EXPECTED){console.log(`windows_check --repro: skipped (the sources are v${info.version}, the play file is the v${EXPECTED} release)`);process.exit(0);}
   const same=info.html.md5===md5(PLAY);
   console.log(`windows_check --repro: ${same?'ok  ':'FAIL'} the ${os.platform()} build of v${info.version} is byte-identical to DINGLECRAFT.html (md5 ${info.html.md5})`);
   process.exit(same?0:1);
@@ -70,7 +70,7 @@ const errs=()=>C.logs.filter(l=>/^(error|exception)/.test(l));
 const real=p=>p.mean>20&&p.sd>8;
 const URL_=pathToFileURL(PLAY).href;
 
-console.log(`windows_check: ${verStr} on ${os.platform()} ${os.release()}, DINGLECRAFT.html v${NEWEST} (md5 ${md5(PLAY)})`);
+console.log(`windows_check: ${verStr} on ${os.platform()} ${os.release()}, ${rel(PLAY)} v${EXPECTED} (md5 ${md5(PLAY)})`);
 const t0=Date.now();
 await C.open(URL_);
 const loadS=(Date.now()-t0)/1000;
@@ -81,8 +81,9 @@ const I=await C.ev(`const c=document.createElement('canvas');return {ver:__vox.G
   gpu:(()=>{try{const g=renderer.getContext(),x=g.getExtension('WEBGL_debug_renderer_info');return x?g.getParameter(x.UNMASKED_RENDERER_WEBGL):g.getParameter(g.RENDERER);}catch(e){return null;}})(),
   title:{live:document.getElementById('title').classList.contains('tbg-live'),css:document.getElementById('title').classList.contains('tbg-css')},glev:window.__glev};`);
 console.log('gpu: '+I.gpu+' | title panorama: '+JSON.stringify(I.title)+' | webgl events: '+JSON.stringify(I.glev));
-check(`page loads from ${I.proto} (${loadS.toFixed(1)} s): GAME_VERSION ${I.ver} = the newest release ${NEWEST}`,I.ver===NEWEST&&I.proto==='file:',I);
-check('three r128',I.three==='128',I.three);
+check(`page loads from ${I.proto} (${loadS.toFixed(1)} s): GAME_VERSION ${I.ver} = expected ${EXPECTED}`,I.ver===EXPECTED&&I.proto==='file:',I);
+const revision=Number(EXPECTED)>=7.2?'187':'128';
+check('three r'+revision,I.three===revision,I.three);
 check('WebGL2 (browser and the game renderer)',I.gl2&&I.rgl2,{gl2:I.gl2,renderer:I.rgl2});
 check('sound off, tp og at load; world storage available',I.sound===false&&I.tp==='og'&&I.storage===true,{sound:I.sound,tp:I.tp,storage:I.storage});
 check('no console errors at load',errs().length===0,errs().slice(0,5));
@@ -122,7 +123,7 @@ C.close();stop();
 
 const pass=checks.filter(c=>c.ok).length,fail=checks.length-pass;
 fs.writeFileSync(path.join(OUT,'summary.json'),JSON.stringify({browser:verStr,platform:os.platform()+' '+os.release(),play:'DINGLECRAFT.html',
-  version:NEWEST,gpu:I.gpu,titlePanorama:I.title,webglEvents:glevAll,loadSeconds:loadS,checks,warnings:warns.slice(0,40),shots:shots.map(rel),date:new Date().toISOString()},null,1));
+  version:EXPECTED,gpu:I.gpu,titlePanorama:I.title,webglEvents:glevAll,loadSeconds:loadS,checks,warnings:warns.slice(0,40),shots:shots.map(rel),date:new Date().toISOString()},null,1));
 console.log(`windows_check (${NAME}): ${pass} passed, ${fail} failed, ${warns.length} warning(s); shots + summary.json in ${rel(OUT)}`);
 try{fs.rmSync(prof,{recursive:true,force:true});}catch(e){}
 process.exit(fail?1:0);

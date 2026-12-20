@@ -16,5 +16,5 @@ const cbs=G.computeBoundingSphere;
 G.computeBoundingSphere=function(){if(cbs)cbs.call(this);if(!this.boundingSphere)this.boundingSphere={radius:this._r!==undefined?this._r:0.3};};
 /* Texture: image slot + encoding/anisotropy fields the cast's texture loader writes */
 const Tex=T.Texture;
-T.Texture=class extends Tex{constructor(img){super();this.image=img;this.encoding=0;this.anisotropy=1;}};
+T.Texture=class extends Tex{constructor(img){super();this.image=img;this.colorSpace="";this.anisotropy=1;}};
 module.exports={};

@@ -54,11 +54,11 @@ function crPaintShade(f){return crArtHR()?1:(f<2?0.8:0.65);}
    uneven width, no darkening from filtering in gamma space. Once a pixel is smaller than a screen pixel it hands over to the linear
    mipmaps + anisotropy. This replaces <map_fragment> whole (Hyperreal's own replacement of it then finds nothing to do).
    Without WebGL2: nearest magnification + nearest-mipmap-linear. All three canvas sizes are powers of two. */
-const CRP_SHARP=['{ vec2 crTs=vec2(textureSize(map,0)),crP=vUv*crTs-0.5,crI=floor(crP),crW=max(fwidth(crP),vec2(1e-4));',
+const CRP_SHARP=['{ vec2 crTs=vec2(textureSize(map,0)),crP=vMapUv*crTs-0.5,crI=floor(crP),crW=max(fwidth(crP),vec2(1e-4));',
   '  vec2 crF=clamp((crP-crI-0.5)/crW+0.5,0.0,1.0);ivec2 crM=ivec2(crTs)-1,crA=clamp(ivec2(crI),ivec2(0),crM),crB=clamp(ivec2(crI)+1,ivec2(0),crM);',
-  '  vec4 crS=mix(mix(sRGBToLinear(texelFetch(map,crA,0)),sRGBToLinear(texelFetch(map,ivec2(crB.x,crA.y),0)),crF.x),',
-  '    mix(sRGBToLinear(texelFetch(map,ivec2(crA.x,crB.y),0)),sRGBToLinear(texelFetch(map,crB,0)),crF.x),crF.y);',
-  '  diffuseColor*=mix(crS,sRGBToLinear(texture(map,vUv)),smoothstep(0.75,1.25,max(crW.x,crW.y))); }'].join('\n');
+  '  vec4 crS=mix(mix(sRGBTransferEOTF(texelFetch(map,crA,0)),sRGBTransferEOTF(texelFetch(map,ivec2(crB.x,crA.y),0)),crF.x),',
+  '    mix(sRGBTransferEOTF(texelFetch(map,ivec2(crA.x,crB.y),0)),sRGBTransferEOTF(texelFetch(map,crB,0)),crF.x),crF.y);',
+  '  diffuseColor*=mix(crS,sRGBTransferEOTF(texture(map,vMapUv)),smoothstep(0.75,1.25,max(crW.x,crW.y))); }'].join('\n');
 function crArtSharpObc(sh){sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>',()=>CRP_SHARP);}
 function crArtSharpKey(){return 'crsharp1';}
 function crArtSharpOK(){try{return typeof renderer!=='undefined'&&!!renderer&&!!renderer.capabilities&&!!renderer.capabilities.isWebGL2&&

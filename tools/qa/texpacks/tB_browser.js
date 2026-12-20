@@ -1,7 +1,7 @@
-/* tB_browser.js (Package B): browser-only QA for the 'light' module, on the page's own three r128.
+/* tB_browser.js (Package B): browser-only QA for the 'light' module, on the page's own three r187.
    Load it into the running game page (same origin as the repo root (node scripts/serve.mjs)):
      (0,eval)(await (await fetch('/tools/qa/texpacks/tB_browser.js')).text());
-     bqa.real()                       // the tB_real.js checks against the page's r128 (ShaderLib tokens, hrLin, pass sources, targets)
+     bqa.real()                       // the tB_real.js checks against the page's r187 (ShaderLib tokens, hrLin, pass sources, targets)
      await bqa.start()                // new creative seed-1337 world, day cycle and spawning off
      await bqa.perf({frames:120})     // per tier: ms per frame (CPU + GPU, gl.finish), draw calls, triangles, programs, memory
      await bqa.mem(5)                 // switch Low/High/Ultra/Medium n times: renderer.info.memory + programs before/after
@@ -18,17 +18,11 @@ window.bqa={step,
   real(){const T3=THREE,C=T3.ShaderChunk,L=T3.ShaderLib,res=[];const ok=(n,c)=>res.push((c?'ok   ':'FAIL ')+n);
     for(const k of ['basic','lambert','phong','standard','sprite','points'])ok('diffuse token '+k,L[k].fragmentShader.includes('vec4 diffuseColor = vec4( diffuse, opacity );'));
     for(const k of ['lambert','phong','standard'])ok('emissive/map tokens '+k,['vec3 totalEmissiveRadiance = emissive;','#include <map_fragment>','#include <emissivemap_fragment>'].every(t=>L[k].fragmentShader.includes(t)));
-    ok('mapTexelToLinear / emissiveMapTexelToLinear',C.map_fragment.includes('mapTexelToLinear')&&C.emissivemap_fragment.includes('emissiveMapTexelToLinear'));
-    ok('Lambert PI quirk present (3x)',(C.lights_lambert_vertex.match(/PI \* directLight\.color/g)||[]).length===3);
-    ok('hemisphere: no PI in physical mode',/#ifndef PHYSICALLY_CORRECT_LIGHTS[\s\S]{0,40}irradiance \*= PI/.test(C.lights_pars_begin));
-    const X=V().hrLState().HRFX,keep=[X.mapFrag,X.emiFrag,X.lamVert,X.lamFrag];      /* never hrFXEnable here: it resets a live session */
-    X.mapFrag=C.map_fragment.replace('mapTexelToLinear','sRGBToLinear');X.emiFrag=C.emissivemap_fragment.replace('emissiveMapTexelToLinear','sRGBToLinear');
-    const lc=V().hrLamChunks(C.lights_lambert_vertex);X.lamVert=lc.v;X.lamFrag=lc.f;ok('Lambert chunks built from r128 (directional split found)',!!lc.v&&!!lc.f);
+    ok('transfer function available',C.colorspace_pars_fragment.includes('sRGBTransferEOTF'));
     for(const k of ['basic','lambert','phong','standard','sprite','points']){const sh={fragmentShader:L[k].fragmentShader,vertexShader:L[k].vertexShader};V().hrLin(sh);
       ok('hrLin '+k,sh.fragmentShader.includes('pow( diffuse, vec3( 2.2 ) )')&&!sh.fragmentShader.includes('#include <map_fragment>')&&!/PI \* directLight/.test(sh.vertexShader)&&
-        (k!=='lambert'||(sh.fragmentShader.includes('hrDirL * ( 1.0 - getShadowMask() )')&&(sh.vertexShader.match(/vHrDirF \+=/g)||[]).length===1))&&
+        (k!=='lambert'||sh.fragmentShader.includes('#include <lights_fragment_begin>'))&&
         (!L[k].fragmentShader.includes('vec3 totalEmissiveRadiance = emissive;')||sh.fragmentShader.includes('pow( emissive, vec3( 2.2 ) )')));}
-    X.mapFrag=keep[0];X.emiFrag=keep[1];X.lamVert=keep[2];X.lamFrag=keep[3];
     ok('no texture( in pass/dome shaders',Object.values(V().hrFXSrc()).every(s=>!/\btexture\s*\(/.test(s)));
     const rt=hrFXRT(64,32,true,true);ok('sceneRT half float + UnsignedInt depth texture',rt.texture.type===T3.HalfFloatType&&rt.depthTexture.type===T3.UnsignedIntType&&rt.texture.generateMipmaps===false);rt.dispose();
     return res;},

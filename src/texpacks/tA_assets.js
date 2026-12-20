@@ -1,5 +1,5 @@
 /* ---- PART 54: tA_assets.js ---- */
-/* tA_assets.js (Package A): the embedded Hyperreal art (hrassets.js) -> images -> two DataTexture2DArray + an ATLAS²x1 LUT.
+/* tA_assets.js (Package A): the embedded Hyperreal art (hrassets.js) -> images -> two DataArrayTexture + an ATLAS²x1 LUT.
    hrassets.js holds only function declarations (hrAssets, hrAssetMeta), appended after game.js; node suites load it as globals.
    Layout (pack_assets.py): t:<tile>|c albedo RGB; t:<tile>|n three stacked grey planes (normal X / normal Y / roughness,
    width px, height 3px); t:<tile>|m (alpha, emissive mask, 0), only when the tile has either; e:<id>|b|n|r entity maps (C).
@@ -58,7 +58,7 @@ async function tpBuildArrays(px,aniso,progress){
       TPA.loading=Math.min(n,i0+K)/n;if(progress)try{progress(TPA.loading);}catch(e){}
       await tpYield();}}
   finally{TPA.loading=null;}
-  const mk=d=>{const T=new THREE.DataTexture2DArray(d,px,px,n);
+  const mk=d=>{const T=new THREE.DataArrayTexture(d,px,px,n);
     T.format=THREE.RGBAFormat;T.type=THREE.UnsignedByteType;T.minFilter=THREE.LinearMipmapLinearFilter;T.magFilter=THREE.LinearFilter;
     T.generateMipmaps=true;T.wrapS=T.wrapT=THREE.RepeatWrapping;T.anisotropy=aniso;T.flipY=false;T.unpackAlignment=4;
     T.onUpdate=()=>{if(T.image)T.image.data=null;};          /* uploaded once: drop the CPU copy (context loss rebuilds) */

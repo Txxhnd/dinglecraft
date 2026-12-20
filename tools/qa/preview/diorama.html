@@ -2,18 +2,18 @@
 <html><head><meta charset="utf-8"><title>Hyperreal pack preview</title>
 <style>html,body{margin:0;height:100%;background:#000;overflow:hidden}#hud{position:fixed;left:12px;top:10px;color:#fff;font:13px/1.4 system-ui;text-shadow:0 1px 2px #000;opacity:.85}</style>
 </head><body><div id="hud">Hyperreal pack — first blocks (drag to orbit, wheel to zoom, 1/2/3 = views)</div>
-<script src="../../../assets/vendor/three.r128.min.js"></script>   <!-- the bundled r128 (serve the repo root: npm run serve) -->
+<script src="../../../assets/vendor/three.r187.min.js"></script>   <!-- the bundled r187 (serve the repo root: npm run serve) -->
 <script>
 const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
 R.setPixelRatio(Math.min(2,devicePixelRatio));R.setSize(innerWidth,innerHeight);
-R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
-R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.physicallyCorrectLights=true;
+R.outputColorSpace=THREE.SRGBColorSpace;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;
 document.body.appendChild(R.domElement);
 const S=new THREE.Scene();
 /* golden-hour sky gradient */
 const sc=document.createElement('canvas');sc.width=4;sc.height=256;const sg=sc.getContext('2d');
 const gr=sg.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#3d6fa8');gr.addColorStop(0.55,'#9fb8c9');gr.addColorStop(0.78,'#f2c48d');gr.addColorStop(1,'#f4a35c');
-sg.fillStyle=gr;sg.fillRect(0,0,4,256);const skyT=new THREE.CanvasTexture(sc);skyT.encoding=THREE.sRGBEncoding;S.background=skyT;
+sg.fillStyle=gr;sg.fillRect(0,0,4,256);const skyT=new THREE.CanvasTexture(sc);skyT.colorSpace=THREE.SRGBColorSpace;S.background=skyT;
 S.fog=new THREE.Fog(0xe8b98a,18,60);
 const cam=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,0.05,200);
 const sun=new THREE.DirectionalLight(0xffc98a,5.2);sun.position.set(-14,7,6);sun.castShadow=true;
@@ -22,7 +22,7 @@ sun.shadow.bias=-0.0004;sun.shadow.normalBias=0.03;sun.shadow.radius=4;S.add(sun
 S.add(new THREE.HemisphereLight(0x9cc4ff,0x5a4630,0.9));
 const L=new THREE.TextureLoader(),AN=R.capabilities.getMaxAnisotropy();
 const ART=(new URLSearchParams(location.search).get('art')||'art/').replace(/\/?$/,'/');   /* ?art=<url of the Hyperreal workspace> */
-function tex(n,srgb){const t=L.load(ART+'final/'+n+'.png?v='+Date.now());t.anisotropy=AN;if(srgb)t.encoding=THREE.sRGBEncoding;return t;}
+function tex(n,srgb){const t=L.load(ART+'final/'+n+'.png?v='+Date.now());t.anisotropy=AN;if(srgb)t.colorSpace=THREE.SRGBColorSpace;return t;}
 const M={};
 function mat(k){if(M[k])return M[k];return M[k]=new THREE.MeshStandardMaterial({map:tex(k+'_basecolor',1),normalMap:tex(k+'_normal'),roughnessMap:tex(k+'_roughness'),roughness:1,metalness:0,normalScale:new THREE.Vector2(1.3,1.3)});}
 /* block types: face order +x -x +y -y +z -z */

@@ -14,7 +14,7 @@
      TOOLS         tools/ ; SCRIPTS scripts/
      ART_SRC       $DC_ART_SRC (a folder holding the Hyperreal source art: final/ and final_ent/) or null
      MG_ART_SRC    $DC_MG_ART_SRC (the Malgorath source art folder) or null
-     VENDOR_THREE  vendor/three/three.r128.min.js (not vendored: the real-three suites skip themselves)
+     VENDOR_THREE  vendor/three/three.r187.min.js (not vendored: the real-three suites skip themselves)
    readSrc(rel, {legacy:true}) reads src/<rel>; with legacy it returns the text the pre-split package file had: the first line
    is dropped when it is the build's "/* ---- PART NN: <name> ---- *\/" marker, and one trailing join blank line is dropped. */
 'use strict';
@@ -39,5 +39,5 @@ module.exports={REPO,BUILD,DIST,OUT,outDir,STUBS:REPO+'tests/core/stubs.js',CORE
   SRC,readSrc,MARKER,ASSETS:REPO+'assets/',PACKED:REPO+'assets/packed/',PACK_INPUTS:REPO+'assets/pack-inputs/',
   TOOLS:REPO+'tools/',SCRIPTS:REPO+'scripts/',
   ART_SRC:env('DC_ART_SRC')?D(env('DC_ART_SRC')):null,MG_ART_SRC:env('DC_MG_ART_SRC')?D(env('DC_MG_ART_SRC')):null,
-  VENDOR_THREE:REPO+'assets/vendor/three.r128.min.js',
+  VENDOR_THREE:REPO+'assets/vendor/three.r187.min.js',
   rel:p=>{const r=path.relative(REPO,p);return r&&!r.startsWith('..')&&!path.isAbsolute(r)?r.split(path.sep).join('/'):path.basename(p);}};

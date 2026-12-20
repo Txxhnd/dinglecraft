@@ -52,7 +52,7 @@ Outputs (boss logs, speed-run records) go to `out/` (or `$DC_OUT_DIR`). Nothing 
 |---|---|---|
 | repo | `tests/repo/r_build.js`, `r_gate.js`, and the Release 1.0 scans `r_ipscan.js`, `r_ipassets.js`, `r_other_ip.js`, `r_privacy.js` (below); steps: `changelog --check`, `tools/scan_selftest.mjs`, `tools/art/fal_selftest.mjs` (key variables unset, network blocked), and `tools/scan_secrets.mjs` | the build contract, parity, order files, markers, version sites, guards, asset hashes, hygiene; every suite listed in `gate.json`; no banned name, removed image, other-IP leftover or personal data anywhere; the changelog is current; the scanners work and the would-be-committed files have no secrets or personal paths. Every suite and step is also in the quick tier |
 | core | `tests/core/test.js`, `smoke.js`, `botsmoke.js`; `tests/ui/u_scale.js`, `tests/ui/u_title.js` | the original game's logic (ids, tables), a full-simulation smoke of a real world, and the AI players (seeded, fake clock); the UI scale and the title menu (Release 1.0) |
-| texpacks | `t0_static`, `t0_smoke`, `tA_*`, `tB_*`, `tC_*`, and `t?_real` (against the bundled three.js r128) | the texture-pack contract, world and assets, light and post, the cast |
+| texpacks | `t0_static`, `t0_smoke`, `tA_*`, `tB_*`, `tC_*`, and `t?_real` (against the bundled three.js r187) | the texture-pack contract, world and assets, light and post, the cast |
 | purgatory | `p_static`, `p2_static`, `p0`-`p4_smoke`, `p4_boss`, `p5_bots`, `p7_hr`, `p8_saves`, `p8_recast` | Puppet Purgatory, its headliners, the bots inside, its Hyperreal cast; old saves after the Release 1.0 recast, and the recast itself |
 | pilot | `tests/pilot/speedrun.js --fast --to=auto` | an honest test pilot plays purgatory from the door to the EXIT with no free items |
 | creativity | `c_static`, `c1_static`, `c2_static`, `c0`-`c2_smoke`, `c2_audio`, `c3_found` | easels, paintings, record players, jukeboxes; an offline "ear" that measures every note; Dan's found works as rare loot (the seeded 1-in-40 roll, minting, caps, saves) |
@@ -121,7 +121,7 @@ group (`node scripts/gate.mjs --once --group <g>`, which builds with `--strict` 
 ### Optional steps
 
 The gate runs the source-art checks (when `DC_ART_SRC` points at the Hyperreal source art, see [ASSETS.md](ASSETS.md)) and the real-three
-suites (when `assets/vendor/three.r128.min.js` exists, which it does in every checkout since game 6.7).
+suites (when `assets/vendor/three.r187.min.js` exists, which it does in every checkout since game 6.7).
 
 **The history scan** (`npm run scan:history`, `tools/scan_history.mjs`) is not a gate step: it judges the git history, which
 the gate does not own. It checks every commit's author and committer (placeholder or noreply address, a `+0000` zone),

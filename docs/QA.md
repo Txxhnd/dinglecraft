@@ -41,7 +41,7 @@ node tools/qa/windows_check.mjs --browser chrome|edge         # DINGLECRAFT.html
                                                               # on Windows: .github/workflows/windows.yml)
 ```
 
-`boot_check.mjs` opens `dist/dinglecraft_v<VER>.html` muted, checks WebGL2, three r128, `__vox`, `GAME_VERSION` and that
+`boot_check.mjs` opens `dist/dinglecraft_v<VER>.html` muted, checks WebGL2, three r187, `__vox`, `GAME_VERSION` and that
 sound is off, starts an OG world and checks it really renders, switches Hyperreal on and back, and requires zero console
 errors throughout. Screenshots and a summary go to `out/qa/boot_check_<time>/`, and the texture pack is put back to OG.
 `--build`, `--out` and `--no-hr` are in its header.

@@ -33,9 +33,9 @@ window.ogParity=async function(o){
     /* B-like: every renderer flag the contract snapshots, a new light, sun shadows, all mesh shadow flags rewritten */
     const fb={name:'wp0b',order:20,required:false,supported:()=>true,async prepare(){},setQuality(){},
       enable(){const R=renderer;this.s={sc:sunL.castShadow,si:sunL.intensity};
-        R.physicallyCorrectLights=true;R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
+        R.outputColorSpace=THREE.SRGBColorSpace;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
         R.setPixelRatio(1.25);R.setSize(innerWidth,innerHeight);R.setClearColor(0x123456,1);
-        R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.shadowMap.autoUpdate=true;
+        R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;R.shadowMap.autoUpdate=true;
         this.hemi=V.hrTag(new THREE.HemisphereLight(0x9cc4ff,0x5a4630,0.85));scene.add(this.hemi);
         sunL.castShadow=true;sunL.intensity=4.5;TP.shadow=true;
         scene.traverse(q=>{if(q.isMesh){q.castShadow=true;q.receiveShadow=true;}});},

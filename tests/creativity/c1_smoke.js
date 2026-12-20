@@ -233,7 +233,7 @@ boot.run(async()=>{
   /* ===== 12. Hyperreal adopts the painting, keeps it crisp, and lets go ===== */
   if(typeof V.setPack!=='function'){skip('Hyperreal adoption','DC_NO_TEX build');}
   else{const e=[...PM().values()][0],sh0=e.mat.color.r;
-    if(THREE.NearestMipmapLinearFilter===undefined)THREE.NearestMipmapLinearFilter=1005;   /* r128's value; the node THREE stub lacks it */
+    if(THREE.NearestMipmapLinearFilter===undefined)THREE.NearestMipmapLinearFilter=1005;   /* r187's value; the node THREE stub lacks it */
     ok('OG: the painting casts no shadow (0.03 off the wall it striped itself with shadow acne), filters nearest, no mipmaps',e.m.castShadow===false&&
       e.tex.minFilter===THREE.NearestFilter&&e.tex.generateMipmaps===false);
     const on=await V.setPack('hr',{only:['world','light']});step(6);
@@ -243,8 +243,8 @@ boot.run(async()=>{
       e.mat.constructor===THREE.MeshStandardMaterial&&e.mat.roughness===1&&e.mat.metalness===0&&e.mat.userData.hrLin===1&&typeof e.mat.onBeforeCompile==='function'&&/^hrlin\|crsharp1$/.test(keyOf(e.mat))&&
       e.mat.map===e.tex&&e.m.material===e.mat);
     {const sh={fragmentShader:'a\n#include <map_fragment>\nb'};V.crArtSharpObc(sh);const fs=sh.fragmentShader;
-      ok('  ... the patch replaces <map_fragment> whole: four texelFetch taps decoded with sRGBToLinear (Hyperreal\'s map decode) and blended over one screen pixel, the mipmapped sample past 1:1',
-        fs.indexOf('#include <map_fragment>')<0&&(fs.match(/texelFetch\(map/g)||[]).length===4&&(fs.match(/sRGBToLinear\(/g)||[]).length===5&&/fwidth\(crP\)/.test(fs)&&
+      ok('  ... the patch replaces <map_fragment> whole: four texelFetch taps decoded with sRGBTransferEOTF (Hyperreal\'s map decode) and blended over one screen pixel, the mipmapped sample past 1:1',
+        fs.indexOf('#include <map_fragment>')<0&&(fs.match(/texelFetch\(map/g)||[]).length===4&&(fs.match(/sRGBTransferEOTF\(/g)||[]).length===5&&/fwidth\(crP\)/.test(fs)&&
         /diffuseColor\*=/.test(fs)&&/^a\n\{[\s\S]*\}\nb$/.test(fs));}
     ok('  ... and its texture is linear-mipmapped and anisotropic (minified paintings blend like the Hyperreal world instead of aliasing into moire)',
       e.tex.magFilter===THREE.LinearFilter&&e.tex.minFilter===THREE.LinearMipmapLinearFilter&&e.tex.generateMipmaps===true&&e.tex.anisotropy>=1);

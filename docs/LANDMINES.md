@@ -77,8 +77,8 @@ Grep for names with `tools/grep-safe.sh`.
   `TP.hr` only means "some module is live"; module-specific code checks its own flag.
 - **Never set `scene.fog` or `scene.background` to null**: OG dereferences both. Hyperreal only rewrites their colours
   and distances.
-- **r128 recompiles every lit shader** when the number of lights of a type, any light's `castShadow`,
-  `shadowMap.type`, `toneMapping`, `outputEncoding` or `physicallyCorrectLights` changes. Do that only in a module's
+- **Lit shaders can recompile** when the number of lights of a type, any light's `castShadow`,
+  `shadowMap.type`, `toneMapping` or `outputColorSpace` changes. Do that only in a module's
   enable/disable/setQuality, never per frame. Every patched material sets `customProgramCacheKey`.
 - **Hyperreal bodies are opt-in per call**: only `spawnMob` asks `makeMobMesh(mt,{hr:1})`. Figurines and other callers
   stay OG.

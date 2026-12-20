@@ -16,7 +16,7 @@ dinglecraft_v<VER>.html = head.html + game.js + hrassets.js + tail.html
 
 | part | built from | what it is |
 |---|---|---|
-| `head.html` | `html/` (18 pieces, `html/ORDER.txt`) + `assets/logo.png`, `assets/title/` (the menu panorama) and `assets/vendor/three.r128.min.js` | doctype, all CSS, every UI panel, the help screen, the title panorama as JSON, three.js r128 inlined, and an opening `<script>` |
+| `head.html` | `html/` (18 pieces, `html/ORDER.txt`) + `assets/logo.png`, `assets/title/` (the menu panorama) and `assets/vendor/three.r187.min.js` | doctype, all CSS, every UI panel, the help screen, the title panorama as JSON, three.js r187 inlined, and an opening `<script>` |
 | `game.js` | `src/` (192 pieces, `src/ORDER.txt`) | the entire game, about 41,000 lines |
 | `hrassets.js` | `assets/packed/` | the Hyperreal art: 429 WebP images as base64 data URIs inside two functions, `hrAssets()` and `hrMgAssets()` |
 | `tail.html` | `html/tail.html` | `</script></body></html>` (26 bytes) |
@@ -32,7 +32,7 @@ this document:
 - **Never load `src/` files as separate `<script>` tags**, not even for a quick experiment. Later files would lose
   strict mode, and four load-time export tables that read functions declared in later files would throw.
 
-The only runtime dependency is three.js r128 (MIT), bundled: the build inlines `assets/vendor/three.r128.min.js` into
+The only runtime dependency is three.js r187 (MIT), bundled: the build inlines `assets/vendor/three.r187.min.js` into
 `html/99_scripts.html`'s `{{THREE_JS}}` as its own classic script, which defines the global `THREE`. The game needs no
 network at all.
 

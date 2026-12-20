@@ -175,7 +175,7 @@ function eyeMats() {
   for (const k of EYE_KINDS) {
     const c = document.createElement('canvas'); c.width = c.height = 512;
     const g = c.getContext('2d'); g.fillStyle = '#e8dcd6'; g.fillRect(0, 0, 512, 512);
-    const tex = new THREE.CanvasTexture(c); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = 8;
+    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
     /* faint eyeshine so the eyes still read in a torch-lit cave; kept out of `mats` so hurt flashes never wipe it */
     EYE_MATS[k] = new THREE.MeshStandardMaterial({ map: tex, normalMap: nrm, normalScale: new THREE.Vector2(0.25, 0.25),
       roughness: 0.05, metalness: 0, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.07 });
@@ -190,7 +190,7 @@ function nailMat() {
   if (NAIL) return NAIL;
   const c = document.createElement('canvas'); c.width = 128; c.height = 256;
   const g = c.getContext('2d'); g.fillStyle = '#c99c86'; g.fillRect(0, 0, 128, 256);
-  const tex = new THREE.CanvasTexture(c); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = 8;
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
   NAIL = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.32, metalness: 0 });
   let skin = null, bone = null, n = 0;
   const draw = () => {
@@ -254,7 +254,7 @@ function heal(list) {
         const slot = SLOT[k];
         const nt = new THREE.TextureLoader().load(HR.retryURL(HR.texURL(base.userData.hrId, SUF[k])),
           () => { RETRY.set(tex, nt); base[slot] = nt; base.needsUpdate = true; }, undefined, () => RETRY.set(tex, false));
-        nt.encoding = tex.encoding; nt.anisotropy = tex.anisotropy; nt.wrapS = tex.wrapS; nt.wrapT = tex.wrapT; nt.repeat.copy(tex.repeat);
+        nt.colorSpace = tex.colorSpace; nt.anisotropy = tex.anisotropy; nt.wrapS = tex.wrapS; nt.wrapT = tex.wrapT; nt.repeat.copy(tex.repeat);
       } else if (r !== null) { m[SLOT[k]] = r || null; m.needsUpdate = true; }
     }
   }

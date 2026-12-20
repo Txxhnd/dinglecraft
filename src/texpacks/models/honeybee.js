@@ -79,7 +79,7 @@ function healMats(pairs) {
       if (!r) {
         r = RETRY[url] = new THREE.TextureLoader().load(HR.retryURL(url), undefined, undefined, () => { r.failed = true; });
         r.anisotropy = t.anisotropy; r.wrapS = t.wrapS; r.wrapT = t.wrapT; r.repeat.copy(t.repeat);
-        if (key === 'map') r.encoding = THREE.sRGBEncoding;
+        if (key === 'map') r.colorSpace = THREE.SRGBColorSpace;
       }
       if (r.failed) { c[key] = null; c.needsUpdate = true; }
       else if (t !== r) { c[key] = r; c.needsUpdate = true; }
@@ -117,7 +117,7 @@ function shared() {
     w2.beginPath(); w2.moveTo(0, 0); w2.lineTo(sd * 52, 2); w2.moveTo(sd * 8, 3); w2.lineTo(sd * 40, 12); w2.moveTo(sd * 20, -6); w2.lineTo(sd * 34, 10); w2.stroke();
     w2.restore();
   }
-  const wingTex = new THREE.CanvasTexture(wc); wingTex.encoding = THREE.sRGBEncoding;
+  const wingTex = new THREE.CanvasTexture(wc); wingTex.colorSpace = THREE.SRGBColorSpace;
   /* honey drip: tapered neck + bead; stretches by joint scale.y */
   const dg = merge([{ geo: new THREE.CylinderGeometry(0.014, 0.0065, 0.11, 7), y: -0.055 }, { geo: new THREE.SphereGeometry(0.0155, 8, 6), y: -0.112, sy: 1.25 }]);
   /* death-ball clumps: 4 orbit-size bees merged on a ring, each flying tangentially, spun as one mesh

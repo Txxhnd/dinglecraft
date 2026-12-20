@@ -109,7 +109,7 @@ function heal(list) {
         const slot = SLOT[k];
         const nt = new THREE.TextureLoader().load(HR.retryURL(HR.texURL(base.userData.hrId, SUF[k])),
           () => { RETRY.set(tex, nt); base[slot] = nt; base.needsUpdate = true; }, undefined, () => RETRY.set(tex, false));
-        nt.encoding = tex.encoding; nt.anisotropy = tex.anisotropy; nt.wrapS = tex.wrapS; nt.wrapT = tex.wrapT; nt.repeat.copy(tex.repeat);
+        nt.colorSpace = tex.colorSpace; nt.anisotropy = tex.anisotropy; nt.wrapS = tex.wrapS; nt.wrapT = tex.wrapT; nt.repeat.copy(tex.repeat);
       } else if (r !== null) { m[SLOT[k]] = r || null; m.needsUpdate = true; }
     }
   }
@@ -142,7 +142,7 @@ PG.canvasTex = function (key, size, paint) {
   if (CANV[key]) return CANV[key];
   const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d');
   paint(g, size, PG.rng(key.length * 7 + key.charCodeAt(0)));
-  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   return CANV[key] = t;
 };
 /* a face: the photo id when it exists, else the canvas painter; one clone per instance (the hurt flash) */

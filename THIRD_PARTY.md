@@ -42,7 +42,7 @@ Every other mesh in `WPN3D` was modelled for DINGLECRAFT and is covered by LICEN
 
 | Component | Licence | How it is used |
 |---|---|---|
-| [three.js](https://threejs.org) r128 | MIT, copyright 2010-2021 three.js authors (full text: [`assets/vendor/three.LICENSE`](assets/vendor/three.LICENSE)) | bundled verbatim as `assets/vendor/three.r128.min.js` (byte-identical to the official r128 `three.min.js`, its MIT header kept) and inlined into the built html, with the full licence text in a comment just before it, so the game needs no internet |
+| [three.js](https://threejs.org) r187 | MIT, copyright 2010-2026 three.js authors (full text: [`assets/vendor/three.LICENSE`](assets/vendor/three.LICENSE)) | bundled as `assets/vendor/three.r187.min.js` (three@0.187.0 build/three.module.js bundled with esbuild 0.28.2 using `--bundle --minify --format=iife --global-name=THREE --target=es2020`) and inlined into the built html, with the full licence text in a comment just before it, so the game needs no internet |
 | three.js ACES filmic tone-mapping formula | MIT (three.js) | re-implemented in the Hyperreal composite pass (`src/texpacks/tB_post.js`) |
 
 The game itself has no npm dependencies.

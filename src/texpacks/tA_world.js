@@ -1,5 +1,5 @@
 /* ---- PART 54: tA_world.js ---- */
-/* tA_world.js (Package A): the Hyperreal world materials (r128 MeshStandardMaterial + onBeforeCompile).
+/* tA_world.js (Package A): the Hyperreal world materials (r187 MeshStandardMaterial + onBeforeCompile).
    No remeshing and no new vertex attribute: tile index, local UV, per-block rotation and AO are all derived in the vertex
    shader from today's chunk geometry (uv = atlas tileUV, colour = face shade x AO, position, normal, modelMatrix).
    op: opaque blocks (+AO); cut: alpha-tested, double-sided (leaves, plants, glass, doors, beds, rails, ramps, torches);
@@ -9,7 +9,7 @@
 /* WP-Z: opaque blocks remap the art's roughness from 0..1 to HRW_ROUGH_LO..1. The generated maps average 0.3-0.5 (wet-look
    rock and soil): fine under the diorama's single sun, crumpled foil under the game's close torch/lava lights. */
 const HRW_ROUGH_LO=0.55;
-var HRW={on:false,mat:null,cutDepth:null,cdKind:-1,U:null,dbg:false,key:'',cache:{},perturb:'',ctx:null,epoch:0};
+var HRW={on:false,mat:null,cutDepth:null,cdKind:-1,U:null,dbg:false,key:'',cache:{},ctx:null,epoch:0};
 
 const HRW_VP=`
 uniform sampler2D hrLut;
@@ -81,7 +81,7 @@ bool hrHas=hrLay<254.5,hrWat=mod(floor(hrFl/64.),2.)>.5;
 vec2 hrSt=vHrL;
 if(mod(floor(hrFl/8.),2.)>.5)hrSt.y+=hrTime*(hrWat?.035:.012);
 vec3 hrS=vec3(hrSt.x,1.-hrSt.y,min(hrLay,253.));
-vec4 hrA=texture(hrAlb,hrS),hrN=texture(hrNR,hrS),hrO=sRGBToLinear(texture2D(map,vUv));
+vec4 hrA=texture(hrAlb,hrS),hrN=texture(hrNR,hrS),hrO=sRGBTransferEOTF(texture2D(map,vMapUv));
 #ifdef HR_WATER
 vec4 hrN2=texture(hrNR,vec3(hrSt.x*.71+hrTime*.021,1.-(hrSt.y*.71-hrTime*.017),hrS.z));
 if(hrWat)hrN.rg=(hrN.rg+hrN2.rg)*.5;
@@ -90,7 +90,7 @@ if(hrWat)hrN.rg=(hrN.rg+hrN2.rg)*.5;
 { vec2 hsz=vec2(textureSize(hrAlb,0).xy),hdx=dFdx(hrS.xy)*hsz,hdy=dFdy(hrS.xy)*hsz;     /* keep cutouts from thinning in the mips */
   hrA.a=clamp(hrA.a*(1.+max(.5*log2(max(max(dot(hdx,hdx),dot(hdy,hdy)),1e-8)),0.)*.25),0.,1.); }
 #endif
-hrA.rgb=sRGBToLinear(vec4(hrA.rgb,1.)).rgb;
+hrA.rgb=sRGBTransferEOTF(vec4(hrA.rgb,1.)).rgb;
 if(!hrHas){hrA=hrO;hrN=vec4(.5,.5,.85,1.);}
 diffuseColor*=hrA;
 if(mod(floor(hrFl/32.),2.)>.5)diffuseColor.a=opacity;
@@ -117,23 +117,23 @@ const HRW_AO=`
   reflectedLight.indirectDiffuse*=a; reflectedLight.indirectSpecular*=a; reflectedLight.directDiffuse*=mix(1.,a,.4); }
 #endif
 `;
-/* hrPerturb: r128's perturbNormal2Arb, renamed, with the UV passed in (USE_NORMALMAP is not defined on these materials).
-   The tangent frame comes from derivatives of the rotated UV, so no back-rotation is needed. */
-function hrWPerturbSrc(fresh){if(HRW.perturb&&!fresh)return HRW.perturb;
-  const s=THREE.ShaderChunk.normalmap_pars_fragment||'',i=s.indexOf('vec3 perturbNormal2Arb(');
-  if(i<0)throw new Error('[HR] perturbNormal2Arb not found in this three.js');
-  let d=0,j=s.indexOf('{',i);for(;j<s.length;j++){if(s[j]==='{')d++;else if(s[j]==='}'&&--d===0)break;}
-  let f=s.slice(i,j+1).replace('perturbNormal2Arb(','hrPerturb(');
-  const sig=f.indexOf(')');let call;
-  if(/float\s+faceDirection/.test(f.slice(0,sig)))f=f.slice(0,sig)+', vec2 hrStArg'+f.slice(sig);
-  else{f=f.slice(0,sig)+', float faceDirection, vec2 hrStArg'+f.slice(sig);}
-  const n=(f.match(/vUv\.st/g)||[]).length;if(n!==2)throw new Error('[HR] perturbNormal2Arb: expected 2 vUv.st, found '+n);
-  f=f.replace(/vUv\.st/g,'hrStArg');
-  return HRW.perturb='\n'+f+'\n';}
+/* Derive the tangent frame from the rotated UVs, including mirrored tiles and back faces. */
+const HRW_PERTURB=`
+vec3 hrPerturb(vec3 position, vec3 normal, vec3 mapN, float faceDirection, vec2 tileUV) {
+  vec3 dx = cross(dFdy(position), normal);
+  vec3 dy = cross(normal, dFdx(position));
+  vec2 uvX = dFdx(tileUV), uvY = dFdy(tileUV);
+  vec3 tangent = dx * uvX.x + dy * uvY.x;
+  vec3 bitangent = dx * uvX.y + dy * uvY.y;
+  float det = max(dot(tangent, tangent), dot(bitangent, bitangent));
+  if (det == 0.0) return normal;
+  return normalize((tangent * mapN.x + bitangent * mapN.y) * faceDirection * inversesqrt(det) + normal * mapN.z);
+}
+`;
 function hrWPatch(sh){Object.assign(sh.uniforms,HRW.U);let v=sh.vertexShader,f=sh.fragmentShader;
   v=hrRep(v,'#include <common>','#include <common>\n'+HRW_VP,'A.v.common');
   v=hrRep(v,'#include <color_vertex>','#include <color_vertex>\n'+HRW_VM,'A.v.color');
-  f=hrRep(f,'#include <common>','#include <common>\n'+HRW_FP+hrWPerturbSrc(),'A.f.common');
+  f=hrRep(f,'#include <common>','#include <common>\n'+HRW_FP+HRW_PERTURB,'A.f.common');
   f=hrRep(f,'#include <map_fragment>',HRW_MAP,'A.f.map');
   f=hrRep(f,'#include <color_fragment>','','A.f.color');
   f=hrRep(f,'#include <roughnessmap_fragment>','float roughnessFactor=roughness*hrN.b;\n#ifdef HR_AO\nroughnessFactor=mix(hrRoughLo,1.,roughnessFactor);\n#endif','A.f.rough');
@@ -147,7 +147,7 @@ function hrWPatchDepth(sh){Object.assign(sh.uniforms,HRW.U);let v=sh.vertexShade
   v=hrRep(v,'#include <uv_vertex>','#include <uv_vertex>\n'+HRW_VM,'A.d.v.uv');
   f=hrRep(f,'#include <common>','#include <common>\n'+HRW_FP,'A.d.f.common');
   f=hrRep(f,'#include <map_fragment>','{ float hrLay=floor(vHrLut.r*255.+.5); vec4 hrA=texture(hrAlb,vec3(vHrL.x,1.-vHrL.y,min(hrLay,253.)));\n'+
-    '  vec4 hrO=texture2D(map,vUv); diffuseColor.a*=hrLay<254.5?hrA.a:hrO.a; }','A.d.f.map');
+    '  vec4 hrO=texture2D(map,vMapUv); diffuseColor.a*=hrLay<254.5?hrA.a:hrO.a; }','A.d.f.map');
   sh.vertexShader=v;sh.fragmentShader=f;}
 function hrWDepth(hr){
   const m=hrTag(new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:atlasTex,alphaTest:0.5,side:THREE.DoubleSide}));
@@ -192,7 +192,7 @@ function hrWDisposeArr(a){if(a){a.alb.dispose();a.nr.dispose();}}
 function hrWPrune(){const keep=new Set([HRW.key,HRW.prevKey]);
   for(const k in HRW.cache)if(!keep.has(k)){hrWDisposeArr(HRW.cache[k]);delete HRW.cache[k];}}
 function hrWWhy(){const c=tpCaps(),meta=tpAssetMeta(),L=meta.tiles.filter(t=>t.img).length;
-  if(!c.webgl2||typeof THREE.DataTexture2DArray!=='function')return 'needs WebGL2';
+  if(!c.webgl2||typeof THREE.DataArrayTexture!=='function')return 'needs WebGL2';
   if(meta.profile==='none'||!L)return 'not in this build';
   if(c.maxLayers&&c.maxLayers<L)return 'too many layers for this GPU';
   return '';}
@@ -201,7 +201,6 @@ async function hrWPrepare(q,progress){const k=hrWArrKey(q);if(HRW.cache[k.key])r
   if(ep!==HRW.epoch){hrWDisposeArr(a);return;}                /* disabled meanwhile */
   HRW.cache[k.key]=a;}
 function hrWEnable(q){const k=hrWArrKey(q),a=HRW.cache[k.key];if(!a)throw new Error('world: arrays not prepared');
-  HRW.perturb='';hrWPerturbSrc();
   HRW.key=k.key;HRW.prevKey=null;
   HRW.U={hrLut:{value:tpBuildLut()},hrAlb:{value:a.alb},hrNR:{value:a.nr},hrTime:{value:0},hrNormalStr:{value:1},hrRoughLo:{value:HRW_ROUGH_LO}};
   hrWMakeMats();

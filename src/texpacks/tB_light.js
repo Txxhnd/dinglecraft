@@ -10,7 +10,7 @@
    OG safety: every core hook (hooks_B.py) is guarded by TP.hr&&HRL.on, so OG, and Hyperreal sessions without this module
    (opt.only), run the original code. Nothing here allocates a THREE object or reads a clock or Math.random at top level;
    the per-frame paths allocate nothing. Light counts, light castShadow and renderer program flags change only in
-   enable / disable / setQuality (each recompiles every lit program in r128). */
+   enable / disable / setQuality (each recompiles every lit program in r187). */
 tpTierFields({pr:[1,1.25,1.5,2],post:[0,1,1,1],shadow:[0,1024,2048,4096],ext:[0,40,64,80],shEvery:[0,2,1,1],
   torches:[4,6,8,12],torchShadow:[0,0,0,1],bloom:[0,3,5,5],ssao:[0,0,8,16],haze:[0,1,1,1],fxaa:[0,1,1,1],grain:[0,0,.012,.012]});
 /* ---- colour helpers (pure maths: light colours are raw hex, sky and fog colours are sRGB -> linear) ---- */
@@ -67,7 +67,7 @@ function hrPalE(e,o){o=o||HRL.pal;const R=HRL_PAL,n=R.length;let i=0,t=0;
   o.keyI=o.sunW*o.sunI+o.moonW*HRL_MOONI;              /* about 0 where the key swaps from sun to moon (e = -.03) */
   hrLcp(o.key,e>-.03?o.sun:HRL_MOON);return o;}
 function hrPalNew(){return {e:0,sun:[0,0,0],sunI:0,sky:[0,0,0],gnd:[0,0,0],hemiI:0,zen:[0,0,0],hor:[0,0,0],exp:1,sunW:0,moonW:0,keyI:0,key:[0,0,0]};}
-/* the CPU copy of ACES (three's ACESFilmicToneMapping, /0.6 included) + sRGB: fog colour on the Low path, where r128
+/* the CPU copy of ACES (three's ACESFilmicToneMapping, /0.6 included) + sRGB: fog colour on the Low path, where r187
    applies fog after tone mapping and encoding. c: {r,g,b} linear, x: exposure, o: THREE.Color (setRGB) */
 function hrToneJS(c,x,o){let r=c.r*x/.6,g=c.g*x/.6,b=c.b*x/.6;const f=v=>(v*(v+.0245786)-.000090537)/(v*(.983729*v+.432951)+.238081);
   const R=f(.59719*r+.35458*g+.04823*b),G=f(.076*r+.90834*g+.01566*b),B_=f(.0284*r+.13383*g+.83777*b);
@@ -99,7 +99,7 @@ const HRL_DOME_FS=['uniform vec3 uZen,uHor,uGnd,uSunDir,uSunCol;uniform float uS
   ' col+=uSunCol*(pow(mu,12.)*.25+pow(mu,400.)*1.5+smoothstep(uSunSize,uSunSize+.0015,mu)*20.);',
   ' gl_FragColor=vec4(col,1.);',
   ' #include <tonemapping_fragment>',
-  ' #include <encodings_fragment>',
+  ' #include <colorspace_fragment>',
   '}'].join('\n');
 /* ---- snapshot / restore of every OG object this module touches ---- */
 const hrLv=v=>[v.x,v.y,v.z],hrLc=c=>[c.r,c.g,c.b];
@@ -156,7 +156,7 @@ function hrLEnable(q){
   HRFX.floatOK=tpCaps().floatRT&&typeof THREE.DepthTexture==='function'&&THREE.HalfFloatType!==undefined;
   HRFX.post=!!(Q.post&&HRFX.floatOK);
   if(Q.post&&!HRFX.floatOK&&!HRL.floatNote){HRL.floatNote=true;tpNote('Hyperreal: no float render targets here, using the Low look');}
-  R.physicallyCorrectLights=true;R.outputEncoding=THREE.sRGBEncoding;
+  R.outputColorSpace=THREE.SRGBColorSpace;
   R.toneMapping=HRFX.post?THREE.NoToneMapping:THREE.ACESFilmicToneMapping;R.toneMappingExposure=1;
   if(R.info&&R.info.autoReset!==undefined)R.info.autoReset=false;        /* hrRender resets once per frame: info covers every pass */
   hrLPixelRatio(Q);

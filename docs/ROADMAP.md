@@ -24,7 +24,7 @@ Small things that v6.3's byte freeze would not let us touch. Release 1.0 (game v
   packed-asset header lines. The art workspaces are named only by their environment variables (`docs/ASSETS.md`); what
   still mentions the pre-repository layout is the legacy-path mapping in `tools/art/dcpaths.py`, the tests that make sure
   nothing looks it up, and one comment in the frozen `tests/core/smoke.js`.
-- **Done: three.js is bundled** (Release 1.0, game 6.7): `assets/vendor/three.r128.min.js` is inlined by the build, the
+- **Done: three.js is bundled** (Release 1.0, game 6.7): `assets/vendor/three.r187.min.js` is inlined by the build, the
   game plays offline, and the `t?_real` suites run against it in the gate.
 - Optional: make the gate parallel by default once flake rates are measured, and a runtime "texture packs inert" switch if
   a true compiled-out baseline is wanted again for og_trace.
@@ -66,17 +66,10 @@ worth it for tooling and for contributors, but it has to be done in careful step
 4. **Expose a deliberate `window` facade** for the one inline `onclick="closeModal()"` and for the QA rigs that set bare
    globals (`soundOn`, `AC`).
 
-## 3. A newer three.js (step 4)
+## 3. Three.js r187
 
-The game uses three.js r128, bundled from `assets/vendor/`. Upgrading needs step 2 first: recent three releases ship only
-as ES modules (the classic `three.min.js` build went away; check the exact release when the time comes).
-
-- Renames to handle: `outputEncoding` → `outputColorSpace`, `physicallyCorrectLights` → its successor,
-  `DataTexture2DArray` → `DataArrayTexture`.
-- Re-validate the shader-chunk names that Hyperreal patches in `onBeforeCompile`, and the rules for when a light change
-  forces a shader recompile.
-- Replace `assets/vendor/three.r128.min.js` and its licence file together, and keep the `t?_real` suites green against it.
-- **Proof:** the Hyperreal browser QA, plus og_trace re-blessed with a stated reason.
+Game 7.2 bundles the ES module as a standalone script for offline play. See THIRD_PARTY.md for the build settings.
+Verify future upgrades with the three real-renderer suites and browser checks across all Hyperreal tiers.
 
 ## Open questions for the owner
 

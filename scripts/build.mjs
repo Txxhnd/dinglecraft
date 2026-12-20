@@ -77,10 +77,10 @@ let headText = htmlOrder.map((p) => fs.readFileSync(path.join(HTML, p), 'utf8'))
 const phCount = headText.split(PH).length - 1;
 if (phCount !== 1) problems.push(`head.html: ${PH} found ${phCount} times (want exactly 1, in html/dom/title.html)`);
 headText = headText.replace(PH, () => logo.toString('base64'));
-/* Release 1.0: three.js r128 is baked in (assets/vendor/three.r128.min.js, MIT) so the game needs no internet */
-const PH3 = '{{THREE_JS}}', three = fs.readFileSync(path.join(ASSETS, 'vendor', 'three.r128.min.js'), 'utf8');
+/* three.js r187 is baked in (assets/vendor/three.r187.min.js, MIT) so the game needs no internet */
+const PH3 = '{{THREE_JS}}', three = fs.readFileSync(path.join(ASSETS, 'vendor', 'three.r187.min.js'), 'utf8');
 if (headText.split(PH3).length - 1 !== 1) problems.push(`head.html: ${PH3} must appear exactly once (html/99_scripts.html)`);
-if (/<\/script|<!--/i.test(three)) problems.push('assets/vendor/three.r128.min.js contains </script or <!-- and cannot be inlined');
+if (/<\/script|<!--/i.test(three)) problems.push('assets/vendor/three.r187.min.js contains </script or <!-- and cannot be inlined');
 headText = headText.replace(PH3, () => three.replace(/\r/g, '').replace(/\n?$/, ''));
 /* Release 1.0: the title panorama (assets/title: 6 cube faces + pano.json), inlined as one JSON block */
 const PHP = '{{TITLE_PANO_JSON}}', PD = path.join(ASSETS, 'title'), pmeta = JSON.parse(fs.readFileSync(path.join(PD, 'pano.json'), 'utf8'));

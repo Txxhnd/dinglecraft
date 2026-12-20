@@ -178,6 +178,8 @@ function child(gameJs){
   const noTimer=()=>0;global.setInterval=noTimer;global.setTimeout=noTimer;global.setImmediate=noTimer;
   global.fetch=async()=>{throw new Error('no network in og_trace');};
   /* ---- THREE instrumentation: named subclasses that count constructions; materials get identities ---- */
+  THREE.PCFShadowMap=1;
+  THREE.LinearSRGBColorSpace='srgb-linear';
   const CTORS={},SCENES=[],LIGHTS=[],RENDS=[],RCALLS={};let TID=0;
   for(const k of Object.keys(THREE)){const C=THREE[k];
     if(typeof C!=='function'||!/^class\b/.test(Function.prototype.toString.call(C)))continue;
@@ -215,7 +217,7 @@ function child(gameJs){
     const sg={};let nodes=0,vis=0,cast=0,recv=0;
     if(S)S.traverse(o=>{nodes++;if(o.visible)vis++;if(o.castShadow)cast++;if(o.receiveShadow)recv++;const n=o.constructor.name;sg[n]=(sg[n]||0)+1;});
     d.scene={nodes,vis,cast,recv,sg};
-    d.R=R?[R.shadowMap.enabled,R.shadowMap.type,R.shadowMap.autoUpdate,R.outputEncoding,R.toneMapping,R.toneMappingExposure,R.physicallyCorrectLights,R.autoClear]:null;
+    d.R=R?[R.shadowMap.enabled,R.shadowMap.type,R.shadowMap.autoUpdate,R.outputColorSpace,R.toneMapping,R.toneMappingExposure,R.autoClear]:null;
     d.Rcalls={...RCALLS};d.ctors={...CTORS};d.calls={...CNT};
     d.hand=V.getHand();
     d.inv=P?P.inv.map(s=>s?s.id+'x'+s.count:0).join(','):null;

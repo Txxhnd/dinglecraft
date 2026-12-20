@@ -10,7 +10,7 @@ const step=boot.stepper(500000);
 const R=boot.renderer(),S=boot.scene(),SB=global.stubsB;
 const st=V.hrLState(),HRL=st.HRL,HRFX=st.HRFX;
 const H=()=>V.getHRL();
-const rflags=()=>JSON.stringify([R.physicallyCorrectLights,R.outputEncoding,R.toneMapping,R.toneMappingExposure,R.autoClear,
+const rflags=()=>JSON.stringify([R.outputColorSpace,R.toneMapping,R.toneMappingExposure,R.autoClear,
   R.shadowMap.enabled,R.shadowMap.type,R.shadowMap.autoUpdate,R.getPixelRatio(),R.info.autoReset]);
 const ogScene=()=>JSON.stringify({tl:st.TLIGHTS.map(l=>[l.visible,l.intensity]),sun:[st.sunL.castShadow,+st.sunL.intensity.toFixed(6),st.sunL.shadow.mapSize.width,
   st.sunL.shadow.bias,st.sunL.shadow.normalBias,st.sunL.shadow.camera.left,st.sunL.shadow.camera.far,!!st.sunL.shadow.map],
@@ -25,7 +25,7 @@ boot.run(async()=>{
   ok('title screen: no world yet',V.P===null&&V.playing===false);
   ok('setPack(hr,{only:[light]}) works at the title screen',await V.setPack('hr',{only:['light']})===true&&H().on===true&&V.getTP().live.join()==='light');
   ok('Auto resolves to Medium with float targets: post path, 7 render targets',V.getTP().qr===1&&H().post===true&&H().rts===7);
-  ok('the renderer is in Hyperreal mode (physical lights, no renderer tone mapping on the post path)',R.physicallyCorrectLights===true&&R.toneMapping===THREE.NoToneMapping);
+  ok('the renderer is in Hyperreal mode (physical lights, no renderer tone mapping on the post path)',R.outputColorSpace===THREE.SRGBColorSpace&&R.toneMapping===THREE.NoToneMapping);
   V.startNewWorld('tbsmoke','1337','s');V.GR.snail=false;V.GR.jsc=0;V.GR.mobSpawn=false;V.GR.dayCycle=false;V.GR.god=true;
   V.setTime(0.3);step(120);
   ok('a world started after the switch picks Hyperreal up (sky, key light, exposure)',HRL.skyOK&&H().keyI>3&&H().exp>0.9&&H().exp<1.2&&H().dim==='over');
@@ -237,7 +237,7 @@ boot.run(async()=>{
   ok('Shaders mode survives the round trip (shadows on, OG 2048 map, renderer as before)',V.getSHD().on===true&&V.getShadow()===true&&sm1===2048&&
     st.sunL.shadow.mapSize.width===2048&&rflags()===R1);
   V.setShaders(false);step(2);
-  const R2=rflags(),O2=ogScene();   /* OG's own Shaders toggle leaves PCFSoft + its 2048 map settings behind: new baseline */
+  const R2=rflags(),O2=ogScene();   /* OG's own Shaders toggle leaves PCF + its 2048 map settings behind: new baseline */
 
   /* ---- 17. an enable that fails half-way leaves OG intact ---- */
   const SG=THREE.SphereGeometry;THREE.SphereGeometry=function(){throw new Error('tB deliberate dome failure');};

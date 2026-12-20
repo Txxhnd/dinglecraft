@@ -2,7 +2,7 @@
    - the shader's tile index / local UV maths (float32) over all 1024 tileUV slots (ATLAS 32 since v6.1), against the game's own tileUV
    - LUT flag encoding round trip; hrHashJS against an independent BigInt reference; hrRotJS statistics
    - every manifest tile name exists in the atlas (count only)
-   - the shader patch applies to r128's meshphysical / depth include lists; perturbNormal2Arb extraction
+   - the shader patch applies to r187's meshphysical / depth include lists; rotated normal maps
    - the built hrassets.js: ASCII, no <, WebP data URIs, size cap, coverage, the assembled packs vs their committed manifests
      (split repo: assets/packed/ + assets/pack-inputs/; the source art is not in git: set DC_ART_SRC to re-hash it with pack_assets --check) */
 'use strict';
@@ -85,31 +85,26 @@ boot.run(async()=>{
   const missing=names.filter(n=>V.tpLutRow(n)===null).length;
   ok('every manifest tile name ('+names.length+') exists in the atlas ('+missing+' missing)',missing===0);
 
-  /* ---- shader patch vs r128's include lists (taken from the real r128 ShaderLib) ---- */
-  const VI='common uv_pars_vertex displacementmap_pars_vertex color_pars_vertex fog_pars_vertex morphtarget_pars_vertex skinning_pars_vertex shadowmap_pars_vertex logdepthbuf_pars_vertex clipping_planes_pars_vertex uv_vertex color_vertex beginnormal_vertex morphnormal_vertex skinbase_vertex skinnormal_vertex defaultnormal_vertex begin_vertex morphtarget_vertex skinning_vertex displacementmap_vertex project_vertex logdepthbuf_vertex clipping_planes_vertex worldpos_vertex shadowmap_vertex fog_vertex';
-  const FI='common packing dithering_pars_fragment color_pars_fragment uv_pars_fragment map_pars_fragment alphamap_pars_fragment aomap_pars_fragment lightmap_pars_fragment emissivemap_pars_fragment transmissionmap_pars_fragment bsdfs cube_uv_reflection_fragment envmap_common_pars_fragment envmap_physical_pars_fragment fog_pars_fragment lights_pars_begin lights_physical_pars_fragment shadowmap_pars_fragment bumpmap_pars_fragment normalmap_pars_fragment clearcoat_pars_fragment roughnessmap_pars_fragment metalnessmap_pars_fragment logdepthbuf_pars_fragment clipping_planes_pars_fragment clipping_planes_fragment logdepthbuf_fragment map_fragment color_fragment alphamap_fragment alphatest_fragment roughnessmap_fragment metalnessmap_fragment normal_fragment_begin normal_fragment_maps clearcoat_normal_fragment_begin clearcoat_normal_fragment_maps emissivemap_fragment transmissionmap_fragment lights_physical_fragment lights_fragment_begin lights_fragment_maps lights_fragment_end aomap_fragment tonemapping_fragment encodings_fragment fog_fragment premultiplied_alpha_fragment dithering_fragment';
-  const DV='common uv_pars_vertex displacementmap_pars_vertex morphtarget_pars_vertex skinning_pars_vertex logdepthbuf_pars_vertex clipping_planes_pars_vertex uv_vertex skinbase_vertex beginnormal_vertex morphnormal_vertex skinnormal_vertex begin_vertex morphtarget_vertex skinning_vertex displacementmap_vertex project_vertex logdepthbuf_vertex clipping_planes_vertex';
-  const DF='common packing uv_pars_fragment map_pars_fragment alphamap_pars_fragment logdepthbuf_pars_fragment clipping_planes_pars_fragment clipping_planes_fragment map_fragment alphamap_fragment alphatest_fragment logdepthbuf_fragment';
-  const inc=s=>s.split(' ').map(n=>'#include <'+n+'>').join('\n');
-  const sh={uniforms:{},vertexShader:'void main(){\n'+inc(VI)+'\n}',fragmentShader:'void main(){\n'+inc(FI)+'\n}'};
+  const lib=require('../lib/real3.js').three().ShaderLib;
+  const sh={...lib.standard,uniforms:{}};
   let err='';try{V.hrWPatch(sh);}catch(e){err=e.message;}
-  ok('hrWPatch applies to r128 meshphysical'+(err?' ('+err+')':''),!err);
+  ok('hrWPatch applies to r187 meshphysical'+(err?' ('+err+')':''),!err);
   const fr=sh.fragmentShader,vr=sh.vertexShader;
   ok('patched: map/color/roughness/normal-maps/emissive includes replaced, aomap kept + AO block',
     !/#include <(map_fragment|color_fragment|roughnessmap_fragment|normal_fragment_maps|emissivemap_fragment)>/.test(fr)&&fr.includes('#include <aomap_fragment>\n')&&fr.includes('#ifdef HR_AO'));
-  ok('patched: tone mapping and encodings untouched (B owns the renderer state)',fr.includes('#include <tonemapping_fragment>')&&fr.includes('#include <encodings_fragment>'));
+  ok('patched: tone mapping and encodings untouched (B owns the renderer state)',fr.includes('#include <tonemapping_fragment>')&&fr.includes('#include <colorspace_fragment>'));
   ok('patched: sampler arrays are highp, LUT fetched per vertex',fr.includes('uniform highp sampler2DArray hrAlb')&&vr.includes('texelFetch(hrLut'));
   ok('patched: opaque blocks remap the art roughness into [hrRoughLo,1] (WP-Z), other buckets keep it',
     /float roughnessFactor=roughness\*hrN\.b;\n#ifdef HR_AO\nroughnessFactor=mix\(hrRoughLo,1\.,roughnessFactor\);\n#endif/.test(fr)&&fr.includes('uniform float hrTime, hrNormalStr, hrRoughLo;'));
   ok('patched: hrPerturb is defined before use',fr.indexOf('vec3 hrPerturb(')>0&&fr.indexOf('vec3 hrPerturb(')<fr.indexOf('hrPerturb(-vViewPosition'));
   ok('uniforms are the shared HRW.U objects (null outside Hyperreal)',Object.keys(sh.uniforms).length===0||'hrLut' in sh.uniforms);
-  const ds={uniforms:{},vertexShader:'void main(){\n'+inc(DV)+'\n}',fragmentShader:'void main(){\n'+inc(DF)+'\n}'};
+  const ds={...lib.depth,uniforms:{}};
   err='';try{V.hrWPatchDepth(ds);}catch(e){err=e.message;}
-  ok('hrWPatchDepth applies to r128 depth'+(err?' ('+err+')':''),!err&&ds.vertexShader.indexOf('texelFetch(hrLut')>ds.vertexShader.indexOf('#include <uv_vertex>'));
+  ok('hrWPatchDepth applies to r187 depth'+(err?' ('+err+')':''),!err&&ds.vertexShader.indexOf('texelFetch(hrLut')>ds.vertexShader.indexOf('#include <uv_vertex>'));
   err='';try{V.hrWPatch({uniforms:{},vertexShader:'',fragmentShader:''});}catch(e){err=e.message;}
   ok('a missing anchor throws, naming it',/shader anchor missing: A\./.test(err));
-  const P=V.hrWPerturbSrc();
-  ok('perturbNormal2Arb extraction: renamed, UV passed in, both vUv.st replaced',/vec3 hrPerturb\([^)]*float faceDirection\s*,\s*vec2 hrStArg\s*\)/.test(P)&&!P.includes('vUv')&&(P.match(/hrStArg/g)||[]).length===3);
+  ok('tangent frame uses both rotated UV derivatives and handles degenerate faces',
+    ['dFdx(tileUV)','dFdy(tileUV)','if (det == 0.0) return normal','faceDirection * inversesqrt(det)'].every(t=>fr.includes(t)));
   /* no texture fetch or derivative inside a flag branch (flags are per triangle; a pixel quad can straddle two) */
   const src=boot.readSrc(GDIR+'tA_world.js',{legacy:true});
   const lits=(src.match(/const HRW_(MAP|NRM)=`[\s\S]*?`;/g)||[]).join('\n');

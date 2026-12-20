@@ -34,7 +34,7 @@ and no packages. It takes about a second.
    early); the export-branch marker exactly once; ends with `\n`; and the section size guards in `scripts/guards.json`.
 6. **head.html** = the `html/ORDER.txt` files joined, with three placeholders filled, each exactly once:
    `{{LOGO_PNG_BASE64}}` (in `html/dom/title.html`) by the base64 of `assets/logo.png`; `{{THREE_JS}}` (in
-   `html/99_scripts.html`) by `assets/vendor/three.r128.min.js` verbatim (it must contain no `</script` or `<!--`); and
+   `html/99_scripts.html`) by `assets/vendor/three.r187.min.js` verbatim (it must contain no `</script` or `<!--`); and
    `{{TITLE_PANO_JSON}}` (in `html/dom/title.html`) by the title panorama: `assets/title/pano.json` plus its six WebP faces
    as data URIs. It must end with `<script>\n`, and its two release-label sites (`#t_ver` on the title screen, `#winsmall`
    on the win screen: `LABEL_SITES` in `scripts/lib/version.mjs`) must equal `RELEASE_LABEL`.

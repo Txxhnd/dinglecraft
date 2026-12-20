@@ -1,17 +1,17 @@
-/* tC_real.js (Package C): the 12 spliced cast models on the real three r128, headless (plan section 6 C10), from
-   assets/vendor/three.r128.min.js (bundled since Release 1.0; tC_browser.js makes the same checks in the browser).
+/* tC_real.js (Package C): the 12 spliced cast models on the real three r187, headless (plan section 6 C10), from
+   assets/vendor/three.r187.min.js (bundled since Release 1.0; tC_browser.js makes the same checks in the browser).
    Uses real3.models(): hrLoadModels() extracted from the built game.js and run in strict mode against real THREE,
    with HR.EMBEDDED and a texURL that returns '' (no textures: every material takes its flat-colour fallback). */
 'use strict';
 const real3=require('../lib/real3.js');
-if(!real3.available()){console.log('SKIP (no vendored three r128)');console.log('0 passed, 0 failed');process.exit(0);}
+if(!real3.available()){console.log('SKIP (no vendored three r187)');console.log('0 passed, 0 failed');process.exit(0);}
 const boot=require('../lib/hr_boot.js'),{ok}=boot;
 const NAMES=['player','bunkerbrad','lilcreepah','honeybee','zombie','boomer','skeleton','spider','pig','cow','sheep'];
 boot.run(async()=>{
   const {THREE,loadModels,win}=real3.models();
   Object.assign(win.HR,{EMBEDDED:true,TEXBASE:'embedded:',texURL:()=>'',loadImg:()=>{}});
   let HR=null,err='';try{HR=loadModels();}catch(e){err=e&&e.stack||String(e);}
-  ok('hrLoadModels() runs in strict mode on real r128'+(err?' ('+err.split('\n')[0]+')':''),!!HR&&!!HR.MODELS);
+  ok('hrLoadModels() runs in strict mode on real r187'+(err?' ('+err.split('\n')[0]+')':''),!!HR&&!!HR.MODELS);
   if(!HR)return;
   ok('all 12 models registered',NAMES.every(n=>typeof HR.MODELS[n]==='function'));
   const S=(seed)=>({speed:0,attack:0,hurt:0,dead:0,yaw:0,pitch:0,seed,fuse:0,cd:0,near:99,accel:new THREE.Vector3(),

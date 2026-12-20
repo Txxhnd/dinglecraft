@@ -11,7 +11,7 @@ assets/
   logo.png                    the title-screen logo (inlined into html/dom/title.html by the build)
   title/                      the title panorama: pano_0..5.webp (six 90-degree cube faces) + pano.json (start yaw, pitch,
                               seconds per turn); the build inlines them as {{TITLE_PANO_JSON}} (tools/art/title_pano.mjs)
-  vendor/                     three.r128.min.js (MIT, byte-identical to the official r128 build) + three.LICENSE; the
+  vendor/                     three.r187.min.js (MIT, offline IIFE bundle, see THIRD_PARTY.md) + three.LICENSE; the
                               build inlines it as {{THREE_JS}}, so the game plays offline (THIRD_PARTY.md)
   packed/hr/                  the Hyperreal pack (PART 54 + Puppet Purgatory's art)
     header.txt                line 1 of the generated asset script, kept verbatim

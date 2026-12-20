@@ -1,7 +1,7 @@
 # CLAUDE.md: working on DINGLECRAFT
 
 You are working on **DINGLECRAFT**, an original fan-made Minecraft-style voxel sandbox that ships as **one HTML file**
-(three.js r128, no framework, no game dependencies). It has grown feature by feature for a long time under a strict
+(three.js r187, no framework, no game dependencies). It has grown feature by feature for a long time under a strict
 test-first, surgical-edit discipline. This file hands that discipline to you. Read it fully before touching code, then
 read the doc for the area you are working in.
 
@@ -44,7 +44,7 @@ src/            the game, about 190 files, joined in src/ORDER.txt order (the on
   ai_players/   PART 53      texpacks/ PART 54 (+ models/, loaders/)      purgatory/ PART 55
   creativity/   PART 56      malgorath/ PART 57 (+ hr/: the PART 57 HR block)     boot/export_boot.js
 html/           head.html in 18 pieces (html/ORDER.txt) + tail.html; css/ per system, dom/ by region
-assets/         logo.png, title/ (menu panorama), vendor/ (three.js r128, inlined), packed/{hr,mg}/ (429 WebP + sidecars +
+assets/         logo.png, title/ (menu panorama), vendor/ (three.js r187, inlined), packed/{hr,mg}/ (429 WebP + sidecars +
                 manifests), pack-inputs/
 scripts/        build.mjs serve.mjs bump.mjs release.mjs gate.mjs changelog.mjs guards.json lib/
 tests/          core/ (frozen quartet) lib/ (boot chain, paths.js) texpacks/ purgatory/ pilot/ creativity/ malgorath/

@@ -1,5 +1,5 @@
 /* ZOMBIE: "Dan, Three Weeks Later". DESIGN_BIBLE.md section 5.
-   Hyperreal pack, Three.js r128. Registers HR.MODELS.zombie.
+   Hyperreal pack, Three.js r187. Registers HR.MODELS.zombie.
    Feet at y=0, faces +z, model's left = +x. A dead Dan power-walks at you holding his own torn-off,
    swollen tree-punching arm by the exposed bone and clubs you with it.
    Signature in the preview: A (attack) = overhead club slam, W = commuter power-walk with the arm swinging
@@ -76,7 +76,7 @@ function healMats(pairs) {
       if (!r) {
         r = RETRY[url] = new THREE.TextureLoader().load(HR.retryURL(url), undefined, undefined, () => { r.failed = true; });
         r.anisotropy = t.anisotropy; r.wrapS = t.wrapS; r.wrapT = t.wrapT; r.repeat.copy(t.repeat);
-        if (key === 'map') r.encoding = THREE.sRGBEncoding;
+        if (key === 'map') r.colorSpace = THREE.SRGBColorSpace;
       }
       if (r.failed) { c[key] = null; c.needsUpdate = true; } else if (t !== r) { c[key] = r; c.needsUpdate = true; }
     }

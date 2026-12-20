@@ -29,7 +29,7 @@ function hrMgRaw(h){return [(h>>16&255)/255,(h>>8&255)/255,(h&255)/255];}
 function hrMgS2L(c){return c<0.04045?c*0.0773993808:Math.pow(c*0.9478672986+0.0521327014,2.4);}
 function hrMgLin(h){const c=hrMgRaw(h);return [hrMgS2L(c[0]),hrMgS2L(c[1]),hrMgS2L(c[2])];}
 function hrMgCl(x,a,b){return x<a?a:(x>b?b:x);}
-/* Hyperreal materials are linear (physically correct lights, no colour management in r128): authored hex colours are sRGB */
+/* Hyperreal materials are linear (physically correct lights, explicit colour conversion): authored hex colours are sRGB */
 function hrMgSetLin(c,h){const v=hrMgLin(h);if(c&&c.setRGB)c.setRGB(v[0],v[1],v[2]);return c;}
 
 /* ---- the art: embedded fal maps (pack_mg.py), decoded once, one THREE.Texture per key, shared by every instance ---- */
@@ -40,7 +40,7 @@ function hrMgHasArt(id){const A=hrMgAssetTable();return !!A['m:'+id+'|b'];}
 /* map: 'b' basecolor (sRGB), 'n' normal, 'r' roughness, 'm' emissive crack mask (all linear except b) */
 function hrMgTex(id,map){const k=id+'|'+map;if(k in HR_MG.tex)return HR_MG.tex[k];
   const u=hrMgAssetTable()['m:'+k];if(!u){HR_MG.tex[k]=null;return null;}
-  const t=new THREE.Texture();t.wrapS=t.wrapT=THREE.RepeatWrapping;if(map==='b'&&THREE.sRGBEncoding!==undefined)t.encoding=THREE.sRGBEncoding;
+  const t=new THREE.Texture();t.wrapS=t.wrapT=THREE.RepeatWrapping;if(map==='b'&&THREE.SRGBColorSpace!==undefined)t.colorSpace=THREE.SRGBColorSpace;
   t.anisotropy=typeof HRE!=='undefined'&&HRE.aniso?HRE.aniso:4;t.name='mg:'+k;HR_MG.tex[k]=t;HR_MG.texN++;
   if(typeof Image!=='undefined'){const im=new Image();let done=false;
     const ok=()=>{if(done)return;done=true;if(im.naturalWidth||im.width){t.image=im;t.needsUpdate=true;}};
@@ -70,7 +70,7 @@ function hrMgProc(){if(HR_MG.proc!==null)return HR_MG.proc;HR_MG.proc=false;
     c.putImageData(ia,0,0);d.putImageData(im,0,0);
     const ta=new THREE.CanvasTexture(cv),tm=new THREE.CanvasTexture(cm);
     for(const t of [ta,tm]){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;}
-    if(THREE.sRGBEncoding!==undefined)ta.encoding=THREE.sRGBEncoding;
+    if(THREE.SRGBColorSpace!==undefined)ta.colorSpace=THREE.SRGBColorSpace;
     HR_MG.proc={alb:ta,mask:tm};}
   catch(err){HR_MG.proc=false;hrMgFail('proc',err);}
   return HR_MG.proc;}
@@ -114,10 +114,10 @@ const HR_MG_FS_START='#include <clipping_planes_fragment>\n\tvec3 mgN0=vMgN;floa
 const HR_MG_FS_NAN='\n#if __VERSION__ >= 300\n\tif(any(isnan(normal))||dot(normal,normal)<1e-8)normal=geometryNormal;\n\tif(any(isnan(normal))||dot(normal,normal)<1e-8)normal=vec3(0.0,0.0,1.0);\n#endif';
 const HR_MG_FS_END='#include <dithering_fragment>\n#if __VERSION__ >= 300\n\tif(any(isnan(gl_FragColor))||any(isinf(gl_FragColor)))gl_FragColor=vec4(0.0,0.0,0.0,1.0);\n#endif';
 const HR_MG_FS_MAP=['#ifdef USE_MAP',
-  '\tvec4 texelColor=uMgUV>0.5?texture2D(map,vUv):(uMgEye>0.5?texture2D(map,mgEyeUV()):mgTri(map,mgp,mgw));',
-  '\ttexelColor=mapTexelToLinear(texelColor);','\tdiffuseColor*=texelColor;','#endif'].join('\n');
+  '\tvec4 texelColor=uMgUV>0.5?texture2D(map,vMapUv):(uMgEye>0.5?texture2D(map,mgEyeUV()):mgTri(map,mgp,mgw));',
+  '\tdiffuseColor*=texelColor;','#endif'].join('\n');
 const HR_MG_FS_ROUGH=['float roughnessFactor=roughness;','#ifdef USE_ROUGHNESSMAP',
-  '\tvec4 texelRoughness=uMgUV>0.5?texture2D(roughnessMap,vUv):(uMgEye>0.5?texture2D(roughnessMap,mgEyeUV()):mgTri(roughnessMap,mgp,mgw));',
+  '\tvec4 texelRoughness=uMgUV>0.5?texture2D(roughnessMap,vRoughnessMapUv):(uMgEye>0.5?texture2D(roughnessMap,mgEyeUV()):mgTri(roughnessMap,mgp,mgw));',
   '\troughnessFactor*=texelRoughness.g;','#endif'].join('\n');
 /* whiteout-blended triplanar normal (object space), added to the interpolated normal through the object's normalMatrix (works for
    the chain-swept skins too: the blend comes from the rest copy, the base normal from the live one). UV mode: three's own chunk. */
@@ -130,10 +130,10 @@ const HR_MG_FS_NRM=['if(uMgUV>0.5){','#include <normal_fragment_maps>','}else{',
   '\tnormal=normalize(normal+normalMatrix*(mgO-mgN));',
   '\t#ifdef DOUBLE_SIDED','\tnormal*=(float(gl_FrontFacing)*2.0-1.0);','\t#endif','\t}','#endif','}'].join('\n');
 const HR_MG_FS_EM=['#ifdef USE_EMISSIVEMAP',
-  '\tvec4 mgEt=uMgUV>0.5?texture2D(emissiveMap,vUv):(uMgEye>0.5?texture2D(emissiveMap,mgEyeUV()):mgTri(emissiveMap,mgp,mgw));',
+  '\tvec4 mgEt=uMgUV>0.5?texture2D(emissiveMap,vEmissiveMapUv):(uMgEye>0.5?texture2D(emissiveMap,mgEyeUV()):mgTri(emissiveMap,mgp,mgw));',
   '\tmgM=uMgEmRGB>0.5?max(mgEt.r,max(mgEt.g,mgEt.b)):mgEt.r;',
   '\tmgM=max(mgM,smoothstep(1.0-uMgGrow,1.0-uMgGrow*0.6+0.02,mgM*0.6+0.4*uMgGrow));',
-  '\ttotalEmissiveRadiance*=uMgEmRGB>0.5?emissiveMapTexelToLinear(mgEt).rgb*(1.0+2.0*uMgGrow):vec3(mgM);',
+  '\ttotalEmissiveRadiance*=uMgEmRGB>0.5?mgEt.rgb*(1.0+2.0*uMgGrow):vec3(mgM);',
   '\tdiffuseColor.a*=mix(1.0,uMgGap,clamp(mgM*1.6,0.0,1.0));',
   '#endif',
   '\ttotalEmissiveRadiance*=uMgEmK;',
@@ -161,7 +161,7 @@ function hrMgRestify(root){let n=0;root.traverse(o=>{const g=o.geometry,a=g&&g.a
    roughness, crack mask) are M3's own texture objects; albedo maps get an sRGB twin on the same canvas (Hyperreal decodes albedo
    from sRGB; OG must keep reading M3's original), refreshed whenever M3's slicer updates the original (hrMgM3Sync, per tick). */
 function hrMgSrgb(t){if(!t)return null;let r=HR_MG.m3s&&HR_MG.m3s.find(q=>q[0]===t);if(r)return r[1];
-  const c=t.image;if(!c)return null;const m=new THREE.CanvasTexture(c);m.wrapS=m.wrapT=THREE.RepeatWrapping;if(THREE.sRGBEncoding!==undefined)m.encoding=THREE.sRGBEncoding;
+  const c=t.image;if(!c)return null;const m=new THREE.CanvasTexture(c);m.wrapS=m.wrapT=THREE.RepeatWrapping;if(THREE.SRGBColorSpace!==undefined)m.colorSpace=THREE.SRGBColorSpace;
   m.anisotropy=8;(HR_MG.m3s||(HR_MG.m3s=[])).push([t,m,t.version|0]);return m;}
 function hrMgM3Sync(){const L=HR_MG.m3s;if(!L)return;for(const q of L){const v=q[0].version|0;if(v!==q[2]){q[2]=v;q[1].needsUpdate=true;}}}
 function hrMgM3(role){let T=null;try{T=typeof mg3TexInit==='function'?mg3TexInit():null;}catch(err){T=null;}const L=T&&T.list;if(!L||!L.hide||!L.hide.t)return null;

@@ -105,7 +105,7 @@ function applyShadows(on){
   if(TP.hr&&HRL.on){hrApplyShadows();return;}
   if(typeof renderer==='undefined'||!renderer||!renderer.shadowMap)return;
   renderer.shadowMap.enabled=on;
-  renderer.shadowMap.type=(THREE.PCFSoftShadowMap!==undefined?THREE.PCFSoftShadowMap:2);
+  renderer.shadowMap.type=THREE.PCFShadowMap;
   if(sunL){
     sunL.castShadow=on;
     if(on&&sunL.shadow){

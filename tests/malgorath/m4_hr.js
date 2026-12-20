@@ -3,7 +3,7 @@
    art path and the procedural/flat fallbacks are exercised. Frames from 760000 (strictly increasing).
    Statics: the HR block and its file order, the m4 names, HR_MG kept apart from HR_MOB / HR_CAST, hrLoadMModels (mg_malgorath.js
    spliced verbatim, strict, early return, the rig.js contract), the shader patch (object-space position/normal varyings, never
-   worldPosition; every r128 anchor it replaces; its own program cache key), the asset pack's coverage (every packed mg id is used by
+   worldPosition; every r187 anchor it replaces; its own program cache key), the asset pack's coverage (every packed mg id is used by
    a role or an add, every role id with art has a basecolor, no orphans), the grade presets' shape.
    Behaviour: the grade (null beyond 140 m; the weight ramp 140 -> 40 m; Ash asleep, Ember R1, Blood R2, the Eclipse on top in R3,
    the Dawn, the fade after his death to {w:0}; keyM/dark weighted; the sun disc eaten only near and only under the Eclipse; hrSky
@@ -64,7 +64,7 @@ boot.run(async()=>{
       '#include <clipping_planes_fragment>','#include <map_fragment>','#include <roughnessmap_fragment>','#include <normal_fragment_begin>','#include <normal_fragment_maps>',
       '#include <emissivemap_fragment>','}'].join('\n')};
     const m=X.hrMgMat('hide');let pe='';try{m.onBeforeCompile.call(m,fake);}catch(e){pe=e.message;}
-    ok('the patch finds every r128 anchor it replaces and wires its per-material uniforms'+(pe?' ('+pe+')':''),!pe&&fake.fragmentShader.indexOf('#include <map_fragment>')<0&&
+    ok('the patch finds every r187 anchor it replaces and wires its per-material uniforms'+(pe?' ('+pe+')':''),!pe&&fake.fragmentShader.indexOf('#include <map_fragment>')<0&&
       fake.fragmentShader.indexOf('mgTri(')>0&&fake.vertexShader.indexOf('vMgP')>0&&fake.uniforms.uMgGrow===m.userData.mgU.uMgGrow&&fake.uniforms.uMgRim===m.userData.mgU.uMgRim);
     ok('every patched material is hr-tagged and keys its own program (customProgramCacheKey per role)',m.userData.hr===1&&typeof m.customProgramCacheKey==='function'&&
       m.customProgramCacheKey()!==X.hrMgMat('flesh').customProgramCacheKey()&&m.customProgramCacheKey()===X.hrMgMat('hide').customProgramCacheKey());

@@ -48,10 +48,10 @@ function tpAutoQ(){const c=tpCaps();return (c.mobile||!c.floatRT)?0:1;}   /* Hig
 /* renderer snapshot/restore: everything Hyperreal may change on the renderer (OG never sets any of it) */
 function tpSnapR(){const R=renderer,S=R.shadowMap||{};
   return {pr:R.getPixelRatio?R.getPixelRatio():Math.min(window.devicePixelRatio||1,2),
-    pcl:R.physicallyCorrectLights,oe:R.outputEncoding,tm:R.toneMapping,tme:R.toneMappingExposure,ac:R.autoClear,
+    outputColorSpace:R.outputColorSpace,tm:R.toneMapping,tme:R.toneMappingExposure,ac:R.autoClear,
     ca:R.getClearAlpha?R.getClearAlpha():undefined,cc:(R.getClearColor&&THREE.Color)?R.getClearColor(new THREE.Color()).getHex():undefined,
     se:S.enabled,st:S.type,sau:S.autoUpdate,snu:S.needsUpdate,shd:SHD.on};}
-function tpRestoreR(s){const R=renderer;R.physicallyCorrectLights=s.pcl;R.outputEncoding=s.oe;R.toneMapping=s.tm;R.toneMappingExposure=s.tme;
+function tpRestoreR(s){const R=renderer;R.outputColorSpace=s.outputColorSpace;R.toneMapping=s.tm;R.toneMappingExposure=s.tme;
   R.autoClear=s.ac;
   if(s.cc!==undefined&&R.setClearColor)R.setClearColor(s.cc,s.ca);
   if(R.shadowMap){R.shadowMap.enabled=s.se;R.shadowMap.type=s.st;R.shadowMap.autoUpdate=s.sau;R.shadowMap.needsUpdate=s.snu;}
@@ -60,7 +60,7 @@ function tpRestoreR(s){const R=renderer;R.physicallyCorrectLights=s.pcl;R.output
       R.setPixelRatio(s.pr);R.setSize(window.innerWidth,window.innerHeight);}}
   if(R.setRenderTarget)R.setRenderTarget(null);
   const nu=o=>{if(o.material)for(const m of [].concat(o.material))if(m)m.needsUpdate=true;};
-  if(scene)scene.traverse(nu);if(SHD.scn)SHD.scn.traverse(nu);}            /* r128 keys programs on these flags */
+  if(scene)scene.traverse(nu);if(SHD.scn)SHD.scn.traverse(nu);}            /* r187 keys programs on these flags */
 /* per-mesh shadow flags. OG's are history-dependent (applyMesh: water receive-only; shadowify at spawn; applyShadows
    rewrites everything; refreshHand never shadowifies), so applyShadows(SHD.on) alone cannot put them back. */
 function tpSnapF(){const F=new WeakMap();scene.traverse(o=>{if(o.isMesh)F.set(o,(o.castShadow?1:0)|(o.receiveShadow?2:0));});return F;}

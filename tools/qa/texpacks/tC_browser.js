@@ -1,5 +1,5 @@
-/* tC_browser.js (Package C): browser QA for the Hyperreal cast on real three r128 (the checks tC_real.js would make
-   headless if r128 were vendored, plus a 5x6 contact sheet). Load into the running game page, then:
+/* tC_browser.js (Package C): browser QA for the Hyperreal cast on real three r187 (the checks tC_real.js would make
+   headless if r187 were vendored, plus a 5x6 contact sheet). Load into the running game page, then:
      (0,eval)(await (await fetch('/tools/qa/texpacks/tC_browser.js')).text());
      const r=await castQA();                 // {pass, fail, fails:[...], info:{...}, shots:[labels]}
      castQA.view(i)                          // one tile full-window; window.__castSheet is the sheet canvas
@@ -57,7 +57,7 @@ window.castQA=async function(o){
   step(o.settle);
   for(const mt of types){const e=mobs[mt];tile(mt+(e.hrM?'':' (OG!)'),front(e,mt==='cow'?4.6:mt==='spider'?3.4:3.0,0.45,mt==='cow'?1.9:1.35));}
   tile('alien (OG in Hyperreal)'+(mobs.alien.hrM?' HR!':''),front(mobs.alien,3.0,0.45,1.35));
-  /* real-r128 checks (tC_real equivalents) */
+  /* real-r187 checks (tC_real equivalents) */
   const pigA=mobs.pig,pigB=spawnAt('pig',pigA.x+1.6,pigA.z+0.4,0.4);step(3);
   ok('per-instance flash materials are distinct objects with distinct emissive Colors',pigA.mats.every(m=>!pigB.mats.includes(m)&&pigB.mats.every(n=>n.emissive!==m.emissive)));
   pigA.hurtT=0;V.GR.freezeMobs=true;V.hurtMob(pigA,0.001,1,0);

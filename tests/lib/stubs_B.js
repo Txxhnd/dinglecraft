@@ -8,7 +8,7 @@ const T=global.THREE;
 const stubsB={rts:new Set(),made:0,log:null,renders:0};
 /* ---- constants ---- */
 const K={HalfFloatType:1016,FloatType:1015,UnsignedIntType:1014,UnsignedByteType:1009,RGBAFormat:1023,DepthFormat:1026,
-  ACESFilmicToneMapping:4,NoToneMapping:0,LinearEncoding:3000,PCFSoftShadowMap:2,PCFShadowMap:1};
+  ACESFilmicToneMapping:4,NoToneMapping:0,LinearSRGBColorSpace:'srgb-linear',SRGBColorSpace:'srgb',PCFShadowMap:1};
 for(const k in K)if(T[k]===undefined)T[k]=K[k];
 /* ---- Color / Vector3 / Object3D ---- */
 const C=T.Color.prototype;
@@ -42,7 +42,7 @@ if(!T.Matrix4)T.Matrix4=class{constructor(){this.elements=[1,0,0,0,0,1,0,0,0,0,1
   this.projectionMatrix=new T.Matrix4();this.projectionMatrixInverse=new T.Matrix4();this.matrixWorld=new T.Matrix4();this.matrixWorldInverse=new T.Matrix4();}};}
 /* ---- materials: ShaderMaterial gets its own class (the root stub shares one Mat class for every material) ---- */
 {const Mat=T.MeshLambertMaterial;
-  if(!Mat.prototype.onBeforeCompile)Mat.prototype.onBeforeCompile=function(){};          /* r128 Material.prototype default */
+  if(!Mat.prototype.onBeforeCompile)Mat.prototype.onBeforeCompile=function(){};          /* r187 Material.prototype default */
   T.ShaderMaterial=class extends Mat{constructor(o){super(o);this.isShaderMaterial=true;this.uniforms=(o&&o.uniforms)||{};this.defines=(o&&o.defines)||{};}};
   T.RawShaderMaterial=class extends T.ShaderMaterial{constructor(o){super(o);this.isRawShaderMaterial=true;}};}
 /* ---- lights: one stub Light class becomes four typed subclasses with real shadow objects ---- */
@@ -66,7 +66,7 @@ if(!T.DepthTexture)T.DepthTexture=class{constructor(w,h){this.image={width:w,hei
     this.capabilities={isWebGL2:true,maxTextureSize:16384,getMaxAnisotropy:()=>16,precision:'highp'};
     this.extensions={has:()=>true,get:()=>({})};
     this.info={render:{calls:0,triangles:0,frame:0},memory:{geometries:0,textures:0},programs:[],autoReset:true,resets:0,reset(){this.resets++;this.render.calls=0;}};
-    this.physicallyCorrectLights=false;this.toneMapping=K.NoToneMapping;this.toneMappingExposure=1;this.autoClear=true;
+    this.toneMapping=K.NoToneMapping;this.toneMappingExposure=1;this.autoClear=true;
     this.shadowMap={enabled:false,type:K.PCFShadowMap,autoUpdate:true,needsUpdate:false};
     this._pr=1;this._w=1280;this._h=720;this._rt=null;this._cc=0;this._ca=1;}
     setPixelRatio(p){this._pr=p;}getPixelRatio(){return this._pr;}
@@ -79,11 +79,6 @@ if(!T.DepthTexture)T.DepthTexture=class{constructor(w,h){this.image={width:w,hei
       readPixels(){},getError:()=>0,RGBA:6408,UNSIGNED_BYTE:5121};}
     compile(){this.compiles=(this.compiles||0)+1;}
     render(s,c){stubsB.renders++;this.info.render.calls++;if(stubsB.log)stubsB.log.push(this._rt);}};}
-/* ---- shader chunks with the tokens hrLin replaces ---- */
-T.ShaderChunk=T.ShaderChunk||{
-  map_fragment:'#ifdef USE_MAP\n\tvec4 texelColor = texture2D( map, vUv );\n\ttexelColor = mapTexelToLinear( texelColor );\n\tdiffuseColor *= texelColor;\n#endif',
-  lights_lambert_vertex:['vIndirectFront = vec3( 0.0 );','#if NUM_POINT_LIGHTS > 0','\tfor ( int i = 0; i < NUM_POINT_LIGHTS; i ++ ) {','\t\tdirectLightColor_Diffuse = PI * directLight.color;','\t\tvLightFront += saturate( dotNL ) * directLightColor_Diffuse;','\t\t#ifdef DOUBLE_SIDED','\t\t\tvLightBack += saturate( -dotNL ) * directLightColor_Diffuse;','\t\t#endif','\t}','#endif','#if NUM_SPOT_LIGHTS > 0','\t\tdirectLightColor_Diffuse = PI * directLight.color;','\t\tvLightFront += saturate( dotNL ) * directLightColor_Diffuse;','\t\t\tvLightBack += saturate( -dotNL ) * directLightColor_Diffuse;','#endif','#if NUM_DIR_LIGHTS > 0','\t#pragma unroll_loop_start','\tfor ( int i = 0; i < NUM_DIR_LIGHTS; i ++ ) {','\t\tdirectLightColor_Diffuse = PI * directLight.color;','\t\tvLightFront += saturate( dotNL ) * directLightColor_Diffuse;','\t\t#ifdef DOUBLE_SIDED','\t\t\tvLightBack += saturate( -dotNL ) * directLightColor_Diffuse;','\t\t#endif','\t}','\t#pragma unroll_loop_end','#endif'].join('\n'),
-  emissivemap_fragment:'#ifdef USE_EMISSIVEMAP\n\tvec4 emissiveColor = texture2D( emissiveMap, vUv );\n\temissiveColor.rgb = emissiveMapTexelToLinear( emissiveColor ).rgb;\n\ttotalEmissiveRadiance *= emissiveColor.rgb;\n#endif'};
 /* ---- capture window resize handlers (the root stub drops them) so the suite can fire the game's own handler ---- */
 stubsB.resize=[];
 global.addEventListener=(t,f)=>{if(t==='resize'&&typeof f==='function')stubsB.resize.push(f);};

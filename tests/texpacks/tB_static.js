@@ -10,7 +10,7 @@ boot.run(async()=>{
   const tp=V.getTP();
   ok('the light module is registered (order 20, required)',tp.mods.includes('light'));
   ok('no contract misuse at load',tp.errs.length===0||(console.log('  errs: '+tp.errs.join(' | ')),false));
-  for(const k of ['getHRL','hrPalette','tpLightCount','hrToneJS','hrSnapC','hrLState','hrFXSrc','hrLin','hrLamChunks'])ok('__vox exports '+k,typeof V[k]==='function'&&V[k]===V.__tpx[k]);
+  for(const k of ['getHRL','hrPalette','tpLightCount','hrToneJS','hrSnapC','hrLState','hrFXSrc','hrLin'])ok('__vox exports '+k,typeof V[k]==='function'&&V[k]===V.__tpx[k]);
   const st=V.hrLState();
   ok('OG at load: the module is off and nothing is allocated',st.HRL.on===false&&st.HRL.hemi===null&&st.HRL.dome===null&&st.HRFX.sceneRT===null&&st.HRL.pool.length===0);
 
@@ -76,30 +76,16 @@ boot.run(async()=>{
   ok('the composite does AO, haze, bloom, ACES, sRGB, vignette and grain',['uUseAO','uUseHaze','uUseBloom','hrACES','hrSRGB','uVig','uGrain'].every(t=>src.comp.includes(t)));
   ok('FXAA uses the classic reduce (sum/32, min 1/128) and an 8 px span',src.fxaa.includes('*.03125')&&src.fxaa.includes('1./128.')&&src.fxaa.includes('vec2(8.)'));
   ok('SSAO: sample count is a define, sky depth gets 1, Alchemy term',src.ao.includes('HR_N')&&src.ao.includes('.99999')&&src.ao.includes('-.02*(-p.z)'));
-  ok('the dome ends with three\'s tone mapping and encoding',src.dome.includes('#include <tonemapping_fragment>')&&src.dome.includes('#include <encodings_fragment>'));
-  /* hrLin: every r128 token (stub chunks carry the real chunk text) */
-  st.HRFX.mapFrag=THREE.ShaderChunk.map_fragment.replace('mapTexelToLinear','sRGBToLinear');
-  st.HRFX.emiFrag=THREE.ShaderChunk.emissivemap_fragment.replace('emissiveMapTexelToLinear','sRGBToLinear');
+  ok('the dome ends with three\'s tone mapping and encoding',src.dome.includes('#include <tonemapping_fragment>')&&src.dome.includes('#include <colorspace_fragment>'));
   const sh={fragmentShader:'uniform vec3 diffuse;\nvoid main(){\n\tvec4 diffuseColor = vec4( diffuse, opacity );\n\tvec3 totalEmissiveRadiance = emissive;\n\t#include <map_fragment>\n\t#include <emissivemap_fragment>\n}'};
   V.hrLin(sh);
   ok('hrLin linearises diffuse, emissive, map and emissive map',sh.fragmentShader.includes('pow( diffuse, vec3( 2.2 ) )')&&sh.fragmentShader.includes('pow( emissive, vec3( 2.2 ) )')&&
     !sh.fragmentShader.includes('#include <map_fragment>')&&!sh.fragmentShader.includes('#include <emissivemap_fragment>')&&
-    (sh.fragmentShader.match(/sRGBToLinear/g)||[]).length===2&&!/TexelToLinear/.test(sh.fragmentShader));
-  const lc=V.hrLamChunks(THREE.ShaderChunk.lights_lambert_vertex);st.HRFX.lamVert=lc.v;st.HRFX.lamFrag=lc.f;
-  const LAMF='\treflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask();';
-  const lsh={fragmentShader:'void main(){\n'+LAMF+'\n}',vertexShader:'void main(){\n#include <lights_lambert_vertex>\n}'};V.hrLin(lsh);
-  const lv=lsh.vertexShader,dirAt=lv.indexOf('#if NUM_DIR_LIGHTS > 0');
-  ok('hrLin makes Lambert\'s per-vertex lighting physical: flag defined in the vertex shader, direct-light PI dropped',!lv.includes('#include <lights_lambert_vertex>')&&
-    !/PI \* directLight/.test(lv)&&(lv.match(/directLightColor_Diffuse = directLight\.color;/g)||[]).length===3&&
-    lv.startsWith('#ifndef PHYSICALLY_CORRECT_LIGHTS\n#define PHYSICALLY_CORRECT_LIGHTS\n#endif\nvarying vec3 vHrDirF;\nvarying vec3 vHrDirB;\n'));
-  ok('Lambert: only the directional term feeds vHrDirF/B (zeroed first), point and spot lights do not',(lv.match(/vHrDirF \+=/g)||[]).length===1&&(lv.match(/vHrDirB \+=/g)||[]).length===1&&
-    lv.indexOf('vHrDirF +=')>dirAt&&lv.indexOf('vHrDirB +=')>dirAt&&dirAt>0&&lv.indexOf('vHrDirF = vec3( 0.0 );')>=0&&lv.indexOf('vHrDirF = vec3( 0.0 );')<lv.indexOf('#if NUM_POINT_LIGHTS'));
-  ok('Lambert: the shadow mask applies to the sun only (torch/lava/glowstone light survives in shadow)',lsh.fragmentShader.startsWith('varying vec3 vHrDirF;\nvarying vec3 vHrDirB;\n')&&
-    !lsh.fragmentShader.includes('* getShadowMask();')&&lsh.fragmentShader.includes('reflectedLight.directDiffuse - hrDirL * ( 1.0 - getShadowMask() )'));
-  ok('a Lambert chunk without the expected directional block keeps r128\'s mask (no half patch)',V.hrLamChunks('directLightColor_Diffuse = PI * directLight.color;').f===null);
-  const nsh={fragmentShader:'void main(){}',vertexShader:'void main(){}'};V.hrLin(nsh);
-  ok('hrLin leaves non-Lambert shaders alone',nsh.vertexShader==='void main(){}'&&nsh.fragmentShader==='void main(){}');
-  st.HRFX.mapFrag=st.HRFX.emiFrag=st.HRFX.lamVert=st.HRFX.lamFrag=null;
+    (sh.fragmentShader.match(/sRGBTransferEOTF/g)||[]).length===2&&!/TexelToLinear/.test(sh.fragmentShader));
+  const encoded={fragmentShader:'#include <map_fragment>\n#include <emissivemap_fragment>'};
+  const before=encoded.fragmentShader;
+  V.hrLin.call({map:{colorSpace:'srgb'},emissiveMap:{colorSpace:'srgb'}},encoded);
+  ok('textures decoded by the GPU keep the built-in sampling chunks',encoded.fragmentShader==='#define HR_LINEAR\n'+before);
 
   /* ---- hooks in the build: guarded by TP.hr&&HRL.on, OG branch intact ---- */
   const G=fs.readFileSync(boot.BUILD+'game.js','utf8');

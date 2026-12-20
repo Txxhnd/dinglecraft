@@ -1,4 +1,4 @@
-# DINGLECRAFT on Windows: plays the committed DINGLECRAFT.html from disk (file://, like a double-click) in headless Chrome and
+# DINGLECRAFT on Windows: plays the current build from disk (file://, like a double-click) in headless Chrome and
 # Edge on a real Windows runner (tools/qa/windows_check.mjs: muted, software GPU), checks that the build reproduces the play
 # file byte for byte on Windows. No secrets are used. Runs when the play file or
 # the check changes, and on demand (Actions > windows > Run workflow). Screenshots are kept as run artifacts.
@@ -9,6 +9,7 @@ on:
   push:
     paths:
       - 'DINGLECRAFT.html'
+      - 'assets/vendor/three.*.min.js'
       - 'tools/qa/windows_check.mjs'
       - '.github/workflows/windows.yml'
 
@@ -33,7 +34,8 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
-      - run: node tools/qa/windows_check.mjs --browser ${{ matrix.browser }} --out out/qa/windows_${{ matrix.browser }}
+      - run: npm run build
+      - run: node tools/qa/windows_check.mjs --candidate --browser ${{ matrix.browser }} --out out/qa/windows_${{ matrix.browser }}
       - uses: actions/upload-artifact@v7
         if: always()
         with:

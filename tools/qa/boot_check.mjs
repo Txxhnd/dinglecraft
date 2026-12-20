@@ -5,13 +5,12 @@
    node tools/qa/boot_check.mjs --port 9397 [--server 9497] ...      (your own Chrome + server already running)
 
    --launch starts YOUR OWN headless Chrome (tools/qa/chrome.sh, --mute-audio) on --port and the repo's static server
-   (scripts/serve.mjs) on port+100, and stops both at the end. Checks: the page loads with WebGL2, three r128, __vox and the
+   (scripts/serve.mjs) on port+100, and stops both at the end. Checks: the page loads with WebGL2, three r187, __vox and the
    repo's GAME_VERSION, sound off; an OG world starts and renders (frames step, the picture is neither black nor flat);
    Hyperreal switches on and renders; back to OG; zero console errors or exceptions throughout. Screenshots + summary.json
    go to --out (default out/qa/boot_check_<time>/). Exit 1 on any failed check.
    MUTED, always (tools/qa/lib/cdp.mjs): --mute-audio, vx_vox_settings {snd:0,mus:0,tp:'og'} before the page runs,
-   soundOn=false + AC.suspend() on every evaluation, rAF disabled (only __vox.frameStep moves the game), the brain on a dead
-   port, and tp:'og' restored at the end (vx_vox_settings is shared by every page on the origin). */
+   soundOn=false + AC.suspend() on every evaluation, rAF disabled (only __vox.frameStep moves the game), and tp:'og' restored at the end (vx_vox_settings is shared by every page on the origin). */
 import fs from 'fs';import path from 'path';import {spawn,execFileSync} from 'child_process';
 import {args,connect,REPO,defaultBuild,outDir,gameVersion,rel} from './lib/cdp.mjs';
 
@@ -53,7 +52,7 @@ const I=await C.ev(`const c=document.createElement('canvas');return {ver:__vox.G
   tp:JSON.parse(localStorage.getItem('vx_vox_settings')||'{}').tp,hasHR:typeof __vox.setPack==='function',
   payloads:typeof hrAssets==='function'?Object.keys(hrAssets()).length:0,mg:typeof hrMgAssets==='function'?Object.keys(hrMgAssets()).length:0};`);
 check(`page loads (${loadS.toFixed(1)} s): GAME_VERSION ${I.ver} = repo ${VER}`,I.ver===VER,I);
-check('three r128',I.three==='128',I.three);
+check('three r187',I.three==='187',I.three);
 check('WebGL2 (browser and the game renderer)',I.gl2&&I.rgl2,{gl2:I.gl2,renderer:I.rgl2});
 check('sound off, tp og at load',I.sound===false&&I.tp==='og',{sound:I.sound,tp:I.tp});
 check('embedded art present (hr + mg payloads)',I.payloads>0&&I.mg>0,{hr:I.payloads,mg:I.mg});

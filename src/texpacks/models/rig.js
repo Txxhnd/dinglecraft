@@ -28,7 +28,7 @@ function load(url, srgb, onFail) {
   if (!url) { const t = new THREE.Texture(); if (onFail) Promise.resolve().then(onFail); return t; }   /* async, like a 404 */
   const t = loader.load(url, undefined, undefined, onFail);
   t.anisotropy = anis;
-  if (srgb) t.encoding = THREE.sRGBEncoding;
+  if (srgb) t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
 HR.loadTex = HR.loadTex || load;

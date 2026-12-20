@@ -290,7 +290,7 @@ function healMats(pairs) {
       if (!r) {
         r = RETRY[url] = new THREE.TextureLoader().load(HR.retryURL(url), undefined, undefined, () => { r.failed = true; });
         r.anisotropy = t.anisotropy; r.wrapS = t.wrapS; r.wrapT = t.wrapT; r.repeat.copy(t.repeat);
-        if (key === 'map') r.encoding = THREE.sRGBEncoding;
+        if (key === 'map') r.colorSpace = THREE.SRGBColorSpace;
       }
       const nt = r.failed ? null : r;
       if (t === nt) continue;

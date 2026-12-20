@@ -94,7 +94,7 @@ function hrEntLoadTex(url,srgb,onFail){
   if(!url){const t=new THREE.Texture();if(onFail)Promise.resolve().then(onFail);return t;}
   let e=HRE.tex.get(url);if(!e){e={};HRE.tex.set(url,e);}
   const k=srgb?'s':'l';let E=e[k];
-  if(!E){const t=new THREE.Texture();t.anisotropy=HRE.aniso;if(srgb)t.encoding=THREE.sRGBEncoding;
+  if(!E){const t=new THREE.Texture();t.anisotropy=HRE.aniso;if(srgb)t.colorSpace=THREE.SRGBColorSpace;
     E=e[k]={t,r:hrEntImg(url),fails:[]};HRE.texs.push(E);
     const set=()=>{const im=hrEntScaled(E.r);if(im){t.image=im;t.needsUpdate=true;}else{const F=E.fails;E.fails=null;for(const f of F)try{f();}catch(x){}}};
     if(E.r.img||E.r.bad)set();else E.r.p.then(set);}

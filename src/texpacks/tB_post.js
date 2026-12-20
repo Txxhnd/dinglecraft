@@ -9,9 +9,9 @@
                     grain) -> ldrRT -> FXAA -> screen.
    Hand-written passes (no EffectComposer in the core build). Every pass is a hrTag'd ShaderMaterial (never adopted) that
    samples with texture2D only. Legacy (non-Hyperreal) materials are adopted reversibly through onBeforeCompile (hrLin:
-   sRGB colour inputs -> linear, and Lambert's per-vertex PI dropped); restoring walks HRFX.adopted, so cached off-scene
+   sRGB colour inputs -> linear); restoring walks HRFX.adopted, so cached off-scene
    materials come back too. */
-var HRFX={post:false,floatOK:false,adopted:new Set(),seen:null,shSeen:null,mapFrag:null,emiFrag:null,lamVert:null,lamFrag:null,
+var HRFX={post:false,floatOK:false,adopted:new Set(),seen:null,shSeen:null,
   sceneRT:null,aoRT:null,aoRT2:null,down:[],up:[],ldrRT:null,M:null,scn:null,cam:null,quad:null,v2:null,w:0,h:0,L:0,N:0,fx:false,
   cfg:{exp:1,bloom:.08,aoStr:.7,aoOn:1,hazeOn:1,hazeDen:.0045,hazeStart:8,hazeBase:30,hazeFall:.015,hazeMax:.75,hazeSun:.6,
     sunDir:[0,1,0],sunCol:[0,0,0],hazeCol:[0,0,0]}};
@@ -74,42 +74,25 @@ const HRFX_FXAA=['varying vec2 vUv;uniform sampler2D tSrc;uniform vec2 uTexel;',
   ' vec3 Bc=A*.5+.25*(texture2D(tSrc,vUv-dir*.5).rgb+texture2D(tSrc,vUv+dir*.5).rgb);float lb=dot(Bc,L);',
   ' gl_FragColor=vec4((lb<lo||lb>hi)?A:Bc,1.);}'].join('\n');
 /* ---- legacy material adoption (plan B7) ---- */
-function hrLin(sh){let f=sh.fragmentShader;
-  f=f.replace('vec4 diffuseColor = vec4( diffuse, opacity );',()=>'vec4 diffuseColor = vec4( pow( diffuse, vec3( 2.2 ) ), opacity );');
-  if(HRFX.mapFrag)f=f.replace('#include <map_fragment>',()=>HRFX.mapFrag);          /* map_fragment with mapTexelToLinear -> sRGBToLinear */
-  f=f.replace('vec3 totalEmissiveRadiance = emissive;',()=>'vec3 totalEmissiveRadiance = pow( emissive, vec3( 2.2 ) );');
-  if(HRFX.emiFrag)f=f.replace('#include <emissivemap_fragment>',()=>HRFX.emiFrag);  /* emissiveMapTexelToLinear -> sRGBToLinear */
-  sh.fragmentShader=f;
-  /* r128 MeshLambertMaterial lights per VERTEX, and (1) r128 puts PHYSICALLY_CORRECT_LIGHTS in the fragment prefix only, so the
-     vertex code multiplies ambient + hemisphere by PI and uses the legacy point-light falloff; (2) lights_lambert_vertex scales
-     every direct light by PI unconditionally. Define the flag in the vertex shader and drop the PI: Lambert then matches
-     Standard/Phong diffuse under physical lights (measured in the browser: grey Lambert == grey Standard). */
-  /* (3) Lambert multiplies the SUM of all per-vertex lights by the fragment's shadow mask, so the sun's shadow (every cave, and a
-     stale map in the Nether) would also wipe out torch, lava and glowstone light. The patched chunk keeps the directional
-     part in its own varying and the mask is applied to that part only. */
-  if(HRFX.lamVert&&sh.vertexShader&&sh.vertexShader.indexOf('#include <lights_lambert_vertex>')>=0){
-    sh.vertexShader='#ifndef PHYSICALLY_CORRECT_LIGHTS\n#define PHYSICALLY_CORRECT_LIGHTS\n#endif\nvarying vec3 vHrDirF;\nvarying vec3 vHrDirB;\n'+
-      sh.vertexShader.replace('#include <lights_lambert_vertex>',()=>HRFX.lamVert);
-    if(HRFX.lamFrag&&sh.fragmentShader.indexOf(HRFX_LAMF)>=0)
-      sh.fragmentShader='varying vec3 vHrDirF;\nvarying vec3 vHrDirB;\n'+sh.fragmentShader.replace(HRFX_LAMF,()=>HRFX.lamFrag);}}
-const HRFX_LAMF='reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask();';
-const HRFX_LAMF2=['#ifdef DOUBLE_SIDED','\tvec3 hrDirL = ( gl_FrontFacing ) ? vHrDirF : vHrDirB;','#else','\tvec3 hrDirL = vHrDirF;','#endif',
-  '\treflectedLight.directDiffuse = ( reflectedLight.directDiffuse - hrDirL * ( 1.0 - getShadowMask() ) ) * BRDF_Diffuse_Lambert( diffuseColor.rgb );'].join('\n');
-/* the PI-free Lambert chunk with the directional term also kept in vHrDirF/B (null pieces leave r128's code as it is) */
-function hrLamChunks(lv){if(!lv||lv.indexOf('PI * directLight.color')<0)return {v:null,f:null};
-  lv=lv.split('PI * directLight.color').join('directLight.color');
-  const a=lv.indexOf('#if NUM_DIR_LIGHTS > 0'),b=a<0?-1:lv.indexOf('#pragma unroll_loop_end',a);
-  const F='vLightFront += saturate( dotNL ) * directLightColor_Diffuse;',Bk='vLightBack += saturate( -dotNL ) * directLightColor_Diffuse;';
-  if(a<0||b<0)return {v:lv,f:null};
-  let blk=lv.slice(a,b);if(blk.indexOf(F)<0||blk.indexOf(Bk)<0)return {v:lv,f:null};
-  blk=blk.replace(F,()=>F+'\n\t\tvHrDirF += saturate( dotNL ) * directLightColor_Diffuse;').replace(Bk,()=>Bk+'\n\t\t\tvHrDirB += saturate( -dotNL ) * directLightColor_Diffuse;');
-  return {v:'vHrDirF = vec3( 0.0 );\nvHrDirB = vec3( 0.0 );\n'+lv.slice(0,a)+blk+lv.slice(b),f:HRFX_LAMF2};}
+function hrLin(sh){
+  let f=sh.fragmentShader;
+  f=f.replace('vec4 diffuseColor = vec4( diffuse, opacity );','vec4 diffuseColor = vec4( pow( diffuse, vec3( 2.2 ) ), opacity );');
+  f=f.replace('vec3 totalEmissiveRadiance = emissive;','vec3 totalEmissiveRadiance = pow( emissive, vec3( 2.2 ) );');
+  // OG canvas maps carry display values. Three already decodes textures marked sRGB.
+  if(!this?.map?.colorSpace){
+    f=f.replace('#include <map_fragment>', '#ifdef USE_MAP\n diffuseColor *= sRGBTransferEOTF(texture2D(map, vMapUv));\n#endif');
+  }
+  if(!this?.emissiveMap?.colorSpace){
+    f=f.replace('#include <emissivemap_fragment>', '#ifdef USE_EMISSIVEMAP\n totalEmissiveRadiance *= sRGBTransferEOTF(texture2D(emissiveMap, vEmissiveMapUv)).rgb;\n#endif');
+  }
+  sh.fragmentShader='#define HR_LINEAR\n'+f;
+}
 const hrOwn=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 /* v6.1: the purgatory additive dimmer (alpha x HRFX_ADD after fog: AdditiveBlending is SRC_ALPHA, ONE) */
 const HRFX_ADD=0.22;
 function hrLinAdd(sh){const f=sh.fragmentShader,k='#include <fog_fragment>',i=f.lastIndexOf(k);
   sh.fragmentShader=i>=0?f.slice(0,i+k.length)+'\n\tgl_FragColor.a *= '+HRFX_ADD.toFixed(2)+';'+f.slice(i+k.length):f.replace(/\}\s*$/,'\tgl_FragColor.a *= '+HRFX_ADD.toFixed(2)+';\n}');}
-function hrLinAddObc(sh){hrLin(sh);hrLinAdd(sh);}
+function hrLinAddObc(sh){hrLin.call(this,sh);hrLinAdd(sh);}
 function hrAdoptMat(m){HRFX.seen.add(m);
   if(m.isShaderMaterial||m.isRawShaderMaterial||m.isMeshDepthMaterial||m.isMeshDistanceMaterial||(m.userData&&m.userData.hr))return;
   const own=hrOwn(m,'onBeforeCompile')&&typeof m.onBeforeCompile==='function',key=hrOwn(m,'customProgramCacheKey');
@@ -117,9 +100,9 @@ function hrAdoptMat(m){HRFX.seen.add(m);
      target and blew out to opaque white fans: their alpha is scaled for Hyperreal (restored with everything else on the way out) */
   const add=m.blending===THREE.AdditiveBlending&&DIM==='puppet';
   m._hrObc={own,f:own?m.onBeforeCompile:null,key,kf:key?m.customProgramCacheKey:null};
-  if(own){const f=m.onBeforeCompile,k0=m._hrObc.kf;m.onBeforeCompile=function(sh,r){f.call(this,sh,r);hrLin(sh);if(add)hrLinAdd(sh);};
+  if(own){const f=m.onBeforeCompile,k0=m._hrObc.kf;m.onBeforeCompile=function(sh,r){f.call(this,sh,r);hrLin.call(this,sh);if(add)hrLinAdd(sh);};
     m.customProgramCacheKey=()=>'hrlin|'+(add?'add|':'')+(k0?k0.call(m):f.toString());}       /* wrappers would otherwise share one key */
-  else m.onBeforeCompile=add?hrLinAddObc:hrLin;            /* r128's default key is onBeforeCompile.toString(): OG programs stay cached */
+  else m.onBeforeCompile=add?hrLinAddObc:hrLin;            /* Three's default key is onBeforeCompile.toString(): OG programs stay cached */
   if(!m.userData)m.userData={};m.userData.hrLin=1;m.needsUpdate=true;HRFX.adopted.add(m);}
 function hrAdoptVisit(o){
   if(o.isMesh&&!HRFX.shSeen.has(o)){HRFX.shSeen.add(o);if(TP.shadow)hrShNew(o);}   /* meshes born mid-session get B's rule once */
@@ -150,7 +133,7 @@ function hrShNew(o){let ctx=0;for(let p=o.parent;p;p=p.parent)if(p===handG||p===
 function hrShadowify(o){if(!HRL.on||!TP.shadow||!o)return;let ctx=0;for(let p=o.parent;p;p=p.parent)if(p===handG||p===cloudG){ctx=1;break;}
   hrShWalk(o,true,ctx);}
 function hrApplyShadows(){const R=renderer;if(!HRL.on||!R||!R.shadowMap)return;const Q=tpQ(),on=Q.shadow>0;
-  const was=R.shadowMap.enabled;R.shadowMap.enabled=on;R.shadowMap.type=THREE.PCFSoftShadowMap!==undefined?THREE.PCFSoftShadowMap:2;R.shadowMap.autoUpdate=false;
+  const was=R.shadowMap.enabled;R.shadowMap.enabled=on;R.shadowMap.type=THREE.PCFShadowMap;R.shadowMap.autoUpdate=false;
   if(sunL){sunL.castShadow=on;const sh=sunL.shadow;
     if(on&&sh){if(sh.mapSize.width!==Q.shadow||sh.mapSize.height!==Q.shadow){if(sh.map){sh.map.dispose();sh.map=null;}sh.mapSize.width=sh.mapSize.height=Q.shadow;}
       const c=sh.camera,S=Q.ext||64;if(c){c.left=-S;c.right=S;c.top=S;c.bottom=-S;c.near=1;c.far=420;if(c.updateProjectionMatrix)c.updateProjectionMatrix();}
@@ -194,10 +177,7 @@ function hrFXFree(){const X=HRFX,d=rt=>{if(!rt)return;if(rt.depthTexture&&rt.dep
   X.sceneRT=X.aoRT=X.aoRT2=X.ldrRT=null;X.down.length=0;X.up.length=0;
   if(X.M){for(const k in X.M){const v=X.M[k];for(const m of [].concat(v))if(m&&m.dispose)m.dispose();}X.M=null;}}
 function hrFXCount(){const X=HRFX;return (X.sceneRT?1:0)+(X.aoRT?1:0)+(X.aoRT2?1:0)+(X.ldrRT?1:0)+X.down.length+X.up.filter(Boolean).length;}
-function hrFXEnable(Q){const C=THREE.ShaderChunk||{};
-  HRFX.mapFrag=(C.map_fragment&&C.map_fragment.indexOf('mapTexelToLinear')>=0)?C.map_fragment.replace('mapTexelToLinear','sRGBToLinear'):null;
-  HRFX.emiFrag=(C.emissivemap_fragment&&C.emissivemap_fragment.indexOf('emissiveMapTexelToLinear')>=0)?C.emissivemap_fragment.replace('emissiveMapTexelToLinear','sRGBToLinear'):null;
-  const lc=hrLamChunks(C.lights_lambert_vertex);HRFX.lamVert=lc.v;HRFX.lamFrag=lc.f;
+function hrFXEnable(Q){
   HRFX.seen=new WeakSet();HRFX.shSeen=new WeakSet();HRFX.adopted.clear();
   if(HRFX.post)hrFXBuild(Q);}
 function hrFXDisable(){hrFXFree();const X=HRFX;
@@ -236,4 +216,4 @@ function hrWarm(root){if(!HRL.on||!renderer||!scene||!camera||!playing||!P)retur
   try{hrAdoptScene();renderer.setRenderTarget(HRFX.post?HRFX.sceneRT:null);
     if(renderer.compile)renderer.compile(scene,camera);renderer.setRenderTarget(null);HRL.shForce=true;hrRender();}
   finally{if(added)scene.remove(root);}}
-Object.assign(TPEX,{hrLamChunks,hrFXSrc:()=>({vs:HRFX_VS,ao:HRFX_AO,blur:HRFX_BLUR,pre:HRFX_PRE,down:HRFX_DOWN,up:HRFX_UP,comp:HRFX_COMP,fxaa:HRFX_FXAA,dome:HRL_DOME_FS}),hrLin});
+Object.assign(TPEX,{hrFXSrc:()=>({vs:HRFX_VS,ao:HRFX_AO,blur:HRFX_BLUR,pre:HRFX_PRE,down:HRFX_DOWN,up:HRFX_UP,comp:HRFX_COMP,fxaa:HRFX_FXAA,dome:HRL_DOME_FS}),hrLin});

@@ -31,9 +31,9 @@
     { "group": "texpacks", "name": "tA_smoke.js", "suite": "tests/texpacks/tA_smoke.js", "repeat": 2, "clock": "real" },
     { "group": "texpacks", "name": "tB_smoke.js", "suite": "tests/texpacks/tB_smoke.js", "repeat": 2, "clock": "real" },
     { "group": "texpacks", "name": "tC_smoke.js", "suite": "tests/texpacks/tC_smoke.js", "repeat": 2, "clock": "real" },
-    { "group": "texpacks", "name": "tA_real.js", "suite": "tests/texpacks/tA_real.js", "repeat": 1, "clock": "static", "when": { "file": "assets/vendor/three.r128.min.js" } },
-    { "group": "texpacks", "name": "tB_real.js", "suite": "tests/texpacks/tB_real.js", "repeat": 1, "clock": "static", "when": { "file": "assets/vendor/three.r128.min.js" } },
-    { "group": "texpacks", "name": "tC_real.js", "suite": "tests/texpacks/tC_real.js", "repeat": 1, "clock": "static", "when": { "file": "assets/vendor/three.r128.min.js" } },
+    { "group": "texpacks", "name": "tA_real.js", "suite": "tests/texpacks/tA_real.js", "repeat": 1, "clock": "static", "when": { "file": "assets/vendor/three.r187.min.js" } },
+    { "group": "texpacks", "name": "tB_real.js", "suite": "tests/texpacks/tB_real.js", "repeat": 1, "clock": "static", "when": { "file": "assets/vendor/three.r187.min.js" } },
+    { "group": "texpacks", "name": "tC_real.js", "suite": "tests/texpacks/tC_real.js", "repeat": 1, "clock": "static", "when": { "file": "assets/vendor/three.r187.min.js" } },
 
     { "group": "purgatory", "name": "p_static.js", "suite": "tests/purgatory/p_static.js", "repeat": 1, "clock": "static", "tiers": ["quick"] },
     { "group": "purgatory", "name": "p2_static.js", "suite": "tests/purgatory/p2_static.js", "repeat": 1, "clock": "static", "tiers": ["quick"] },

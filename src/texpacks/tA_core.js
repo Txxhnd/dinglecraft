@@ -45,4 +45,4 @@ Object.assign(TPEX,{getTPA:()=>TPA,tpAssetURL,tpAssetMeta,tpImage,tpCoverage,tpL
     layers:HRW.cache[HRW.key]?HRW.cache[HRW.key].layers:0,lut:!!TPA.lut,built:TPA.built}),
   /* test seams */
   tpMats:()=>({cur:{op:matOp,cut:matCut,wat:matWat},og:TP.og,hr:HRW.mat,cutDepth:HRW.cutDepth,U:HRW.U}),
-  hrWPatch,hrWPatchDepth,hrWPerturbSrc});
+  hrWPatch,hrWPatchDepth});

@@ -1,7 +1,23 @@
 /* ----- boot + main loop ----- */
 let autoT=0,lastT=0;
 function boot(){
-  renderer=new THREE.WebGLRenderer({canvas:$('gl'),antialias:false});
+  // OG colors are authored in display space. Hyperreal converts its inputs explicitly.
+  if(THREE.ColorManagement)THREE.ColorManagement.enabled=false;
+  try{
+    renderer=new THREE.WebGLRenderer({canvas:$('gl'),antialias:false});
+  }catch(error){
+    const message=document.createElement('p');
+    message.setAttribute('role','alert');
+    message.textContent='Dinglecraft needs WebGL 2. Enable hardware acceleration or try another browser.';
+    document.body.replaceChildren(message);
+    console.error(error);
+    return;
+  }
+  renderer.outputColorSpace=THREE.LinearSRGBColorSpace;
+  // OG Lambert lighting used irradiance scaled by PI. Hyperreal uses physical light units.
+  if(THREE.ShaderChunk?.lights_lambert_fragment){
+    THREE.ShaderChunk.lights_lambert_fragment+='\n#ifndef HR_LINEAR\nmaterial.diffuseColor *= PI;\n#endif\n';
+  }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
   renderer.setSize(window.innerWidth,window.innerHeight);
   camera=new THREE.PerspectiveCamera(75,window.innerWidth/window.innerHeight,0.08,1200);

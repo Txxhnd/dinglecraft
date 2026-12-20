@@ -14,7 +14,7 @@ const mk=(name,order,extra)=>Object.assign({name,order,required:false,supported:
   disable(){LOG.push(name+':disable:xr'+V.getXR().on);},
   setQuality(q,p){LOG.push(name+':quality:'+q+':'+p);},
   frame(){this.frames++;}},extra||{});
-const rflags=()=>JSON.stringify([R.physicallyCorrectLights,R.outputEncoding,R.toneMapping,R.toneMappingExposure,R.autoClear,
+const rflags=()=>JSON.stringify([R.outputColorSpace,R.toneMapping,R.toneMappingExposure,R.autoClear,
   R.shadowMap.enabled,R.shadowMap.type,R.shadowMap.autoUpdate]);
 const opMats=()=>{const s=new Set();for(const ch of V.chunks.values())if(ch.meshes)for(const m of ch.meshes)if(m.renderOrder===0)s.add(m.material);return [...s];};
 const matFlags=m=>JSON.stringify([m.transparent,m.opacity,m.depthWrite,m._xo===undefined]);
@@ -29,7 +29,7 @@ boot.run(async()=>{
 
   /* fakes: registered out of order on purpose (f2 first) */
   const f2=mk('t0f2',25),f1=mk('t0f1',15,{enable(q){LOG.push('t0f1:enable:'+q+':xr'+V.getXR().on);
-    R.physicallyCorrectLights=true;R.outputEncoding=3001;R.toneMapping=4;R.toneMappingExposure=1.3;R.autoClear=false;
+    R.outputColorSpace="srgb";R.toneMapping=4;R.toneMappingExposure=1.3;R.autoClear=false;
     R.shadowMap.enabled=true;R.shadowMap.autoUpdate=false;}});
   V.tpRegister(f2);V.tpRegister(f1);
   ok('modules are kept sorted by order',V.getTP().mods.indexOf('t0f1')<V.getTP().mods.indexOf('t0f2'));

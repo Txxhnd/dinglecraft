@@ -146,7 +146,7 @@ function healMats(pairs) {
       if (!r) {
         r = RETRY[url] = new THREE.TextureLoader().load(HR.retryURL(url), undefined, undefined, () => { r.failed = true; });
         r.anisotropy = t.anisotropy; r.wrapS = t.wrapS; r.wrapT = t.wrapT; r.repeat.copy(t.repeat);
-        if (key === 'map') r.encoding = THREE.sRGBEncoding;
+        if (key === 'map') r.colorSpace = THREE.SRGBColorSpace;
       }
       const nt = r.failed ? null : r;
       if (t !== nt) { c[key] = nt; c.needsUpdate = true; }
@@ -160,7 +160,7 @@ function skullTex() {
   if (SKULL_TEX) return SKULL_TEX;
   const c = document.createElement('canvas'); c.width = c.height = 1024;
   const g = c.getContext('2d'); g.fillStyle = '#5a4836'; g.fillRect(0, 0, 1024, 1024);
-  const t = SKULL_TEX = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 8;
+  const t = SKULL_TEX = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   const paint = im => {
     g.drawImage(im, 0, 0, 1024, 1024);
     const tmp = document.createElement('canvas'); tmp.width = tmp.height = 1024; const tg = tmp.getContext('2d');

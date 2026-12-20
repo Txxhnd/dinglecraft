@@ -104,7 +104,7 @@ for (const f of ['game.js', 'head.html', 'hrassets.js']) {
   if (!fs.existsSync(abs)) { buildOk = false; continue; }
   let t = fs.readFileSync(abs, 'utf8');
   if (f === 'head.html') {                                 /* blank the inlined third-party three.js (assets/vendor), exactly as the build inlines it */
-    const vf = path.join(P.REPO, 'assets', 'vendor', 'three.r128.min.js');
+    const vf = path.join(P.REPO, 'assets', 'vendor', 'three.r187.min.js');
     if (fs.existsSync(vf)) { const v = fs.readFileSync(vf, 'utf8').replace(/\r/g, '').replace(/\n?$/, ''), i = t.indexOf(v);
       if (i >= 0) t = t.slice(0, i) + v.replace(/[^\n]/g, ' ') + t.slice(i + v.length); }
     t = t.replace(/data:image\/[a-z]+;base64,[A-Za-z0-9+\/=]+/g, (m) => ' '.repeat(m.length));   /* inlined images (logo, title panorama) are pixels, not text */
