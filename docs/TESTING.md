@@ -7,6 +7,8 @@ prints `N passed, M failed`. Nothing touches the network and nothing makes a sou
 
 ## Running
 
+Include `[full-gate]` in the last commit message of a push to run the complete repeated suite on a dedicated Linux runner alongside the regular CI jobs. A successful run retains the unmodified `gate_last.json` for seven days under `full-gate-<commit SHA>`. Verify the commit, full mode and HTML digest before using that record for a release.
+
 ```
 npm run test:quick         # about 45 s: build, the repo checks, every static suite, test.js, the UI suites, one og_trace session
 npm test                   # about 11 min: build, every suite once

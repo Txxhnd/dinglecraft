@@ -14,6 +14,23 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  release-check:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[full-gate]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - run: npm run gate -- --jobs 3 --keep-going
+      - uses: actions/upload-artifact@v7
+        with:
+          name: full-gate-${{ github.sha }}
+          path: out/gate_last.json
+          if-no-files-found: error
+          retention-days: 7
+
   game:
     name: gate ${{ matrix.group }}
     runs-on: ubuntu-latest
