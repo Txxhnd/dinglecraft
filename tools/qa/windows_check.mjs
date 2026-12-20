@@ -125,6 +125,20 @@ const R=await C.ev(`const list=await listWorlds();if(!(list||[]).includes('winch
   return {list,playing,pic:__wc.pic()};`);
 check('the save survives a page reload (file:// storage) and loads again',(R.list||[]).includes('wincheck')&&R.playing===true&&real(R.pic),R);
 await shot('reloaded_world');
+if(candidate){
+  const backup=await C.ev(`
+    const key='vxw:backup-test',local='vx_'+key;
+    localStorage.setItem(local,'old');
+    const legacy=(await storage.get(key)).value==='old';
+    await storage.set(key,'first');await storage.set(key,'latest');
+    const unique=(await listWorlds()).filter(n=>n==='backup-test').length===1;
+    localStorage.removeItem(local);
+    const restored=(await storage.get(key))?.value==='latest'&&(await listWorlds()).includes('backup-test');
+    await storage.delete(key);
+    const removed=!(await storage.get(key))&&!(await listWorlds()).includes('backup-test');
+    return {legacy,unique,restored,removed};`);
+  check('Reads legacy saves, recovers only the latest backup and honors deletion',Object.values(backup).every(Boolean),backup);
+}
 
 async function checkRecovery(){
   if(!candidate||!R.playing)return;

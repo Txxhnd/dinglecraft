@@ -5,12 +5,50 @@ if(typeof window!=='undefined'&&!window.storage){
   try{
     const LS=window.localStorage;
     if(LS){
+      // Some file:// sessions lose localStorage on reload. Mirror only world data.
+      const worldKey=k=>k==='vxwlast'||k.startsWith('vxw:');
+      const backup=new Promise(resolve=>{
+        if(window.location?.protocol!=='file:'||!window.indexedDB)return resolve(null);
+        const open=indexedDB.open('dinglecraft-worlds:'+window.location.pathname,1);
+        open.onupgradeneeded=()=>open.result.createObjectStore('worlds');
+        open.onerror=open.onblocked=()=>resolve(null);
+        open.onsuccess=()=>resolve(open.result);
+      }).catch(()=>null);
+      async function mirror(mode,action){
+        const db=await backup;
+        if(!db)return;
+        return new Promise((resolve,reject)=>{
+          const tx=db.transaction('worlds',mode);
+          const request=action(tx.objectStore('worlds'));
+          tx.oncomplete=()=>resolve(request.result);
+          tx.onabort=()=>reject(tx.error);
+        });
+      }
       window.storage={
-        async get(k){const v=LS.getItem('vx_'+k);return v==null?null:{key:k,value:v};},
-        async set(k,v){LS.setItem('vx_'+k,v);return {key:k,value:v};},
-        async delete(k){LS.removeItem('vx_'+k);return {key:k,deleted:true};},
-        async list(pf){const keys=[];for(let i=0;i<LS.length;i++){const kk=LS.key(i);
-          if(kk&&kk.indexOf('vx_'+(pf||''))===0)keys.push(kk.slice(3));}return {keys};}
+        async get(k){
+          let v=LS.getItem('vx_'+k);
+          if(v==null&&worldKey(k))v=await mirror('readonly',store=>store.get(k));
+          return v==null?null:{key:k,value:v};
+        },
+        async set(k,v){
+          LS.setItem('vx_'+k,v);
+          if(worldKey(k))await mirror('readwrite',store=>store.put(v,k));
+          return {key:k,value:v};
+        },
+        async delete(k){
+          if(worldKey(k))await mirror('readwrite',store=>store.delete(k));
+          LS.removeItem('vx_'+k);return {key:k,deleted:true};
+        },
+        async list(pf){
+          const keys=new Set();
+          for(let i=0;i<LS.length;i++){const kk=LS.key(i);
+            if(kk&&kk.startsWith('vx_'+(pf||'')))keys.add(kk.slice(3));}
+          if(!pf||pf==='vxw:'){
+            const extra=await mirror('readonly',store=>store.getAllKeys()).catch(()=>[]);
+            for(const k of extra||[])if(k.startsWith(pf||''))keys.add(k);
+          }
+          return {keys:[...keys]};
+        }
       };
     }
   }catch(e){}

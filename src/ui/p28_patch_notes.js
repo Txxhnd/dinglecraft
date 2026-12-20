@@ -5,6 +5,7 @@
 const PATCH_LOG=[
  {v:GAME_VERSION,label:RELEASE_LABEL,title:'Offline renderer compatibility',lines:[
     'The same offline file now runs OG graphics on WebGL 1 and supports Hyperreal on WebGL 2.',
+    'When opening the game from disk, new world saves also use a local IndexedDB backup where available.',
   ]},
  {v:'7.2',label:'Release 1.2',title:'Three.js renderer upgrade',lines:[
     'Upgraded the bundled Three.js renderer to r187. The game now requires WebGL 2 and still opens offline from disk.',

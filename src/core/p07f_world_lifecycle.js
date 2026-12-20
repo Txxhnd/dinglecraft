@@ -75,7 +75,7 @@ async function refreshWorldList(){
     const lb=document.createElement('button');lb.className='mc-btn small';lb.textContent='Load';
     lb.onclick=()=>loadWorldByName(n);row.appendChild(lb);
     const db=document.createElement('button');db.className='mc-btn small danger';db.textContent='X';
-    db.onclick=async()=>{try{await window.storage.delete('vxw:'+n);}catch(e){}refreshWorldList();};
+    db.onclick=async()=>{try{await window.storage.delete('vxw:'+n);}catch(e){showToast('Could not delete this world');}refreshWorldList();};
     row.appendChild(db);
     box.appendChild(row);
   }
