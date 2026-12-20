@@ -23,8 +23,8 @@ jobs:
       matrix:
         group: [repo, core, texpacks, purgatory, pilot, creativity, malgorath, og_trace]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
       # builds with --strict first (a shipped version must reproduce its shipped bytes), then runs the group once
@@ -37,8 +37,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
       - run: node tools/scan_secrets.mjs

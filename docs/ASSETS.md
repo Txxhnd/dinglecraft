@@ -117,9 +117,9 @@ into a temporary folder under `out/`, splits their output into `assets/packed/` 
 re-assembles it with the build's own assembler, and only replaces `assets/packed/` if the round trip is exact. It never
 writes to the source folders.
 
-- **The toolchain is pinned** (`tools/requirements.txt`): Pillow 12.3.0 (which bundles libwebp 1.6.0) and numpy 2.4.6,
-  plus scipy 1.18.0 for the cloth tool only, on Python 3.12. These exact versions reproduce the committed bytes. Any other
-  Pillow or libwebp gives a valid but different pack.
+- **The toolchain is pinned** (`tools/requirements.txt`) to Pillow 13.0.0, numpy 2.5.5, and scipy 1.18.1 for the cloth
+  tool only, on Python 3.12+. The committed assets retain their historical Pillow 12.3.0 provenance; any repack with the
+  current toolchain may produce a valid but different pack.
 - **New pack bytes mean new game bytes**, so a repack belongs to a new version: `npm run bump` first
   ([RELEASING.md](RELEASING.md)), then commit the changed `.webp` files and manifests.
 - The Malgorath packer has a size ladder (cap 2.4 MB): it re-encodes smaller until the pack fits.

@@ -1,8 +1,8 @@
 # Python is needed ONLY for the art tools (npm run repack, tools/art/**). The build and tests are Node-only.
-# These exact versions reproduce the committed packed bytes of v6.3 (Pillow 12.3.0 bundles libwebp 1.6.0; Python 3.12).
-# Another Pillow / libwebp makes a valid but DIFFERENT pack: that is a new version (bump first, see docs/RELEASING.md).
+# These are the current art-toolchain pins (Python 3.12+). The committed packed assets retain their historical
+# Pillow 12.3.0 provenance; a repack with this toolchain may produce different bytes and requires a version bump.
 #   python3 -m pip install -r tools/requirements.txt
-Pillow==12.3.0
-numpy==2.4.6
+Pillow==13.0.0
+numpy==2.5.5
 # only tools/art/texpacks/build_cloth.py + clothlib.py (the cast's garment and hide textures)
-scipy==1.18.0
+scipy==1.18.1

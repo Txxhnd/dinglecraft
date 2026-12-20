@@ -14,8 +14,9 @@
    out/repack-<time>/, tools/assets/unpack.mjs turns them into header/meta/order sidecars + one .webp per key in a staging copy of
    assets/packed, the build's own assembler (scripts/lib/assets.mjs) re-assembles the staging copy and must reproduce the
    packers' bytes exactly (and their manifest sha1s), and only then is the staging copy moved to --dest.
-   Python needs Pillow + numpy (tools/requirements.txt). The pinned versions reproduce the committed bytes; any other
-   Pillow/libwebp makes a valid but different pack (a version bump: see docs/RELEASING.md). Never touches the sources. */
+   Python needs Pillow + numpy (tools/requirements.txt). The committed asset manifest records its historical Pillow
+   version; the current toolchain may make a valid but different pack (a version bump: see docs/RELEASING.md). Never
+   touches the sources. */
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';

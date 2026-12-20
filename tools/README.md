@@ -85,7 +85,7 @@ art "workspaces" you point at with environment variables:
 | `DC_PG_ART_SRC` | Puppet Purgatory: `staged/`, `sheets/`, `masks/` (default `out/art/purgatory/`) | purgatory tools |
 
 ```
-python3 -m pip install -r tools/requirements.txt                 # once (Pillow 12.3.0, numpy 2.4.6)
+python3 -m pip install -r tools/requirements.txt                 # once (Pillow 13.0.0, numpy 2.5.5)
 DC_ART_SRC=... DC_MG_ART_SRC=... npm run repack                  # both sets -> assets/packed/
 npm run repack -- --only hr --src <hyperreal workspace>          # one set
 npm run repack -- --dest /some/scratch/packed                    # dry run: compare before you commit
@@ -93,8 +93,8 @@ npm run repack -- --dest /some/scratch/packed                    # dry run: comp
 
 `repack.mjs` runs the Python packers into a temp folder, unpacks their output into a staging copy of `assets/packed/`,
 re-assembles it with the build's own assembler (it must reproduce the packers' bytes and the manifests' sha1s exactly) and
-only then moves it into place. It prints which payloads are new, changed or gone. The pinned toolchain reproduces the
-committed bytes; another Pillow/libwebp makes a valid but different pack, which changes the html: bump the version first
+only then moves it into place. It prints which payloads are new, changed or gone. The committed asset manifest records its
+historical Pillow version; a newer Pillow/libwebp can make a valid but different pack, which changes the html: bump the version first
 (`npm run bump`), because shipped versions are frozen.
 
 Checks without encoding: `python3 tools/art/texpacks/pack_assets.py --check` (the build's `hr_assets.gen.js` + the
