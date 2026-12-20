@@ -26,7 +26,9 @@ The whole game is about 41,000 lines of plain JavaScript, built here from per-sy
 GitHub and press the download button) and double-click it. That is the whole game, on Windows, macOS or Linux. It is
 developed and tested in Chrome, so an up-to-date Chrome or Edge is the safest bet.
 
-You need a desktop browser with WebGL 2. No internet connection: three.js is
+For older devices, run `node scripts/compat.mjs` with Node.js 20+ to generate `dist/DINGLECRAFT-compat.html` from the shipped v7.2 game. This offline edition automatically selects OG graphics on WebGL 1 and supports Hyperreal on WebGL 2.
+
+The standard download needs a desktop browser with WebGL 2. No internet connection: three.js is
 bundled into the file. To build the file yourself you need [Node.js](https://nodejs.org) 20 or newer (22 is what we use; see
 `.nvmrc`). Nothing else.
 
