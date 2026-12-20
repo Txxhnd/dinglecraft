@@ -90,9 +90,11 @@ if(mode==='none'){
   fs.rmSync(prof,{recursive:true,force:true,maxRetries:5});
   process.exit(checks[0].ok?0:1);
 }
+const startupError=await C.ev("return typeof renderer==='undefined'||!renderer ? document.querySelector('[role=alert]')?.textContent||'Missing renderer' : null;");
+if(startupError)throw Error(startupError+' '+JSON.stringify(C.logs.slice(0,8)));
 await C.ev(HELP);
 const I=await C.ev(`const c=document.createElement('canvas');return {ver:__vox.GAME_VERSION,three:typeof THREE!=='undefined'?THREE.REVISION:null,
-  proto:location.protocol,gl2:!!c.getContext('webgl2'),rgl2:!!(typeof renderer!=='undefined'&&renderer.capabilities&&renderer.capabilities.isWebGL2),
+  proto:location.protocol,gl2:!!c.getContext('webgl2'),rgl2:!!renderer.capabilities.isWebGL2,
   sound:soundOn,tp:JSON.parse(localStorage.getItem('vx_vox_settings')||'{}').tp,storage:typeof storageOK==='function'&&storageOK(),
   gpu:(()=>{try{const g=renderer.getContext(),x=g.getExtension('WEBGL_debug_renderer_info');return x?g.getParameter(x.UNMASKED_RENDERER_WEBGL):g.getParameter(g.RENDERER);}catch(e){return null;}})(),
   title:{live:document.getElementById('title').classList.contains('tbg-live'),css:document.getElementById('title').classList.contains('tbg-css')},glev:window.__glev};`);
