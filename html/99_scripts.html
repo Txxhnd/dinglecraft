@@ -23,7 +23,14 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 -->
-<script>if(document.getElementById('gl').getContext('webgl2')){
+<script>function supportsWebGL2(){
+  // The large game script parses before boot. Let Three create a fresh context at boot.
+  const probe=document.createElement('canvas').getContext('webgl2');
+  if(!probe)return false;
+  probe.getExtension('WEBGL_lose_context')?.loseContext();
+  return true;
+}
+if(supportsWebGL2()){
 {{THREE_JS}}
 }else{
 {{THREE_LEGACY}}

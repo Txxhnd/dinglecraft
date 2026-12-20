@@ -49,7 +49,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
 const prof=fs.mkdtempSync(path.join(os.tmpdir(),'dc_wincheck_'));
 const br=spawn(EXE,['--headless=new','--mute-audio','--remote-debugging-port='+PORT,'--user-data-dir='+prof,'--no-first-run',
-  '--no-default-browser-check','--enable-unsafe-swiftshader','--window-size=1280,720','about:blank'],{stdio:'ignore'});
+  '--no-default-browser-check','--enable-unsafe-swiftshader','--use-angle=swiftshader','--window-size=1280,720','about:blank'],{stdio:'ignore'});
 const stop=()=>{try{br.kill();}catch(e){}};
 process.on('exit',stop);process.on('SIGINT',()=>{stop();process.exit(130);});
 let verStr='';
