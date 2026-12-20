@@ -5,7 +5,7 @@
 const PATCH_LOG=[
  {v:GAME_VERSION,label:RELEASE_LABEL,title:'WebGL 2 recovery and performance',lines:[
     'The game pauses if the WebGL 2 context is lost and resumes when graphics recover.',
-    'Compressed the Hyperreal textures and title panorama at their original resolutions to reduce the offline download size.',
+    'The game now uses classic 16 px textures only. Removing Hyperreal makes the offline download about 30 MB smaller.',
     'Reduced chunk meshing work by skipping enclosed blocks and caching neighbor offsets.',
     'When opening the game from disk, new world saves also use a local IndexedDB backup where available.',
   ]},

@@ -1,7 +1,7 @@
 # Assets: the packed art, the source art, and how to repack
 
-OG needs no image files at all: every 16 px block texture, mob face and icon is painted in code. The **Hyperreal**
-texture pack is different: it uses about 22.46 MB of photoreal material maps in v7.3, which ship inside the html as base64 WebP.
+OG needs no image files at all: every 16 px block texture, mob face and icon is painted in code. Version 7.3 uses OG exclusively.
+The repository retains the Hyperreal maps for legacy tests. The playable HTML excludes them.
 This page explains how that art is stored in the repo, where its sources live, and how to rebuild it.
 
 ## What is in the repo

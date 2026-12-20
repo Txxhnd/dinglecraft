@@ -1,20 +1,20 @@
 #!/usr/bin/env node
 /* boot_check.mjs: the MUTED browser boot check of a built html (the first thing to run after `npm run build`).
 
-   node tools/qa/boot_check.mjs --launch [--port 9397] [--profile DIR] [--build dist/dinglecraft_v<VER>.html] [--out DIR] [--no-hr]
+   node tools/qa/boot_check.mjs --launch [--port 9397] [--profile DIR] [--build dist/dinglecraft_v<VER>.html] [--out DIR]
    node tools/qa/boot_check.mjs --port 9397 [--server 9497] ...      (your own Chrome + server already running)
 
    --launch starts YOUR OWN headless Chrome (tools/qa/chrome.sh, --mute-audio) on --port and the repo's static server
    (scripts/serve.mjs) on port+100, and stops both at the end. Checks: the page loads with WebGL2, three r187, __vox and the
    repo's GAME_VERSION, sound off; an OG world starts and renders (frames step, the picture is neither black nor flat);
-   Hyperreal switches on and renders; back to OG; zero console errors or exceptions throughout. Screenshots + summary.json
+   classic graphics stay active; zero console errors or exceptions throughout. Screenshots + summary.json
    go to --out (default out/qa/boot_check_<time>/). Exit 1 on any failed check.
    MUTED, always (tools/qa/lib/cdp.mjs): --mute-audio, vx_vox_settings {snd:0,mus:0,tp:'og'} before the page runs,
    soundOn=false + AC.suspend() on every evaluation, rAF disabled (only __vox.frameStep moves the game), and tp:'og' restored at the end (vx_vox_settings is shared by every page on the origin). */
 import fs from 'fs';import path from 'path';import {spawn,execFileSync} from 'child_process';
 import {args,connect,REPO,defaultBuild,outDir,gameVersion,rel} from './lib/cdp.mjs';
 
-const A=args(),PORT=+(A.port||9397),SRV=+(A.server||PORT+100),BUILD=A.build||defaultBuild(),DO_HR=!A['no-hr'];
+const A=args(),PORT=+(A.port||9397),SRV=+(A.server||PORT+100),BUILD=A.build||defaultBuild();
 const OUT=path.resolve(A.out||outDir('boot_check'));fs.mkdirSync(OUT,{recursive:true});
 const VER=gameVersion();
 if(!fs.existsSync(path.join(REPO,BUILD))){console.log(`boot_check: ${BUILD} not found: run \`npm run build\` first`);process.exit(2);}
@@ -49,13 +49,13 @@ const loadS=(Date.now()-t0)/1000;
 await C.ev(HELP);
 const I=await C.ev(`const c=document.createElement('canvas');return {ver:__vox.GAME_VERSION,three:typeof THREE!=='undefined'?THREE.REVISION:null,
   gl2:!!c.getContext('webgl2'),rgl2:!!(typeof renderer!=='undefined'&&renderer.capabilities&&renderer.capabilities.isWebGL2),sound:soundOn,
-  tp:JSON.parse(localStorage.getItem('vx_vox_settings')||'{}').tp,hasHR:typeof __vox.setPack==='function',
+  tp:__vox.getTP().id,
   payloads:typeof hrAssets==='function'?Object.keys(hrAssets()).length:0,mg:typeof hrMgAssets==='function'?Object.keys(hrMgAssets()).length:0};`);
 check(`page loads (${loadS.toFixed(1)} s): GAME_VERSION ${I.ver} = repo ${VER}`,I.ver===VER,I);
 check('three r187',I.three==='187',I.three);
 check('WebGL2 (browser and the game renderer)',I.gl2&&I.rgl2,{gl2:I.gl2,renderer:I.rgl2});
 check('sound off, tp og at load',I.sound===false&&I.tp==='og',{sound:I.sound,tp:I.tp});
-check('embedded art present (hr + mg payloads)',I.payloads>0&&I.mg>0,{hr:I.payloads,mg:I.mg});
+check('no embedded Hyperreal maps',I.payloads===0&&I.mg===0,{hr:I.payloads,mg:I.mg});
 check('no console errors at load',errs().length===0,errs().slice(0,5));
 await shot('title');
 
@@ -65,21 +65,11 @@ check('OG world starts and steps 200 frames',W.playing===true&&W.hr===false&&W.s
 check('OG renders a real picture (not black, not flat)',W.pic.mean>20&&W.pic.sd>8,W.pic);
 await shot('og_world');
 
-if(DO_HR){
-  const H=await C.ev(`await __vox.setQuality(1);const ok=await __vox.setPack('hr');__bc.stp(30);return {ok,tp:__vox.getTP(),pic:__bc.pic(),sound:soundOn};`);
-  check('Hyperreal switches on',H.ok===true&&H.tp.hr===true&&H.tp.id==='hr',{id:H.tp.id,hr:H.tp.hr,q:H.tp.q,qr:H.tp.qr});
-  check('Hyperreal renders a real picture',H.pic.mean>20&&H.pic.sd>8,H.pic);
-  await shot('hr_world');
-  const O=await C.ev(`const ok=await __vox.setPack('og');__bc.stp(10);return {ok,tp:__vox.getTP(),pic:__bc.pic(),sound:soundOn};`);
-  check('back to OG',O.ok===true&&O.tp.hr===false&&O.tp.id==='og',{id:O.tp.id,hr:O.tp.hr});
-  check('OG renders again after the switch',O.pic.mean>20&&O.pic.sd>8,O.pic);
-  await shot('og_again');
-}
+const classic=await C.ev(`return !(await __vox.setPack('hr'))&&!(await __vox.setPack('hr',{only:['light']}))&&__vox.getTP().id==='og';`);
+check('classic graphics stay active',classic,classic);
 const fin=await C.ev(`return {sound:soundOn,acState:typeof AC!=='undefined'&&AC?AC.state:null};`);
 check('sound never on',fin.sound===false,fin);
-await C.restoreOG();
-const tpAfter=await C.ev(`return JSON.parse(localStorage.getItem('vx_vox_settings')||'{}').tp`);
-check("vx_vox_settings tp restored to 'og'",tpAfter==='og',tpAfter);
+
 check('zero console errors / exceptions in the whole session',errs().length===0,errs().slice(0,8));
 const warns=C.logs.filter(l=>l.startsWith('warning'));
 C.close();

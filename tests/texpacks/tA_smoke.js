@@ -102,13 +102,13 @@ boot.run(async()=>{
   /* ---- settings persistence ---- */
   await V.setQuality(2);V.saveSettings();await new Promise(r=>setImmediate(r));
   const saved=JSON.parse((await global.storage.get('vox_settings')).value);
-  ok('tp/tq are saved with the client settings',saved.tp==='hr'&&saved.tq===2);
+  ok('settings omit the retired pack and tier',!('tp' in saved)&&!('tq' in saved));
   const evBefore=packEv.length,builtBefore=V.getHRW().built;
   for(let i=0;i<3;i++)await V.loadSettings();
   await new Promise(r=>setImmediate(r));
   ok('loadSettings x3 with an unchanged pack: no extra enable',packEv.length===evBefore&&V.getHRW().built===builtBefore&&V.getTP().id==='hr');
   saved.tq=0;await global.storage.set('vox_settings',JSON.stringify(saved));await V.loadSettings();
-  ok('loadSettings restores the saved tier (TP.q)',V.getTP().q===0);
+  ok('loadSettings ignores a saved tier',V.getTP().q===2);
   await V.setQuality(-1);
 
   /* ---- X-ray: Hyperreal materials ghosted while live, OG flags untouched ---- */
@@ -157,14 +157,7 @@ boot.run(async()=>{
   step(40);ok('...and survives 40 frames',V.getTP().id==='og');
   R.capabilities.isWebGL2=true;
 
-  /* ---- the settings UI follows the pack ---- */
-  const el=id=>global.document.getElementById(id);
-  V.tpSyncUI();
-  ok('OG: the quality row is hidden, the pack select reads og',el('s_pack').value==='og'&&el('s_qrow').style.display==='none');
-  await V.setPack('hr',W);V.tpSyncUI();
-  ok('Hyperreal: quality row shown, Shaders button hidden, info line shows the Auto tier',el('s_pack').value==='hr'&&el('s_qrow').style.display===''&&
-    el('s_shaders').style.display==='none'&&el('s_tpinfo').textContent==='Auto → Medium');
-  await V.setPack('og');V.tpSyncUI();
-  ok('back on OG: the Shaders button is shown again',el('s_shaders').style.display===''&&el('s_qrow').style.display==='none');
+  saved.tp='hr';await global.storage.set('vox_settings',JSON.stringify(saved));await V.loadSettings();
+  ok('legacy pack preference leaves OG active',V.getTP().id==='og'&&!V.getTP().busy);
   ok('tpDebugRot toggles the define on live materials',V.tpDebugRot(true)===true&&V.tpDebugRot(false)===false);
 });

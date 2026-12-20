@@ -2,12 +2,12 @@
 /* windows_check.mjs: plays the committed DINGLECRAFT.html the way a player does (double-click: a file:// page, no server) in a
    MUTED headless Chrome or Edge, on any OS. Written for the Windows runner in .github/workflows/windows.yml.
 
-   node tools/qa/windows_check.mjs --browser chrome|edge|<path to the browser exe> [--port 9461] [--out DIR] [--no-hr] [--candidate] [--webgl 2|none]
+   node tools/qa/windows_check.mjs --browser chrome|edge|<path to the browser exe> [--port 9461] [--out DIR] [--candidate] [--webgl 2|none]
    node tools/qa/windows_check.mjs --repro          the build reproduces DINGLECRAFT.html byte for byte on this machine
 
    Checks: the page loads from file:// with WebGL2, the expected three.js and game version, sound off; an OG world
    starts and renders (not black, not flat); the world saves, survives a page reload (file:// storage) and loads again;
-   Hyperreal switches on and renders, and back to OG; zero console errors or exceptions. Screenshots + summary.json go to
+   v7.3 and later keep classic graphics active; zero console errors or exceptions. Screenshots + summary.json go to
    --out (default out/qa/windows_check_<time>/). Exit 1 on any failed check.
    MUTED, always (tools/qa/lib/cdp.mjs): --mute-audio, vx_vox_settings {snd:0,mus:0,tp:'og'} before the page runs,
    soundOn=false + AC.suspend() on every evaluation, rAF disabled (only __vox.frameStep moves the game). CI has no GPU, so WebGL runs on SwiftShader (software): slow, but the same WebGL2 code path. */
@@ -43,7 +43,7 @@ const CANDIDATES={
 };
 const want=A.browser||'chrome',EXE=CANDIDATES[want]?CANDIDATES[want].find(p=>fs.existsSync(p)):want;
 if(!EXE||!fs.existsSync(EXE)){console.log(`windows_check: no ${want} browser found`);process.exit(2);}
-const NAME=CANDIDATES[want]?want:path.basename(EXE),PORT=+(A.port||9461),DO_HR=!A['no-hr'];
+const NAME=CANDIDATES[want]?want:path.basename(EXE),PORT=+(A.port||9461);
 const OUT=path.resolve(A.out||outDir('windows_check'));fs.mkdirSync(OUT,{recursive:true});
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
@@ -95,7 +95,7 @@ if(startupError)throw Error(startupError+' '+JSON.stringify(C.logs.slice(0,8)));
 await C.ev(HELP);
 const I=await C.ev(`const c=document.createElement('canvas');return {ver:__vox.GAME_VERSION,three:typeof THREE!=='undefined'?THREE.REVISION:null,
   proto:location.protocol,gl2:!!c.getContext('webgl2'),rgl2:!!renderer.capabilities.isWebGL2,
-  sound:soundOn,tp:JSON.parse(localStorage.getItem('vx_vox_settings')||'{}').tp,storage:typeof storageOK==='function'&&storageOK(),
+  sound:soundOn,tp:__vox.getTP().id,storage:typeof storageOK==='function'&&storageOK(),
   gpu:(()=>{try{const g=renderer.getContext(),x=g.getExtension('WEBGL_debug_renderer_info');return x?g.getParameter(x.UNMASKED_RENDERER_WEBGL):g.getParameter(g.RENDERER);}catch(e){return null;}})(),
   title:{live:document.getElementById('title').classList.contains('tbg-live'),css:document.getElementById('title').classList.contains('tbg-css')},glev:window.__glev};`);
 console.log('gpu: '+I.gpu+' | title panorama: '+JSON.stringify(I.title)+' | webgl events: '+JSON.stringify(I.glev));
@@ -161,14 +161,9 @@ async function checkRecovery(){
 }
 await checkRecovery();
 
-if(DO_HR&&R.playing){
-  const H=await C.ev(`await __vox.setQuality(1);const ok=await __vox.setPack('hr');__wc.stp(30);return {ok,tp:__vox.getTP(),pic:__wc.pic(),sound:soundOn};`);
-  check('Hyperreal switches on',H.ok===true&&H.tp.hr===true&&H.tp.id==='hr',{id:H.tp.id,hr:H.tp.hr,q:H.tp.q,qr:H.tp.qr});
-  check('Hyperreal renders a real picture',real(H.pic),H.pic);
-  await shot('hr_world');
-  await checkRecovery();
-  const O=await C.ev(`const ok=await __vox.setPack('og');__wc.stp(10);return {ok,tp:__vox.getTP(),pic:__wc.pic()};`);
-  check('back to OG, and it renders',O.ok===true&&O.tp.hr===false&&real(O.pic),{id:O.tp.id,pic:O.pic});
+if(vcmp(EXPECTED,'7.3')>=0&&R.playing){
+  const O=await C.ev(`const ok=await __vox.setPack('hr');return {ok,id:__vox.getTP().id,menu:!!document.getElementById('s_pack')};`);
+  check('only classic graphics are available',O.ok===false&&O.id==='og'&&!O.menu,O);
 }
 const fin=await C.ev(`return {sound:soundOn};`);
 check('sound never on',fin.sound===false,fin);

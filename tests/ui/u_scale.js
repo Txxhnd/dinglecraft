@@ -62,7 +62,7 @@ boot.run(async()=>{
   const read=async()=>{try{return JSON.parse((await global.storage.get('vox_settings')).value);}catch(e){return null;}};
   V.uiSetPref(1.5);await new Promise(r=>setImmediate(r));
   {const s=await read();ok('uiSetPref saves: vox_settings.ui is 1.5',s&&s.ui===1.5);
-    ok('...and every older field is still saved (rd snd mus fb sh plk tp tq)',s&&['rd','snd','mus','fb','sh','plk','tp','tq'].every(k=>k in s));}
+    ok('...and other client settings are saved (rd snd mus fb sh plk)',s&&['rd','snd','mus','fb','sh','plk'].every(k=>k in s));}
   V.uiSetPref('auto',true);
   ok('uiSetPref(..., skipSave) changes the preference without saving',V.getUIS().pref==='auto'&&(await read()).ui===1.5);
   await V.loadSettings();

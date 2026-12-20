@@ -7,7 +7,6 @@ function syncSetUI(){
   t('p_bright','Fullbright: '+(fullbright?'On':'Off'));
   t('s_shaders','✨ Shaders: '+(SHD.on?'On':'Off'));
   t('s_lock','Mouse Capture: '+(usePLock?'On':'Off'));
-  tpSyncUI();
   uiSyncSetUI();
   const rv=$('p_rdv');if(rv)rv.textContent=RD;
   const rr=$('p_rd');if(rr)rr.value=RD;

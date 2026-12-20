@@ -32,6 +32,7 @@ function boot(o){o=o||{};
   if(o.assets==='fake')use(require(__dirname+'/fake_assets.js'));
   else if(o.assets==='built'){const m=require(BUILD+'hrassets.js');global.hrAssets=m.hrAssets;global.hrAssetMeta=m.hrAssetMeta;}
   else if(o.assets)throw new Error('hr_boot: assets must be null, "fake" or "built"');
+  else global.hrAssets=()=>({}); // Module-only tests use an empty pack.
   if(o.models==='fake')use(require(__dirname+'/fake_models.js'));
   else if(o.models)throw new Error('hr_boot: models must be null or "fake"');
   /* capture the game's renderer and scenes (subclass the current constructors, after every stubs_X ran) */

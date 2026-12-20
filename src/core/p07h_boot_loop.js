@@ -20,7 +20,6 @@ function boot(){
     THREE.ShaderChunk.lights_lambert_fragment+='\n#ifndef HR_LINEAR\nmaterial.diffuseColor *= PI;\n#endif\n';
   }
   const canvas=$('gl');
-  let restorePack;
   canvas.addEventListener('webglcontextlost',event=>{
     event.preventDefault();
     if(glNotice)glNotice.remove();
@@ -30,24 +29,15 @@ function boot(){
     glNotice.textContent='Graphics paused. Waiting for the browser to restore WebGL. If this persists, reopen your last save.';
     document.body.appendChild(glNotice);
     // Release GPU handles before the browser creates a new context.
-    const hr=TP.want?TP.want[0]==='hr':TP.hr||TP.busy;
-    restorePack=hr?setPack('og'):null;
     scene.traverse(o=>{
       if(o.geometry)o.geometry.dispose();
       if(o.material)for(const m of [].concat(o.material))m.dispose();
     });
   });
-  canvas.addEventListener('webglcontextrestored',async()=>{
+  canvas.addEventListener('webglcontextrestored',()=>{
     const notice=glNotice;
     if(!notice)return;
     try{
-      // Rebuild all tiers because texture arrays drop their CPU copies after upload.
-      if(restorePack){
-        await restorePack;
-        if(notice!==glNotice)return;
-        await setPack('hr');
-      }
-      if(notice!==glNotice)return;
       if(playing)tpRenderOnce();
       notice.remove();glNotice=null;
     }catch(error){

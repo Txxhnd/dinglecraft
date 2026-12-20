@@ -49,7 +49,8 @@ function build(dir) {
   const html = P(info.html.file);
   ok('build.json version is GAME_VERSION', info.version === VER);
   ok('html file is dinglecraft_v<VER>.html', info.html.file === `dinglecraft_v${VER}.html`);
-  ok('html = head + game + hrassets + tail', html.equals(Buffer.concat([head, game, hrassets, tail])));
+  ok('html = head + game + tail', html.equals(Buffer.concat([head, game, tail])));
+  ok('no Hyperreal maps or pack settings in the game', ['function hrAssets(){', 'function hrMgAssets(){', 's_pack', 's_qrow', 's_tpinfo'].every(k => !html.includes(k)));
   ok('hrassets = hr_assets.gen.js + mg_assets.gen.js', hrassets.equals(Buffer.concat([hrGen, mgGen])));
   ok('build.json md5s match the written files', info.html.md5 === md5(html) && info.parts.game.md5 === md5(game) && info.parts.head.md5 === md5(head));
   if (shipped[VER]) {

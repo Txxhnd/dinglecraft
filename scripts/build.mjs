@@ -108,7 +108,8 @@ const tail = fs.readFileSync(path.join(HTML, 'tail.html'));
 if (!tail.toString('utf8').startsWith('</script>')) fail(['html/tail.html must begin with "</script>"']);
 
 // 8. write -----------------------------------------------------------------------------------------
-const html = Buffer.concat([head, game, hrassets, tail]);
+// Legacy pack files are standalone fixtures for the texture tests.
+const html = Buffer.concat([head, game, tail]);
 const htmlName = `dinglecraft_v${VER}.html`;
 const shipped = JSON.parse(fs.readFileSync(path.join(FIX, 'shipped.json'), 'utf8')).shipped || {};
 const frozen = shipped[VER] ? (md5(html) === shipped[VER].md5 && html.length === shipped[VER].bytes ? 'match' : 'mismatch') : 'not-shipped';

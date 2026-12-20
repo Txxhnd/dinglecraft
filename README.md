@@ -8,7 +8,7 @@
 A fan-made, Minecraft-style voxel sandbox that ships as **one HTML file**. Punch trees, build a house, then find out
 the game also has a casino, a stock market, rideable dragons, a microtransaction store that sells "Remove Ads" (there
 are no ads), walking Nuke Kegs, a nuclear bomb you drop from a prop plane, three AI players with their own grudges, a
-photoreal texture pack, a trip to Puppet Purgatory, an easel and a record player, and a sixteen-metre demon who has
+trip to Puppet Purgatory, an easel and a record player, and a sixteen-metre demon who has
 taken a bite out of the world.
 
 It runs on [three.js](https://threejs.org) r187 and nothing else: no framework, no bundler, no npm packages in the game.
@@ -34,8 +34,8 @@ bundled into the file. To build the file yourself you need [Node.js](https://nod
 npm run build
 ```
 
-That writes `dist/dinglecraft_v<game version>.html` (Release 1.0 builds `dinglecraft_v6.9.html`; about 42.5 MB, every
-texture is inside it). Then either:
+The v7.3 development build writes `dist/dinglecraft_v7.3.html`, a self-contained file of about 5.27 MB.
+You can play it either way.
 
 - **double-click it** (it works straight from disk), or
 - **serve it:** `npm run serve`, then open the `dist/` link it prints (`http://127.0.0.1:8643/...`).
@@ -46,7 +46,7 @@ keep a copy.
 **Controls** (the full list is in Help & Controls on the title screen): WASD to move, Space to jump, Shift to sneak,
 double-tap W or hold Ctrl to sprint, hold left mouse to mine or attack, right mouse to place, use or eat, 1-9 or the
 scroll wheel for the hotbar, E for the inventory, Q to drop, F to change camera, T or Enter for chat, Esc to pause,
-F3 for the debug overlay. Settings → Texture pack switches between **OG** (16 px, the classic look) and **Hyperreal**;
+F3 for the debug overlay. Version 7.3 uses classic 16 px graphics only.
 Settings → UI Scale makes the whole interface bigger or smaller (Auto picks a size for your screen); the sliders set the
 field of view, mouse sensitivity and the sound and music volume.
 
@@ -66,10 +66,10 @@ npm run build              # about 1 second
 ```
 
 `scripts/build.mjs` concatenates `src/` (in `src/ORDER.txt` order) into `game.js`, `html/` into `head.html`, assembles
-the packed art in `assets/packed/` into `hrassets.js`, and writes:
+the packed art in `assets/packed/` into `hrassets.js` for legacy tests, and writes:
 
 - `build/`: `head.html`, `game.js`, `hrassets.js`, `tail.html`, the two asset files and `build.json` (sizes and md5s);
-- `dist/dinglecraft_v<VER>.html`: the game, `head + game + hrassets + tail`.
+- `dist/dinglecraft_v<VER>.html`: the game, `head + game + tail`.
 
 It checks a lot on the way (order files, syntax, size caps, version strings, asset hashes) and stops with a clear message
 when something is off. A version that has already shipped is **frozen**: if your change alters the output of a shipped

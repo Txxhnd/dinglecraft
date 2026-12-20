@@ -71,7 +71,9 @@ function tpRestoreF(F){scene.traverse(o=>{if(!o.isMesh)return;const f=F.get(o);i
 function tpHand(){if(typeof handG!=='undefined'&&handG&&(handKind===-1||handKind===null)){handKind=null;refreshHand();}}
 /* setPack(id,{only:['world'|'light'|'ents'], quiet, progress}) resolves true iff the pack is `id` when it settles.
    A request made while busy is queued (latest wins); its promise resolves when it has run (superseded: false). */
-async function setPack(id,opt){opt=opt||{};id=id==='hr'?'hr':'og';
+async function setPack(id,opt){
+  if(id==='hr'&&typeof hrAssets!=='function')return false;
+  opt=opt||{};id=id==='hr'?'hr':'og';
   if(TP.busy){if(TP.want)TP.want[2](false);return new Promise(res=>{TP.want=[id,opt,res];});}
   if(id===TP.id&&(id==='hr')===TP.hr&&!opt.only)return true;     /* no-op: loadSettings runs repeatedly */
   TP.busy=true;

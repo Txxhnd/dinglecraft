@@ -1,6 +1,6 @@
 # Browser QA (always muted)
 
-The Node suites prove behaviour. Some things only show up in a real browser with real WebGL: how Hyperreal looks, frame
+The Node suites prove behaviour. Some things only show up in a real browser with real WebGL: how classic textures look, frame
 times, shader compiles, the title logo. This page is how to look at the game in a browser **without anyone hearing it**.
 
 ## The mute rule
@@ -42,11 +42,13 @@ node tools/qa/windows_check.mjs --browser chrome|edge         # DINGLECRAFT.html
 ```
 
 `boot_check.mjs` opens `dist/dinglecraft_v<VER>.html` muted, checks WebGL2, three r187, `__vox`, `GAME_VERSION` and that
-sound is off, starts an OG world and checks it really renders, switches Hyperreal on and back, and requires zero console
-errors throughout. Screenshots and a summary go to `out/qa/boot_check_<time>/`, and the texture pack is put back to OG.
-`--build`, `--out` and `--no-hr` are in its header.
+sound is off, starts an OG world and checks it really renders, checks that Hyperreal stays disabled, and requires zero console
+errors throughout. Screenshots and a summary go to `out/qa/boot_check_<time>/`.
+`--build` and `--out` are in its header.
 
 ## The rigs
+
+Hyperreal browser rigs require a historical build with the pack enabled. Version 7.3 only supports OG.
 
 The feature rigs from each update live under `tools/qa/<area>/` (texture packs, purgatory, creativity, Malgorath). Each
 one's header says what it does, its default port, and its options. They default to the current `dist/` html and write
@@ -78,11 +80,8 @@ when it is set (else `out/qa/sheets`), so lanes working at once do not overwrite
 
 ## Rules of thumb
 
-- **Put `tp:'og'` back** when you finish. `vx_vox_settings` is shared by every page on the same origin, so a saved
-  Hyperreal setting makes every later page on that origin boot into Hyperreal.
 - **All versions on one origin share one world list.** Test in your own worlds; do not open the player's worlds.
 - AI players are offline-only, so browser rigs need no service or API key.
 - **Stepping a live page:** `__vox.frameStep` calls `frame()`, which re-arms `requestAnimationFrame`. Freeze rAF (the
   shared driver does) or you will run several game loops at once.
-- **Judge Hyperreal on a full build** in a real GPU browser, at more than one quality tier.
 - Some rigs need Python with Pillow for contact sheets (`tools/requirements.txt`).

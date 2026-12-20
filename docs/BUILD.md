@@ -40,11 +40,11 @@ and no packages. It takes about a second.
    on the win screen: `LABEL_SITES` in `scripts/lib/version.mjs`) must equal `RELEASE_LABEL`.
 7. **Assets.** Assembles `hr_assets.gen.js` and `mg_assets.gen.js` from `assets/packed/` ([ASSETS.md](ASSETS.md)). Each
    must be pure ASCII, contain no `<`, end with `\n`, contain its functions, and hash (sha1) to the value its manifest
-   records. `hrassets.js` = the two joined.
+   records. `hrassets.js` joins the two files for legacy tests. The playable HTML excludes both packs.
 8. **tail.** `html/tail.html` must begin with `</script>`.
 9. **Write** (each file to a temp name, then renamed into place):
    - `build/`: `head.html`, `game.js`, `hr_assets.gen.js`, `mg_assets.gen.js`, `hrassets.js`, `tail.html`, `build.json`;
-   - `dist/dinglecraft_v<VER>.html` = head + game + hrassets + tail.
+   - `dist/dinglecraft_v<VER>.html` = head + game + tail.
 10. **Syntax.** `node --check` on `build/game.js`, `build/hrassets.js`, and the script extracted from the html.
 11. **Cap.** The html must stay under `html_cap` in `scripts/guards.json` (45,000,000 bytes).
 12. **Frozen check.** If `GAME_VERSION` is listed in `tests/fixtures/shipped.json`, the html's md5 must match the shipped
@@ -69,8 +69,7 @@ and `npm run release` read it.
 
 At v6.3 the html had about 2 MB of headroom; Release 1.0's preview (game 6.4, 40.0 MB after its repack dropped the
 removed textures) had about 5 MB. Game 6.7 is 42.5 MB: the bundled three.js (about 0.6 MB) and the title panorama (about
-1.9 MB) moved into `head.html` (now 2.6 MB), so about **2.5 MB** is left. Most of the file is the embedded Hyperreal art,
-which is why lazy-loaded textures (and the panorama) are the first item on the [roadmap](ROADMAP.md).
+1.9 MB) moved into `head.html` (now 2.6 MB), so about **2.5 MB** is left. Version 7.3 removes the embedded Hyperreal maps and brings the playable file down to about 5.27 MB.
 
 A new update adds its own section to `guards.json`, measured from its first marker to the marker of the update that
 follows it in the file.
