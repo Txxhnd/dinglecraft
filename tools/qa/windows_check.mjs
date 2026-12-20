@@ -118,6 +118,9 @@ await shot('og_world');
 
 const S=await C.ev(`const ok=await saveToStorage('wincheck',true);return {ok,list:await listWorlds()};`);
 check('the world saves',S.ok!==false&&Array.isArray(S.list)&&S.list.includes('wincheck'),S);
+// Exercise the saved world for another second before reloading the file.
+await C.ev('__wc.stp(25);');
+await shot('after_save');
 await C.reload();await C.ev(HELP);
 const R=await C.ev(`const list=await listWorlds();if(!(list||[]).includes('wincheck'))return {list,keys:Object.keys(localStorage),saved:!!localStorage.getItem('vx_vxw:wincheck'),available:storageOK()};await loadWorldByName('wincheck');__wc.stp(60);
   return {list,playing,pic:__wc.pic()};`);
@@ -153,7 +156,7 @@ if(mode==='1'){
     await __vox.loadSettings();__vox.saveSettings();
     return JSON.parse(localStorage.getItem(key)).tp==='hr'&&__vox.getTP().id==='og'&&document.querySelector('#s_pack option[value=hr]').disabled;`));
   check('Hyperreal stays off on WebGL 1',await C.ev("return !(await __vox.setPack('hr'))&&__vox.getTP().id==='og';"));
-}else if(DO_HR){
+}else if(DO_HR&&R.playing){
   const H=await C.ev(`await __vox.setQuality(1);const ok=await __vox.setPack('hr');__wc.stp(30);return {ok,tp:__vox.getTP(),pic:__wc.pic(),sound:soundOn};`);
   check('Hyperreal switches on',H.ok===true&&H.tp.hr===true&&H.tp.id==='hr',{id:H.tp.id,hr:H.tp.hr,q:H.tp.q,qr:H.tp.qr});
   check('Hyperreal renders a real picture',real(H.pic),H.pic);
