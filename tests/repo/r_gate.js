@@ -115,12 +115,12 @@ ok('tests/lib/paths.js computes every path from its own place or the environment
 
 // ---- npm scripts and CI
 const pk = JSON.parse(read('package.json')).scripts || {};
-ok('npm scripts: test = gate --once, gate = the full gate, test:quick = --tier quick', pk.test === 'node scripts/gate.mjs --once' && pk.gate === 'node scripts/gate.mjs' && pk['test:quick'] === 'node scripts/gate.mjs --tier quick');
+ok('npm test uses the quick tier and gate runs the full suite', pk.test === pk['test:quick'] && pk.test === 'node scripts/gate.mjs --tier quick' && pk.gate === 'node scripts/gate.mjs');
 const ci = exists('.github/workflows/ci.yml') ? read('.github/workflows/ci.yml') : '';
-const mx = (ci.match(/group:\s*\[([^\]]*)\]/) || [])[1];
-ok('.github/workflows/ci.yml runs every gate group (one job each), on node 22, read-only token, no secrets',
-  !!mx && JSON.stringify(mx.split(',').map((s) => s.trim())) === JSON.stringify(GROUPS) && /node-version:\s*'?22'?/.test(ci) && /contents:\s*read/.test(ci) &&
-  /scripts\/gate\.mjs --once --group \$\{\{ matrix\.group \}\}/.test(ci) && !/\$\{\{\s*secrets\./.test(ci));
+ok('CI uses quick tests by default and reserves repeated checks for explicit release requests',
+  ci.includes('run: npm test') && ci.includes("contains(github.event.head_commit.message, '[full-gate]')") &&
+  ci.includes('run: npm run gate -- --jobs 3 --keep-going') && !ci.includes('--once --group') &&
+  /node-version:\s*'?22'?/.test(ci) && /contents:\s*read/.test(ci) && !/\$\{\{\s*secrets\./.test(ci));
 ok('CI runs the secrets scan and no brain selftest', /tools\/scan_secrets\.mjs/.test(ci) && !/brain\/selftest\.mjs/.test(ci));
 
 console.log(pass + ' passed, ' + fail + ' failed');

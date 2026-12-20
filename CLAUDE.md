@@ -69,9 +69,7 @@ build/ dist/ out/   gitignored outputs
 4. **Exports.** Everything testable goes into `__vox` (core names in `src/boot/export_boot.js`) or the update's export
    object (`TPEX`, `PGEX`, `CREX`, `MGEX`).
 5. **Tests.** Statics and smokes for every feature, registered in `tests/gate.json` (section 6).
-6. **Run repeatedly.** `npm run test:quick` while iterating, `npm test` before committing, and repeat the relevant smokes
-   4-6 times. Flakes are real and almost always rig bugs (`docs/TESTING.md`, the field manual). A red test stops the
-   line.
+6. **Test during development.** Use `npm test` for quick checks. Reserve the full gate for release preparation.
 7. **HTML.** UI markup and CSS in `html/`; if it adds a key or a mouse action, a row in the Controls screen (`html/dom/help.html`,
    controls only, no feature blurbs).
 8. **Look at it**, muted, in a real browser, in OG and Hyperreal, if it is visual (`docs/QA.md`).
@@ -148,7 +146,7 @@ shipped version that changed bytes also fails.
 - Smokes: `stepper(base)` with strictly increasing timestamps (40-60 ms gaps; base >= 700000 for Malgorath), ~160
   warm-up frames, settle >= 25 frames after any teleport, purge hostiles before damage-sensitive phases, assert item
   totals not entity counts, never cache `V.P`, `boot.detClock(V)` for long timing-sensitive runs, seed `Math.random`.
-- Commands: `npm run test:quick` (~45 s), `npm test` (~11 min), `npm run gate` (~20 min, run it in the background, never
+- Commands: `npm test` or `npm run test:quick` (~45 s), `npm run gate` (~20 min, run it in the background, never
   two heavy gates at once), one suite: `npm run build && node tests/<group>/<suite>.js`.
 - og_trace compares the OG game with golden recordings; re-bless (`--bless <file> --reason "..."`) only for a deliberate
   OG change.

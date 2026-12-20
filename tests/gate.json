@@ -1,6 +1,6 @@
 {
   "_doc": [
-    "The release gate, as data. scripts/gate.mjs runs it (npm run gate = full repeats; npm test = --once; npm run test:quick = --tier quick).",
+    "The release gate, as data. scripts/gate.mjs runs it (npm run gate = full repeats; npm test and npm run test:quick = --tier quick).",
     "Groups run in this order. Inside a group, pass k runs every entry whose repeat >= k (so statics once, then the smokes twice, as the legacy gate.sh did).",
     "entry: name (the gate line label), suite (repo-relative), args, env, repeat (full-gate count; --once forces 1), clock (static | real | fake: only static and fake",
     "entries may run in parallel under --jobs N; real-clock suites always run alone), runIn 'build' (the frozen core quartet runs from a copy next to the built game.js),",

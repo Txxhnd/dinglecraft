@@ -57,4 +57,4 @@ Both worlds stayed playable with zero reported GL or page errors. One short run 
 
 ## Release checklist for both phases
 
-Run `npm run test:quick`, then `npm run gate -- --jobs 3 --keep-going`. Review skips, failures and candidate browser results. Run `npm run release` only for a green matching build. Compare the downloadable HTML with the tested artifact, verify Windows reproduction and retain the previous file for rollback. Never overwrite a player's save during QA.
+Use `npm test` during development. When preparing a release, run `npm run gate -- --jobs 3 --keep-going` once on the final candidate. Review skips, failures and candidate browser results. Run `npm run release` only for a green matching build. Compare the downloadable HTML with the tested artifact, verify Windows reproduction and retain the previous file for rollback. Never overwrite a player's save during QA.

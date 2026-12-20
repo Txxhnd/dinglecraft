@@ -85,8 +85,7 @@ rebuilds that release's file byte for byte (`git checkout <tag> && npm run build
 
 | command | what | time |
 |---|---|---|
-| `npm run test:quick` | build + the repo checks + every static suite + the core logic suite + the UI suites + one og_trace session | about 45 s |
-| `npm test` | build + every suite once | about 11 min |
+| `npm test` or `npm run test:quick` | build + the repo checks + every static suite + the core logic suite + the UI suites + one og_trace session | about 45 s |
 | `npm run gate` | the release gate: every suite, smokes repeated to catch flakes | about 20 min |
 
 Every suite is a plain Node script that boots the real game against stubs and prints `N passed, M failed`. There are

@@ -9,10 +9,10 @@ The full guide is `docs/TESTING.md`; this page is the map.
 ```
 npm run test:quick          repo checks, every *_static suite, test.js, the UI suites,     ~45 s
                             og_trace over
-npm test                    every suite once (scripts/gate.mjs --once)                     ~11 min
+npm test                    same quick checks during development
 npm run gate                the release gate: legacy repeats (smoke x6, botsmoke x3,       ~20 min
                             feature smokes x2); a green full gate writes out/gate_last.json
-node scripts/gate.mjs --group malgorath --once      one group (CI runs one group per job)
+node scripts/gate.mjs --group malgorath --once      one group
 node scripts/gate.mjs --only m4_hr.js,p7_hr.js      named entries
 node scripts/gate.mjs --list                        what would run
 node tests/malgorath/m4_hr.js                       one suite against the current build/

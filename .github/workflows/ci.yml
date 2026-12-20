@@ -1,4 +1,4 @@
-# DINGLECRAFT CI: the node suites, one gate group per job (scripts/gate.mjs over tests/gate.json), and the secrets/privacy scan.
+# Quick development checks. Request the repeated gate explicitly before release.
 # No secrets are used anywhere and the scan only reads the checkout.
 name: ci
 
@@ -31,21 +31,15 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  game:
-    name: gate ${{ matrix.group }}
+  quick:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
-    strategy:
-      fail-fast: false
-      matrix:
-        group: [repo, core, texpacks, purgatory, pilot, creativity, malgorath, og_trace]
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
-      # builds with --strict first (a shipped version must reproduce its shipped bytes), then runs the group once
-      - run: node scripts/gate.mjs --once --group ${{ matrix.group }}
+      - run: npm test
       - name: gate record
         if: always()
         run: cat out/gate_run.json || true

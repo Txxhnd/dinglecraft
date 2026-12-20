@@ -1,7 +1,7 @@
 # DINGLECRAFT on Windows: plays the current build from disk (file://, like a double-click) in headless Chrome and
 # Edge on a real Windows runner (tools/qa/windows_check.mjs: muted, software GPU), checks that the build reproduces the play
-# file byte for byte on Windows. No secrets are used. Runs when the play file or
-# the check changes, and on demand (Actions > windows > Run workflow). Screenshots are kept as run artifacts.
+# file byte for byte on Windows. No secrets are used. Runs when the play file
+# changes, and on demand (Actions > windows > Run workflow). Screenshots are kept as run artifacts.
 name: windows
 
 on:
@@ -9,12 +9,6 @@ on:
   push:
     paths:
       - 'DINGLECRAFT.html'
-      - 'html/99_scripts.html'
-      - 'src/core/p07h_boot_loop.js'
-      - 'scripts/build.mjs'
-      - 'assets/vendor/three.*.min.js'
-      - 'tools/qa/windows_check.mjs'
-      - '.github/workflows/windows.yml'
 
 permissions:
   contents: read

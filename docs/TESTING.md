@@ -7,11 +7,11 @@ prints `N passed, M failed`. Nothing touches the network and nothing makes a sou
 
 ## Running
 
-Include `[full-gate]` in the last commit message of a push to run the complete repeated suite on a dedicated Linux runner alongside the regular CI jobs. A successful run retains the unmodified `gate_last.json` for seven days under `full-gate-<commit SHA>`. Verify the commit, full mode and HTML digest before using that record for a release.
+Only when preparing a release, include `[full-gate]` in the last commit message of a push to run the complete repeated suite on a dedicated Linux runner alongside the regular CI jobs. A successful run retains the unmodified `gate_last.json` for seven days under `full-gate-<commit SHA>`. Verify the commit, full mode and HTML digest before using that record for a release.
 
 ```
 npm run test:quick         # about 45 s: build, the repo checks, every static suite, test.js, the UI suites, one og_trace session
-npm test                   # about 11 min: build, every suite once
+npm test                   # same quick checks during development
 npm run gate               # about 20 min: the release gate, smokes repeated (smoke.js x6, botsmoke.js x3, feature smokes x2)
 ```
 
@@ -29,9 +29,9 @@ Options (the header of `scripts/gate.mjs` has the full list):
 
 | option | what |
 |---|---|
-| `--once` | every suite once (what `npm test` does) |
+| `--once` | every suite once |
 | `--tier quick` | the quick tier (what `npm run test:quick` does) |
-| `--group G[,G]` | only these groups: `repo`, `core`, `texpacks`, `purgatory`, `pilot`, `creativity`, `malgorath`, `og_trace` (CI runs one group per job) |
+| `--group G[,G]` | only these groups: `repo`, `core`, `texpacks`, `purgatory`, `pilot`, `creativity`, `malgorath`, `og_trace` |
 | `--only NAME[,NAME]` | only these entries, by their gate name (for example `smoke.js,m4_hr.js`) |
 | `--keep-going` | report every failure instead of stopping at the first |
 | `--jobs N` | run up to N static and fake-clock suites at once; real-clock smokes always run alone, because CPU load changes what they see |
@@ -115,10 +115,7 @@ fires and that none of the Release 1.0 names matches it. Old names that the code
 
 ### Continuous integration
 
-`.github/workflows/ci.yml` runs on every push and pull request with a read-only token and no secrets: one job per gate
-group (`node scripts/gate.mjs --once --group <g>`, which builds with `--strict` first), plus the secrets and privacy scan
-(`node tools/scan_secrets.mjs`). The Release 1.0 scans above run in the `repo` job, and `u_scale.js` and `u_title.js` in the
-`core` job. CI does not run the history scan: contributors' commits keep their own identities and zones.
+Pushes and pull requests run the quick tier and secrets scan with read-only permissions. Windows browser tests run on demand or when the released HTML changes. Use the full gate before a release. Only a successful full gate for the matching HTML can authorize the release script.
 
 ### Optional steps
 

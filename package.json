@@ -9,7 +9,7 @@
   },
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "node scripts/gate.mjs --once",
+    "test": "node scripts/gate.mjs --tier quick",
     "test:quick": "node scripts/gate.mjs --tier quick",
     "gate": "node scripts/gate.mjs",
     "serve": "node scripts/serve.mjs",

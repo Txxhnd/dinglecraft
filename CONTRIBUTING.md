@@ -58,7 +58,7 @@ These are not style preferences. Each one exists because breaking it once cost r
    the lines around it to confirm it landed where you meant (one insert once landed in the wrong one of three identical
    `if(mt==='alien'){` blocks and silently broke a mob).
 4. **Build** (`npm run build`). It runs `node --check` on everything and stops on any syntax error.
-5. **Test.** Add or extend suites (below), then `npm run test:quick` while iterating and `npm test` before you commit.
+5. **Test.** Add or extend suites (below), then run `npm test` during development. Reserve `npm run gate` for release preparation.
    A red test stops the line. Flaky? It is almost always the test rig, not the game: see the field manual in
    [docs/TESTING.md](docs/TESTING.md).
 6. **Look at it**, muted, in a real browser if it is visual ([docs/QA.md](docs/QA.md)), in both texture packs.
