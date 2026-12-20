@@ -13,16 +13,29 @@ function initShaders(){
       'varying vec2 vUv;uniform sampler2D tD;uniform vec2 uR;\n'+
       'void main(){\n'+
       ' vec2 uv=vUv;vec2 cc=uv-0.5;float r2=dot(cc,cc);\n'+
+      ' vec2 texel=1.0/uR;\n'+
       ' vec3 col=texture2D(tD,uv).rgb;\n'+
-      ' vec2 px=1.7/uR;vec3 blur=vec3(0.);\n'+
+      ' vec3 cN=texture2D(tD,uv+vec2(0.,texel.y)).rgb;\n'+
+      ' vec3 cS=texture2D(tD,uv-vec2(0.,texel.y)).rgb;\n'+
+      ' vec3 cE=texture2D(tD,uv+vec2(texel.x,0.)).rgb;\n'+
+      ' vec3 cW=texture2D(tD,uv-vec2(texel.x,0.)).rgb;\n'+
+      ' vec3 lumW=vec3(0.299,0.587,0.114);\n'+
+      ' float lM=dot(col,lumW),lN=dot(cN,lumW),lS=dot(cS,lumW),lE=dot(cE,lumW),lW=dot(cW,lumW);\n'+
+      ' float lMin=min(lM,min(min(lN,lS),min(lE,lW)));\n'+
+      ' float lMax=max(lM,max(max(lN,lS),max(lE,lW)));\n'+
+      ' if(lMax-lMin>max(0.06,lMax*0.16)){\n'+
+      '  vec3 aa=(col*2.0+cN+cS+cE+cW)/6.0;\n'+
+      '  col=mix(col,aa,0.65);\n'+
+      ' }\n'+
+      ' vec2 px=1.6/uR;vec3 blur=vec3(0.);\n'+
       ' blur+=texture2D(tD,uv+vec2(px.x,px.y)).rgb;blur+=texture2D(tD,uv-vec2(px.x,px.y)).rgb;\n'+
       ' blur+=texture2D(tD,uv+vec2(px.x,-px.y)).rgb;blur+=texture2D(tD,uv-vec2(px.x,-px.y)).rgb;\n'+
-      ' col+=max(blur*0.25-0.72,0.)*0.8;\n'+
-      ' float l=dot(col,vec3(0.299,0.587,0.114));\n'+
-      ' col=mix(vec3(l),col,1.14);\n'+
-      ' col=(col-0.5)*1.05+0.505;\n'+
-      ' col*=vec3(1.04,1.005,0.96);\n'+
-      ' col*=1.0-r2*0.32;\n'+
+      ' col+=max(blur*0.25-0.74,0.)*0.65;\n'+
+      ' float l=dot(col,lumW);\n'+
+      ' col=mix(vec3(l),col,1.12);\n'+
+      ' col=(col-0.5)*1.04+0.504;\n'+
+      ' col*=vec3(1.03,1.004,0.97);\n'+
+      ' col*=1.0-r2*0.28;\n'+
       ' gl_FragColor=vec4(col,1.0);}'
   });
   SHD.scn.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),SHD.mat));

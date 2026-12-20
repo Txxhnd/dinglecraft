@@ -140,7 +140,7 @@ function setRD(n,skipSave){
   if(!skipSave)saveSettings();
 }
 function saveSettings(){
-  try{storage.set('vox_settings',JSON.stringify({rd:RD,snd:soundOn?1:0,mus:musicOn?1:0,fb:fullbright?1:0,sh:SHD.on?1:0,plk:usePLock?1:0,tp:TP.id,tq:TP.q,ui:UIS.pref,fov:FOVB,ms:MSENS,sv:SFXVOL,mv:MUSVOL,pn:PNAME_SET?PNAME:undefined}));}catch(err){}
+  try{storage.set('vox_settings',JSON.stringify({rd:RD,snd:soundOn?1:0,mus:musicOn?1:0,fb:fullbright?1:0,sh:SHD.on?1:0,veg:vegSway?1:0,plk:usePLock?1:0,tp:TP.id,tq:TP.q,ui:UIS.pref,fov:FOVB,ms:MSENS,sv:SFXVOL,mv:MUSVOL,pn:PNAME_SET?PNAME:undefined}));}catch(err){}
 }
 async function loadSettings(){
   try{
@@ -152,6 +152,7 @@ async function loadSettings(){
       if(s.mus!==undefined)musicOn=!!s.mus;
       if(s.fb!==undefined)fullbright=!!s.fb;
       if(s.sh!==undefined)setShaders(!!s.sh);
+      if(s.veg!==undefined)setVegSway(!!s.veg);
       if(s.plk!==undefined)setLock(!!s.plk);
       if(s.tq!==undefined)TP.q=s.tq|0;
       if(s.tp&&s.tp!==TP.id)setPack(s.tp,{quiet:true});

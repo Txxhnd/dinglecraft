@@ -6,6 +6,7 @@ function syncSetUI(){
   t('p_music','World Music: '+(musicOn?'On':'Off'));
   t('p_bright','Fullbright: '+(fullbright?'On':'Off'));
   t('s_shaders','✨ Shaders: '+(SHD.on?'On':'Off'));
+  t('s_vegsway','🌿 Veg Sway: '+(vegSway?'On':'Off'));
   t('s_lock','Mouse Capture: '+(usePLock?'On':'Off'));
   tpSyncUI();
   uiSyncSetUI();
@@ -31,6 +32,8 @@ function closeSet(noBack){setOpen=false;const el=$('settings');if(el)el.style.di
   slide('s_mus',v=>{MUSVOL=clamp(v/100,0,1);acVol();});
   const sh=$('s_shaders');if(sh)sh.onclick=()=>{setShaders(!SHD.on);syncSetUI();saveSettings();playS('click');
     showToast(SHD.on?'✨ Fancy mode engaged':'Back to honest pixels');};
+  const vs=$('s_vegsway');if(vs)vs.onclick=()=>{setVegSway(!vegSway);syncSetUI();saveSettings();playS('click');
+    showToast(vegSway?'🌿 Gentle breeze enabled':'Static classic foliage');};
   const lk=$('s_lock');if(lk)lk.onclick=()=>{setLock(!usePLock);syncSetUI();saveSettings();playS('click');
     showToast(usePLock?'Mouse captured while playing (the browser will show its ESC note)':'Free-range mouse: no capture, no browser banner');};
 }

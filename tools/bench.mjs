@@ -97,7 +97,7 @@ globalThis.document.getElementById = (id) => {
 
 // Expose internal world/chunk helpers right before eval (without modifying game source)
 const gameCode = fs.readFileSync(GAME_JS, 'utf8')
-  + '\nglobalThis.__bench={colInfo,COLM,genChunk,createChunk,meshChunk,applyMesh,disposeChunkMeshes,chunks,entities,removeEnt,pruneEnts,spawnMob,primeTNT,frame,P:()=>P,scene,GR};\n';
+  + '\nglobalThis.__bench={colInfo,COLM,genChunk,createChunk,meshChunk,applyMesh,disposeChunkMeshes,chunks,entities,removeEnt,pruneEnts,spawnMob,primeTNT,frame,P:()=>P,scene,GR,cloudG:()=>cloudG,toggleXray,xrayRefresh,getXR:()=>XR};\n';
 delete globalThis.__VOXTEST;
 (0, eval)(gameCode);
 const B = globalThis.__bench;
@@ -184,6 +184,43 @@ const streamRes = bench(() => {
   return B.chunks.size;
 });
 
+// 7b. Draw-call count in scene (clouds + chunks + xray + entities)
+function countDrawCalls(root) {
+  let calls = 0;
+  const walk = (o) => {
+    if (!o || o.visible === false) return;
+    if (o.isMesh || o.isSprite || o.isPoints || o.isLine || o.geometry || o.material) calls++;
+    if (o.children) for (let i = 0; i < o.children.length; i++) walk(o.children[i]);
+  };
+  walk(root);
+  return calls;
+}
+const sceneDrawCalls = countDrawCalls(B.scene);
+const cloudDrawCalls = B.cloudG() ? countDrawCalls(B.cloudG()) : 0;
+B.toggleXray();
+B.xrayRefresh();
+const xrayDrawCalls = B.getXR().g ? countDrawCalls(B.getXR().g) : 0;
+const xrayCount = V.getXR().n;
+B.toggleXray();
+
+// 7c. Active 50-mob tick benchmark (20 near, 30 far 36-68m)
+const mobsStart = B.entities.length;
+{
+  const P = B.P();
+  for (let i = 0; i < 50; i++) {
+    const d = i < 20 ? 10 : 40 + (i % 25);
+    const a = (i / 50) * Math.PI * 2;
+    B.spawnMob(i % 2 === 0 ? 'zombie' : 'pig', P.x + Math.sin(a) * d, P.y + 1, P.z + Math.cos(a) * d);
+  }
+}
+const mobs60 = bench(() => {
+  const tBase = 30000;
+  for (let i = 0; i < 60; i++) B.frame(tBase + i * 16.67);
+  return B.entities.length;
+});
+for (let i = mobsStart; i < B.entities.length; i++) B.removeEnt(B.entities[i]);
+B.pruneEnts();
+
 // 8. Entity spawn/remove leak check (50 mobs + 100 TNT)
 gcNow();
 const mobBefore = { ...gpuStats, heapKB: Math.round(process.memoryUsage().heapUsed / 1024) };
@@ -217,6 +254,12 @@ const report = {
   idle300_sceneChildren: idleRes.ret.sceneChildren,
   stream120_ms: +streamRes.ms.toFixed(2),
   stream120_chunks: streamRes.ret,
+  sceneDrawCalls,
+  cloudDrawCalls,
+  xrayDrawCalls,
+  xrayCount,
+  mobs60_ms: +mobs60.ms.toFixed(2),
+  mobs60_count: mobs60.ret,
   leak_50mobs_100tnt: {
     geoNetLeaked: (mobAfter.geoCreated - mobBefore.geoCreated) - (mobAfter.geoDisposed - mobBefore.geoDisposed),
     matNetLeaked: (mobAfter.matCreated - mobBefore.matCreated) - (mobAfter.matDisposed - mobBefore.matDisposed),

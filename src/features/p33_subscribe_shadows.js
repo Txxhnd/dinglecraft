@@ -110,10 +110,12 @@ function applyShadows(on){
     sunL.castShadow=on;
     if(on&&sunL.shadow){
       sunL.shadow.mapSize.width=2048;sunL.shadow.mapSize.height=2048;
+      const sr=clamp(RD*CH*0.55,36,72);
       const sc=sunL.shadow.camera;
-      if(sc){sc.left=-80;sc.right=80;sc.top=80;sc.bottom=-80;sc.near=5;sc.far=420;
+      if(sc){sc.left=-sr;sc.right=sr;sc.top=sr;sc.bottom=-sr;sc.near=5;sc.far=340;
         sc.updateProjectionMatrix&&sc.updateProjectionMatrix();}
-      sunL.shadow.bias=-0.0006;
+      sunL.shadow.bias=-0.00045;
+      sunL.shadow.normalBias=0.035;
     }
     if(sunL.target&&scene)scene.add(sunL.target);
   }

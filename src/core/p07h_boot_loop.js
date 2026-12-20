@@ -1,7 +1,10 @@
 /* ----- boot + main loop ----- */
 let autoT=0,lastT=0,_lastVig=-1,_lastWov=-1;
+let vegSway=false;
+const _vegU={uVegT:{value:0},uVegOn:{value:0}};
+function setVegSway(on){vegSway=!!on;_vegU.uVegOn.value=vegSway?1.0:0.0;}
 function boot(){
-  renderer=new THREE.WebGLRenderer({canvas:$('gl'),antialias:false});
+  renderer=new THREE.WebGLRenderer({canvas:$('gl'),antialias:true});
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
   renderer.setSize(window.innerWidth,window.innerHeight);
   camera=new THREE.PerspectiveCamera(75,window.innerWidth/window.innerHeight,0.08,1200);
@@ -11,7 +14,15 @@ function boot(){
   buildAtlas();
   matOp=new THREE.MeshLambertMaterial({map:atlasTex,vertexColors:true});
   matCut=new THREE.MeshLambertMaterial({map:atlasTex,vertexColors:true,alphaTest:0.5,side:THREE.DoubleSide});
-  matWat=new THREE.MeshLambertMaterial({map:atlasTex,vertexColors:true,transparent:true,opacity:0.78,depthWrite:false});
+  matCut.onBeforeCompile=(sh)=>{
+    sh.uniforms.uVegT=_vegU.uVegT;
+    sh.uniforms.uVegOn=_vegU.uVegOn;
+    sh.vertexShader='attribute float aVeg;uniform float uVegT;uniform float uVegOn;\n'+sh.vertexShader.replace(
+      '#include <begin_vertex>',
+      '#include <begin_vertex>\nif(uVegOn>0.5&&aVeg>0.0){vec4 wp=modelMatrix*vec4(transformed,1.0);float sw=sin(uVegT*1.9+wp.x*1.3+wp.z*1.1)*0.048*aVeg;transformed.x+=sw;transformed.z+=sw*0.6;}'
+    );
+  };
+  matWat=new THREE.MeshLambertMaterial({map:atlasTex,vertexColors:true,transparent:true,opacity:0.72,depthWrite:false});
   TP.og={op:matOp,cut:matCut,wat:matWat};
   setupSky();setupTorchLights();
   buildHotbar();setupInput();wireMenus();
@@ -42,6 +53,7 @@ function frame(t){
       furnaceTick(dt);
       updateChunks();
       updateSky(dt);
+      if(vegSway)_vegU.uVegT.value+=dt;
       updateTorchLights();
       if(TP.hr)tpFrame(dt);
       updateHand(dt);

@@ -69,7 +69,9 @@ function mobsTick(dt){
 const AETHER_VOID_DESPAWN={mob:1,car:1,skate:1,cart:1,boat:1,plane:1,drop:1};
 function updateEntities(dt){
   if(TP.hr)hrEntFrame(dt);
+  let _mi=0;
   for(const e of entities){
+    _mi++;
     if(e.dead)continue;
     /* the aether has no floor: things that tumble into the void are lost to it,
        not left standing on the invisible bottom of the world */
@@ -108,7 +110,29 @@ function updateEntities(dt){
     else if(e.t==='abomb')updateBomb(e,dt);
     else if(e.t==='mcloud')updateMcloud(e,dt);
     else if(e.t==='pproj')puUpdate(e,dt);
-    else if(e.t==='mob'){if(e.bot)agBodyTick(e,dt);else updateMob(e,dt);}
+    else if(e.t==='mob'){
+      if(e.bot)agBodyTick(e,dt);
+      else{
+        const mt=MOBT[e.mt];
+        if(mt&&!mt.boss&&!mt.pmob&&!mt.pnc){
+          const dx=e.x-P.x,dz=e.z-P.z,d2=dx*dx+dz*dz;
+          if(d2>3136){
+            e._dtAcc=(e._dtAcc||0)+dt;
+            if(((frameCount+_mi)&3)!==0)continue;
+            const adt=Math.min(e._dtAcc,0.2);e._dtAcc=0;
+            updateMob(e,adt);
+          }else if(d2>1024){
+            e._dtAcc=(e._dtAcc||0)+dt;
+            if(((frameCount+_mi)&1)!==0)continue;
+            const adt=Math.min(e._dtAcc,0.1);e._dtAcc=0;
+            updateMob(e,adt);
+          }else{
+            if(e._dtAcc){const adt=Math.min(dt+e._dtAcc,0.1);e._dtAcc=0;updateMob(e,adt);}
+            else updateMob(e,dt);
+          }
+        }else updateMob(e,dt);
+      }
+    }
   }
   if(HRE.corpses.length)hrTickCorpses(dt);
   pruneEnts();
