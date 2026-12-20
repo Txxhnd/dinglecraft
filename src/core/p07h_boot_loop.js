@@ -8,6 +8,7 @@ function boot(){
   }catch(error){
     const message=document.createElement('p');
     message.setAttribute('role','alert');
+    message.style.cssText='color:#fff;padding:1rem;text-align:center';
     message.textContent='Dinglecraft needs WebGL 2. Enable hardware acceleration or try another browser.';
     document.body.replaceChildren(message);
     console.error(error);
