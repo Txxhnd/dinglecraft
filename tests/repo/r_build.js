@@ -178,7 +178,7 @@ function build(dir) {
   const priv = scan.filter((f) => fs.existsSync(path.join(REPO, f))).flatMap((f) => { const t = text(f); return PRIV.filter(([, re]) => re.test(t)).map(([r]) => f + ' ' + r); });
   ok('no private term (local list: ' + PRIV.length + ') in the game, html, scripts or fixtures' + (priv.length ? ' (' + priv.join(', ') + ')' : ''), priv.length === 0);
   const gi = read('.gitignore').toString('utf8').split('\n');
-  ok('.gitignore keeps secrets and outputs out', ['.env', '.env.*', '!.env.example', 'brain/data/', 'node_modules/', '*.gen.js', '/build/', '/dist/', '/out/'].every((l) => gi.includes(l)));
+  ok('.gitignore keeps secrets and outputs out', ['.env', '.env.*', '!.env.example', 'node_modules/', '*.gen.js', '/build/', '/dist/', '/out/'].every((l) => gi.includes(l)));
 
   fs.rmSync(OUT, { recursive: true, force: true });
   console.log(pass + ' passed, ' + fail + ' failed');

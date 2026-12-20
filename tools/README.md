@@ -37,7 +37,7 @@ probe repository in the OS temp folder). It prints `path:line rule` and never a 
   separated). One entry per line, `#` comments, `re:` for a regular expression. Hits print as `private-term#<n>` (the
   entry's position), never the term. A term split into string pieces (`'ab' + '-cd'`, `['ab','cd'].join('-')`) is
   joined back and still caught. A clone without the list runs the generic rules only.
-- **Forbidden files:** `.env*` (except `.env.example`), `*.env`, `.envrc`, brain data (`brain/data/`, `tokens.json`,
+- **Forbidden files:** `.env*` (except `.env.example`), `*.env`, `.envrc`, tool data (`tokens.json`,
   `*.jsonl` logs), `node_modules/`, generated asset scripts (`*.gen.js`), source images (any PNG/JPEG except
   `assets/logo.png`), shipped `dinglecraft_v*.html`, key files, the art spend ledger (`costs.md`, `BUDGET`), the
   private-terms list, anything over 50 MB.
@@ -68,7 +68,7 @@ committer date is not in UTC or whose email is not the placeholder or a GitHub n
 ## `tools/grep-safe.sh`
 
 `tools/grep-safe.sh <pattern> [path...]` is `grep -rnI` without `.env` files and the private-terms list (it refuses to
-search either by name), brain data, `build/`, `dist/`, `out/` (copies of `src/`, megabytes wide), generated assets, the
+search either by name), tool data, `build/`, `dist/`, `out/` (copies of `src/`, megabytes wide), generated assets, the
 og_trace fixtures (generated digests, one long line each), `node_modules` and `.git`. Extra flags:
 `GREP_FLAGS="-l -i" tools/grep-safe.sh foo`.
 
@@ -127,8 +127,8 @@ replace it).
 
 The rigs drive a real headless Chrome with WebGL. **They are always muted**: Chrome runs with `--mute-audio`, every page
 gets `vx_vox_settings` merged with `{snd:0, mus:0, tp:'og'}` before the game runs, every evaluation sets `soundOn=false`
-and suspends `AC`, `requestAnimationFrame` is disabled (only `__vox.frameStep` moves the game), and the brain URL points at
-a dead port. Never turn sound on in a browser: the audio is checked offline (`mz_audio_parity.mjs`, `cz_audio.js`).
+and suspends `AC`, `requestAnimationFrame` is disabled (only `__vox.frameStep` moves the game). Never turn sound on in a
+browser: the audio is checked offline (`mz_audio_parity.mjs`, `cz_audio.js`).
 
 ```
 npm run build

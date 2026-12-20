@@ -1,10 +1,10 @@
 /* DINGLECRAFT AI-players test bench (headless). Drives the three agents with a
-   scripted mock brain so every system is exercised without the network. */
+   scripted local mock so every system is exercised without the network. */
 'use strict';
 require('./stubs.js');
 /* deterministic and hermetic: seeded randomness, a clock that only moves when the game asks it
    (the chunk loader's 8 ms budget then loads the same chunks every run), and no real network
-   (a brain server running on this machine is never contacted by the tests) */
+   (the game never contacts the network) */
 const SEEDED=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
 Math.random=SEEDED(+process.env.BOTSEED||59);   /* BOTSEED=n node botsmoke.js explores other runs */
 let _clk=0;global.performance.now=()=>(_clk+=0.5);
@@ -267,15 +267,14 @@ const flatLot=(cx,cz,gy,R)=>{for(let x=-R;x<=R;x++)for(let z=-R;z<=R;z++){
     V.relShift(creep,'Dan',-10,-10,2);
     ok('creep does auto-declare war when pushed',rc.war);
     rc.war=false;rc.host=0;
-    /* a busy brain is retried, not treated as a failure */
+    /* an offline build never asks a remote brain for a build */
     const realFetch=global.fetch;
-    global.fetch=async(u)=>/\/health/.test(u)?{status:200,json:async()=>({ok:true,key:true,authed:true})}:{status:429,json:async()=>({ok:false,error:'busy'})};
-    V.setBrainMock(()=>null);V.BRAIN.mock=null;V.BRAIN.ok=true;V.BRAIN.tok='test';
+    let fetchCalls=0;global.fetch=async()=>{fetchCalls++;throw new Error('network disabled');};
+    V.setBrainMock(null);V.BRAIN.ok=false;V.BRAIN.off=true;
     const jb2=V.bjNew(br,'build','test',br.x+3,br.z,null);br.bjob=jb2;
-    for(let k=0;k<4;k++){jb2.inflight=false;jb2.retryT=0;V.BRAIN.ok=true;V.bjRequest(br,jb2);await new Promise(r=>setTimeout(r,5));}
-    ok('busy replies never push a build into the offline template',!jb2.offline&&jb2.turn===0&&!(jb2.fail>0));
-    if(!(!jb2.offline&&jb2.turn===0&&!(jb2.fail>0)))console.log('  DIAG busy:',JSON.stringify({off:jb2.offline,turn:jb2.turn,fail:jb2.fail,err:V.BRAIN.err,ok:V.BRAIN.ok,mock:!!V.BRAIN.mock}));
-    global.fetch=realFetch;br.bjob=null;V.BRAIN.tok=null;V.setBrainMock(null);V.BRAIN.ok=false;V.BRAIN.off=true;
+    for(let k=0;k<4;k++){jb2.inflight=false;jb2.retryT=0;V.bjRequest(br,jb2);await new Promise(r=>setTimeout(r,5));}
+    ok('offline build requests never call fetch',fetchCalls===0&&jb2.offline);
+    global.fetch=realFetch;br.bjob=null;V.setBrainMock(null);V.BRAIN.ok=false;V.BRAIN.off=true;
     /* safe spawn spots: never in leaves or water */
     const sx2=Math.floor(V.P.x)+30,sz2=Math.floor(V.P.z)+30;
     const top=V.agSpotY(sx2,sz2);
@@ -715,19 +714,20 @@ const flatLot=(cx,cz,gy,R)=>{for(let x=-R;x<=R;x++)for(let z=-R;z<=R;z++){
     for(const a of V.AGENTS){a.q=[];a.sk=null;a.rx=null;a.bjob=null;}
   }
 
-  /* ==================== "they aren't replying": brain-offline chat UX ==================== */
+  /* ==================== offline AI chat UX ==================== */
   {
     const realFetch=global.fetch;
-    global.fetch=async()=>{throw new Error('ECONNREFUSED');};
+    let fetchCalls=0;
+    global.fetch=async()=>{fetchCalls++;throw new Error('network disabled');};
     V.setBrainMock(null);
-    Object.assign(V.BRAIN,{mock:null,ok:false,off:false,told:false,nudgeT:null,needPair:false,toldPair:false,checked:false,healthBusy:false});
+    Object.assign(V.BRAIN,{mock:null,ok:false,off:true,told:false,nudgeT:null,joinT:-99,checked:true});
     for(const a of V.AGENTS)a.q=[{k:'wait',a:{count:60},t:0,st:{}}];
-    const notices=()=>V.CHAT.filter(m=>m.k==='sys'&&/^\[AI\] The AI brain isn.t running, so BunkerBrad, xx_lilcreepah_xx and honeybee_mc are on autopilot and can.t chat\. Double-click "Start AI Brain\.command"/.test(m.txt)).length;
-    const nudges=()=>V.CHAT.filter(m=>m.k==='sys'&&/^\[AI\] \(The AI brain isn.t running/.test(m.txt)).length;
+    const notices=()=>V.CHAT.filter(m=>m.k==='sys'&&/^\[AI\] BunkerBrad, xx_lilcreepah_xx and honeybee_mc are running on the built-in offline autopilot/.test(m.txt)).length;
+    const nudges=()=>V.CHAT.filter(m=>m.k==='sys'&&/^\[AI\] \(AI players use the built-in offline autopilot/.test(m.txt)).length;
     const nb0=notices();
     await V.brainHealth();
-    if(notices()!==nb0+1)console.log('  DIAG notice:',JSON.stringify({t:V.getAG(),B:Object.fromEntries(Object.entries(V.BRAIN).filter(([k,v])=>typeof v!=='function'&&k!=='tok')),on:V.AGENTS.map(a=>a.online),last:V.CHAT.slice(-3).map(m=>m.txt)}));
-    ok('with no brain server, one clear chat line says the players are on autopilot and how to start it',notices()===nb0+1);
+    if(notices()!==nb0+1)console.log('  DIAG notice:',JSON.stringify({t:V.getAG(),B:Object.fromEntries(Object.entries(V.BRAIN).filter(([k,v])=>typeof v!=='function')),on:V.AGENTS.map(a=>a.online),last:V.CHAT.slice(-3).map(m=>m.txt)}));
+    ok('offline bots explain that they use the built-in autopilot',notices()===nb0+1);
     await V.brainHealth();await V.brainHealth();
     ok('...only once',notices()===nb0+1);
     V.chatSubmit('anyone there?');
@@ -740,39 +740,22 @@ const flatLot=(cx,cz,gy,R)=>{for(let x=-R;x<=R;x++)for(let z=-R;z<=R;z++){
     V.setAgT(V.getAG().t+46);
     V.chatSubmit('/msg bee are you there');
     ok('...and again after 45s, for whispers too',nudges()===2);
-    ok('the HUD badge says autopilot while the brain is missing',V.aiBadgeText()==='AI players: autopilot - brain not running');
+    ok('the HUD badge says offline autopilot',V.aiBadgeText()==='AI players: offline autopilot');
     step(2);
     const bdg=global.document.getElementById('aibadge');
-    ok('...and it is on screen',bdg.textContent==='AI players: autopilot - brain not running'&&bdg.style.display==='block');
+    ok('...and it is on screen',bdg.textContent==='AI players: offline autopilot'&&bdg.style.display==='block');
     V.chatSubmit('/brain');
-    ok('/brain prints the status with the fix',V.CHAT.slice(-2).some(m=>/not connected/.test(m.txt))&&V.CHAT.slice(-1)[0].txt.includes('Start AI Brain.command'));
+    ok('/brain reports that only offline autopilot is available',V.CHAT.slice(-1)[0].txt.includes('Offline autopilot only'));
     /* on autopilot nobody answers in words (the notice says they can't chat, so they don't) - least of all a whisper in public */
     const botLines=()=>V.CHAT.filter(m=>(m.k==='chat'||m.k==='whisper')&&m.from!=='Dan').length;
     const bl0=botLines();
     V.chatSubmit('hey brad wanna team up?');V.chatSubmit('/msg bee hi bee');
     for(let i=0;i<300;i++){T+=50;V.frameStep(T);}
     ok('on autopilot nobody answers Dan with canned lines ('+(botLines()-bl0)+' bot lines in 15 s)',botLines()===bl0);
-    /* a brain server that is running without an API key: say THAT, not "start the brain" */
-    await new Promise(r=>setTimeout(r,10));     /* let any health check started during those frames finish first */
-    global.fetch=async()=>({status:200,json:async()=>({ok:true,authed:true,key:false})});
-    Object.assign(V.BRAIN,{told:false,nudgeT:null,healthBusy:false});
-    await V.brainHealth();
-    ok('a brain server with no API key: the badge and the notice say so ('+V.aiBadgeText()+')',/no API key/.test(V.aiBadgeText())&&V.CHAT.some(m=>/has no ANTHROPIC_API_KEY/.test(m.txt)));
-    V.chatSubmit('/brain');
-    ok('...and /brain says how to fix it',/ANTHROPIC_API_KEY/.test(V.CHAT.slice(-1)[0].txt)&&!/Start AI Brain/.test(V.CHAT.slice(-1)[0].txt));
-    /* server found but not paired: the /pair line, not the "not running" line */
-    await new Promise(r=>setTimeout(r,10));
-    global.fetch=async()=>({status:200,json:async()=>({ok:true,authed:false,key:true})});
-    Object.assign(V.BRAIN,{told:false,toldPair:false,healthBusy:false});
-    const n0=notices();
-    await V.brainHealth();
-    ok('an unpaired server gets the /pair message instead',notices()===n0&&V.CHAT.some(m=>/Type \/pair <code>/.test(m.txt))&&/pair/.test(V.aiBadgeText()));
-    global.fetch=async()=>{throw new Error('ECONNREFUSED');};
-    await V.brainHealth();
-    ok('when that server goes away the game stops asking for /pair ('+V.aiBadgeText()+')',!V.BRAIN.needPair&&V.aiBadgeText()==='AI players: autopilot - brain not running');
+    ok('the offline brain health check never calls fetch',fetchCalls===0);
     V.setBrainMock(()=>null);
     step(2);
-    ok('with the brain connected the badge disappears',V.aiBadgeText()===''&&bdg.style.display==='none');
+    ok('a test-only local mock hides the offline badge',V.aiBadgeText()===''&&bdg.style.display==='none');
     global.fetch=realFetch;V.setBrainMock(null);V.BRAIN.ok=false;V.BRAIN.off=true;
   }
 
@@ -801,7 +784,7 @@ const flatLot=(cx,cz,gy,R)=>{for(let x=-R;x<=R;x++)for(let z=-R;z<=R;z++){
     /* deterministic: seeded randomness, a fixed world, no mobs */
     const realRandom=Math.random;Math.random=SEEDED((+process.env.BOTSEED||0)+20261005);
     V.startNewWorld('progression','4242','s');
-    ok('a new world gets the brain-offline explanation again (the notice and its 45 s limiter reset)',V.BRAIN.told===false&&V.BRAIN.nudgeT==null);
+    ok('a new world resets the offline autopilot explanation (the notice and its 45 s limiter reset)',V.BRAIN.told===false&&V.BRAIN.nudgeT==null);
     V.GR.snail=false;V.GR.jsc=0;V.GR.mobSpawn=false;V.setTime(0.03);
     step(40);
     const has=(a,id)=>V.invCount(a.inv,id);

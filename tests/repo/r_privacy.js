@@ -140,12 +140,12 @@ const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
   // ---- 4. hygiene files ------------------------------------------------------------------------------------------------
   const gi = fs.existsSync(P.REPO + '.gitignore') ? fs.readFileSync(P.REPO + '.gitignore', 'utf8').split('\n').map((s) => s.trim()) : [];
-  const need = ['.env', '.env.*', '!.env.example', '/build/', '/dist/', '/out/', 'node_modules/', 'brain/data/', '.DS_Store', '*.gen.js'];
+  const need = ['.env', '.env.*', '!.env.example', '/build/', '/dist/', '/out/', 'node_modules/', '.DS_Store', '*.gen.js'];
   const lack = need.filter((x) => !gi.includes(x));
-  ok('.gitignore keeps out the env files, build outputs, node_modules, brain data, generated assets and .DS_Store' + (lack.length ? ' (missing: ' + lack.join(' ') + ')' : ''), lack.length === 0);
+  ok('.gitignore keeps out the env files, build outputs, node_modules, generated assets and .DS_Store' + (lack.length ? ' (missing: ' + lack.join(' ') + ')' : ''), lack.length === 0);
   const ex = fs.existsSync(P.REPO + '.env.example') ? fs.readFileSync(P.REPO + '.env.example', 'utf8').split('\n') : null;
   ok('.env.example holds variable NAMES only (every assignment is empty, everything else is a comment)',
-    !!ex && ex.every((l) => !l.trim() || /^\s*#/.test(l) || /^[A-Z][A-Z0-9_]*=\s*$/.test(l)) && ex.some((l) => /^ANTHROPIC_API_KEY=\s*$/.test(l)));
+    !!ex && ex.every((l) => !l.trim() || /^\s*#/.test(l) || /^[A-Z][A-Z0-9_]*=\s*$/.test(l)) && ex.some((l) => /^FAL_KEY=\s*$/.test(l)) && !ex.some((l) => /ANTHROPIC|DINGLE_BRAIN/.test(l)));
 
   // ---- 5. git: identity and history (only once a repository exists) ----------------------------------------------------
   const OKMAIL = /(?:^|@)(?:dinglecraft\.invalid|users\.noreply\.github\.com|noreply\.github\.com)$|^noreply@github\.com$/i;

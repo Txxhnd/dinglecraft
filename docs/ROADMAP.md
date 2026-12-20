@@ -13,14 +13,13 @@ gate. The suites are the safety net that makes these changes boring.
 
 Small things that v6.3's byte freeze would not let us touch. Release 1.0 (game versions 6.4 to 6.9) did them:
 
-- **Done: the in-game "brain is not running" hint** in `src/ai_players/a8_mind.js` and `a9_ui.js` no longer names the
-  old project folder, and `tests/repo/r_build.js` no longer allows it.
+- **Done: offline AI players** in `src/ai_players/a8_mind.js` and `a9_ui.js` no longer depend on a remote brain or API key.
 - **Done: the logo's metadata chunks** (`eXIf`, then `pHYs` and `sRGB`) were stripped from `assets/logo.png`: it now holds
   only `IHDR`, `IDAT` and `IEND`, and the pixels are unchanged.
 - **Done: the v5.9 patch note** that wrote `<player>` literally now writes `&lt;player&gt;`.
 - **Done: the IP and privacy pass**: the purgatory cast and every other borrowed name or design were replaced, the model
   credits are in [THIRD_PARTY.md](../THIRD_PARTY.md), one privacy edit was made to the jumpscares
-  (`src/features/part48.js`), and the brain's media route is gone.
+  (`src/features/part48.js`).
 - **Done: the legacy path comments.** Release 1.0 reworded the old path comments in the code, and its repack rewrote the
   packed-asset header lines. The art workspaces are named only by their environment variables (`docs/ASSETS.md`); what
   still mentions the pre-repository layout is the legacy-path mapping in `tools/art/dcpaths.py`, the tests that make sure
@@ -41,7 +40,7 @@ there is about 2.5 MB of headroom left. Every page load parses all of it, even i
   - `single`: today's file, everything embedded, works from `file://`;
   - `web`: the html plus a `textures/` folder of `.webp` files beside it, loaded on demand per pack and quality tier.
 - Over `file://`, Chrome refuses to upload images from local files to WebGL, so the `web` profile needs http. Both the
-  brain and `npm run serve` already serve the game over http.
+  `npm run serve` can serve the game over http for browser QA.
 - Keep `hrAssets()`/`hrAssetMeta()`/`hrMgAssets()` as the interface, make them able to answer asynchronously, and make
   Hyperreal's enable step wait for its art.
 - Move the other big embedded data the same way: the title panorama (about 1.9 MB of WebP faces in `head.html`),
@@ -81,6 +80,4 @@ as ES modules (the classic `three.min.js` build went away; check the exact relea
 
 ## Open questions for the owner
 
-- The brain falls back to a key exported in the shell when the repo has no `.env` key. Keep that, or go file-only?
-  (See [BRAIN.md](BRAIN.md).)
 - Whether to publish the minimum source-art set as a release archive, so other people can repack ([ASSETS.md](ASSETS.md)).

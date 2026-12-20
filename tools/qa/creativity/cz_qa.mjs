@@ -15,7 +15,7 @@
 // Writes numbered JPEGs, summary.json, disc.json (the composed song, for qa/cz_audio.js) and a 5x6 contact sheet into --out.
 // MUTED: Chrome runs with --mute-audio, every document gets vx_vox_settings {snd:0, mus:0, tp:'og'} before the game runs, every
 // evaluation sets soundOn=false and suspends AC, sound is never turned on. requestAnimationFrame is disabled from the first line of the
-// page (only __vox.frameStep moves the game) and the brain URL points at a dead port (the page never talks to a brain server).
+// page (only __vox.frameStep moves the game).
 //   node scripts/serve.mjs --port 9474                      (repo root, background)
 //   Chrome --headless=new --remote-debugging-port=9374 --mute-audio ... (see crea_qa.mjs)
 //   node tools/qa/creativity/cz_qa.mjs --port 9374 [--build dist/dinglecraft_v<VER>.html] [--out dir]
@@ -99,7 +99,7 @@ await send('Runtime.enable');await send('Page.enable');await send('Network.enabl
 await send('Emulation.setDeviceMetricsOverride',{width:1280,height:720,deviceScaleFactor:1,mobile:false});
 await send('Page.addScriptToEvaluateOnNewDocument',{source:"try{const k='vx_vox_settings';let s={};try{s=JSON.parse(localStorage.getItem(k)||'{}')||{};}catch(e){}"+
   "s.snd=0;s.mus=0;s.tp='og';localStorage.setItem(k,JSON.stringify(s));}catch(e){}"+
-  "window.__DINGLE_BRAIN={url:'http://127.0.0.1:9',token:null};window.requestAnimationFrame=function(){return 0;};"});
+  "window.requestAnimationFrame=function(){return 0;};"});
 await send('Page.navigate',{url:`http://127.0.0.1:${SRV}/${BUILD}?b=${Date.now()}`});await boot();
 const info=await ev("return {ver:__vox.GAME_VERSION,stubs:__vox.crInfo().stubs,pg:__vox.mpInfo?__vox.mpInfo().stubs:'?',sound:soundOn,hr:typeof __vox.setPack==='function',title:document.title}");
 check('v'+gameVersion()+' loaded with both creativity packages real, PART 55 present, sound off',info.ver===gameVersion()&&info.stubs===''&&info.sound===false&&info.hr,info);

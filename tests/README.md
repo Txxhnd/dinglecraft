@@ -18,16 +18,16 @@ node scripts/gate.mjs --list                        what would run
 node tests/malgorath/m4_hr.js                       one suite against the current build/
 ```
 
-`out/gate_last.json` (full gate only) records `total` = `suites_total` (the suites under `tests/`) + `steps_total` (the brain and
-tools self-tests). The gate builds first (`scripts/build.mjs --strict`). A single suite tests whatever is in `build/` (or `$DC_BUILD`), so run
+`out/gate_last.json` (full gate only) records `total` = `suites_total` (the suites under `tests/`) + `steps_total` (the tool
+self-tests). The gate builds first (`scripts/build.mjs --strict`). A single suite tests whatever is in `build/` (or `$DC_BUILD`), so run
 `npm run build` after editing `src/`. Real-clock smokes budget chunk meshing by wall time: never run two heavy gates at once.
 
 ## Layout
 
 | path | what |
 |---|---|
-| `gate.json` | the gate as data: groups, entries, repeats, clock kind, tiers, the legacy counts, the `added` suites (each with the release that added it and why), and the steps (the changelog check, the tools self-tests `tools/scan_selftest.mjs` + `tools/art/fal_selftest.mjs`, the secrets scan `tools/scan_secrets.mjs`, and the brain self-test when `brain/node_modules` exists) |
-| `core/` | `stubs.js test.js smoke.js botsmoke.js`: the frozen quartet, byte-identical to the pre-split files (except `smoke.js`, whose Watcher check went with the Watcher in 6.8; `repo/r_gate.js` pins its new bytes). **Never edit them**: the gate copies them next to the built `game.js` and runs them there. New behaviour gets new suites. |
+| `gate.json` | the gate as data: groups, entries, repeats, clock kind, tiers, the legacy counts, the `added` suites (each with the release that added it and why), and the steps (the changelog check, the tools self-tests `tools/scan_selftest.mjs` + `tools/art/fal_selftest.mjs`, and the secrets scan `tools/scan_secrets.mjs`) |
+| `core/` | `stubs.js test.js smoke.js botsmoke.js`: the core test quartet; the first three remain byte-identical to the pre-split files, while v7.0 updates `botsmoke.js` for the offline-only AI contract. `repo/r_gate.js` pins their bytes. The gate copies them next to the built `game.js` and runs them there. |
 | `lib/` | `paths.js` (every path), the boot chain `hr_boot → pg_boot → c_boot → mg_boot`, the stub extensions `stubs_A/B/C.js`, `fake_assets.js`, `fake_models.js`, `real3.js`, the audio helpers `c2_dsp.js` `c2_fakeac.js`; for the Release 1.0 scans `repo_files.js` (the would-be-committed file list), `ipban.js` (the ROT13 banned list and its scanner), `jsprose.js` (string literals only, for prose terms), `hr_models_child.js` (builds the real Hyperreal models in a child process for `p8_recast`) |
 | `texpacks/ purgatory/ creativity/ malgorath/` | the feature suites (`*_static`, `*_smoke`, `p4_boss`, `p5_bots`, `p7_hr`, `p8_saves`, `p8_recast`, `c2_audio`, `c3_found`, `m_harness`, `m2_fight`, `m2_audio`, `m3_model`, `m4_hr`, `og_trace`, `t?_real` against the bundled three.js) |
 | `pilot/` | the honest speed-run pilot (`speedrun.js` + `pilot.js nav.js route.js boss_scripts.js`); the muted browser session in `tools/qa/` replays the same route |
@@ -64,5 +64,5 @@ turn a red run green. The fixtures are generated (one long JSON line each): neve
 - Never print source text.
 - Strictly increasing frame timestamps; settle 25 frames after a teleport; purge hostiles before damage-sensitive phases;
   assert item totals, not entity counts; never cache `V.P`; use `boot.detClock(V)` for fight-length suites.
-- No network: `fetch` throws, the bot brain points at a dead port.
+- No network: the game has no network client; test doubles remain hermetic.
 - A new suite goes in `gate.json` (`r_gate.js` fails on an unlisted one) with its repeat and clock kind.

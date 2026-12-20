@@ -29,8 +29,7 @@ browser and compare them with the Node render. Debug → "Malgorath: sounds" exi
   with `kill <pid>` when you are done. Set `CHROME` if Chrome is not in the standard macOS location.
 - `tools/qa/lib/cdp.mjs` is the shared devtools-protocol driver. It does the mute injection on every new document,
   re-mutes after every evaluation, freezes `requestAnimationFrame` from the page's first line (so stepping frames with
-  `__vox.frameStep` does not stack up animation loops), points `window.__DINGLE_BRAIN` at a dead port so no AI call is
-  ever made, and has `restoreOG()`.
+  `__vox.frameStep` does not stack up animation loops), and has `restoreOG()`.
 
 ## The quick check
 
@@ -82,7 +81,7 @@ when it is set (else `out/qa/sheets`), so lanes working at once do not overwrite
 - **Put `tp:'og'` back** when you finish. `vx_vox_settings` is shared by every page on the same origin, so a saved
   Hyperreal setting makes every later page on that origin boot into Hyperreal.
 - **All versions on one origin share one world list.** Test in your own worlds; do not open the player's worlds.
-- **Never point a rig at the brain.** It spends real money ([BRAIN.md](BRAIN.md)).
+- AI players are offline-only, so browser rigs need no service or API key.
 - **Stepping a live page:** `__vox.frameStep` calls `frame()`, which re-arms `requestAnimationFrame`. Freeze rAF (the
   shared driver does) or you will run several game loops at once.
 - **Judge Hyperreal on a full build** in a real GPU browser, at more than one quality tier.

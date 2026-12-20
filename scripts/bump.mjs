@@ -2,7 +2,7 @@
 // Start a new version: npm run bump -- <maj.min> "<title>" --label "<public name>"
 //   e.g. npm run bump -- 6.9 "The Something Update" --label "Release 1.1"
 //   or   npm run bump -- 6.9 "Release 1.0 (fixes)" --label "Release 1.0"    (a later cut of the newest release)
-// GAME_VERSION is the internal, monotonic number (saves, migrations, the dist file name, the brain); RELEASE_LABEL is the
+// GAME_VERSION is the internal, monotonic number (saves, migrations and the dist file name); RELEASE_LABEL is the
 // public name players and readers see (docs/RELEASING.md, "Versions and release labels"). Every edit happens at once with the
 // rep() discipline: each anchor must match exactly once, else NOTHING is written.
 //   src/core/p01a_prologue.js   const GAME_VERSION = '<old>';  const RELEASE_LABEL = '<old label>';   -> new values

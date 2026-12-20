@@ -9,7 +9,7 @@
 // (melody + kick/snare/hats), tempo, Space plays silently, Done with a title, disc into the jukebox, OfflineAudioContext render of
 // the disc (never played), save + page reload + load, night view, console errors. 15 numbered JPEGs + summary.json + disc.json.
 // MUTED: --mute-audio Chrome, vx_vox_settings snd:0 mus:0 before the game runs, soundOn=false + AC.suspend() on every evaluation,
-// requestAnimationFrame disabled from the first line (only __vox.frameStep moves the game), brain URL at a dead port.
+// requestAnimationFrame disabled from the first line (only __vox.frameStep moves the game).
 import fs from 'fs';import path from 'path';import {defaultBuild,gameVersion} from '../lib/paths.mjs';
 const A=Object.fromEntries(process.argv.slice(2).reduce((m,a,i,arr)=>{if(a.startsWith('--'))m.push([a.slice(2),arr[i+1]&&!arr[i+1].startsWith('--')?arr[i+1]:'1']);return m;},[]));
 const PORT=+(A.port||9378),SRV=+(A.server||PORT+100),BUILD=A.build||defaultBuild(),WANT=(/dinglecraft_v(\d+\.\d+)\.html$/.exec(BUILD)||[])[1]||gameVersion(),PACK=A.pack==='hr'?'hr':'og';
@@ -76,7 +76,7 @@ await send('Runtime.enable');await send('Page.enable');await send('Network.enabl
 await send('Emulation.setDeviceMetricsOverride',{width:1280,height:720,deviceScaleFactor:1,mobile:false});
 await send('Page.addScriptToEvaluateOnNewDocument',{source:"try{const k='vx_vox_settings';let s={};try{s=JSON.parse(localStorage.getItem(k)||'{}')||{};}catch(e){}"+
   "s.snd=0;s.mus=0;s.tp='"+PACK+"';localStorage.setItem(k,JSON.stringify(s));}catch(e){}"+
-  "window.__DINGLE_BRAIN={url:'http://127.0.0.1:9',token:null};window.requestAnimationFrame=function(){return 0;};"});
+  "window.requestAnimationFrame=function(){return 0;};"});
 await send('Page.navigate',{url:`http://127.0.0.1:${SRV}/${BUILD}?b=${Date.now()}`});
 const packOk=await boot();
 const info=await ev("return {ver:__vox.GAME_VERSION,label:__vox.RELEASE_LABEL||null,stubs:__vox.crInfo().stubs,sound:soundOn,tp:__vox.getTP().hr?'hr':'og',busy:__vox.getTP().busy,title:document.title,ac:typeof AC==='undefined'?'none':(AC?AC.state:'null')}");

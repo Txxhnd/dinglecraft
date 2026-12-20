@@ -21,10 +21,8 @@ tokens.json
 /dist/
 /out/
 **/out/
-# dependencies and local brain state
+# dependencies and local tool state
 node_modules/
-brain/data/
-brain/STOP
 # local art-tool spend ledger (FAL_LEDGER_DIR: costs.md + BUDGET, wherever it points)
 .art-ledger/
 costs.md

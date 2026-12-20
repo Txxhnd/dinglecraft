@@ -5,7 +5,7 @@
 // the stair from the side; then a night view, then Hyperreal. Checks: the layout settled, the live plate disc equals the classifier,
 // no water inside, no console error. MUTED: --mute-audio Chrome, vx_vox_settings {snd:0,mus:0,tp:'og'} before the game runs, soundOn
 // false + AC suspended on every evaluation, requestAnimationFrame disabled from the first line (only __vox.frameStep moves the game),
-// the brain URL at a dead port. tp:'og' is put back at the end.
+// tp:'og' is put back at the end.
 //   node scripts/serve.mjs --port 9482                                        (repo root, background)
 //   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --user-data-dir=<scratch>/chrome_M1 \
 //     --remote-debugging-port=9382 --mute-audio --no-first-run --no-default-browser-check --disable-background-timer-throttling \
@@ -51,7 +51,7 @@ await send('Runtime.enable');await send('Page.enable');await send('Network.enabl
 await send('Emulation.setDeviceMetricsOverride',{width:1280,height:720,deviceScaleFactor:1,mobile:false});
 await send('Page.addScriptToEvaluateOnNewDocument',{source:"try{const k='vx_vox_settings';let s={};try{s=JSON.parse(localStorage.getItem(k)||'{}')||{};}catch(e){}"+
   "s.snd=0;s.mus=0;s.tp='og';localStorage.setItem(k,JSON.stringify(s));}catch(e){}"+
-  "window.__DINGLE_BRAIN={url:'http://127.0.0.1:9',token:null};window.requestAnimationFrame=function(){return 0;};"});
+  "window.requestAnimationFrame=function(){return 0;};"});
 await send('Page.navigate',{url:`http://127.0.0.1:${SRV}/${BUILD}?b=${Date.now()}`});await boot();
 const info=await ev("return {ver:__vox.GAME_VERSION,stubs:__vox.mgInfo().stubs,sound:soundOn,title:document.title}");
 check('the v'+gameVersion()+' build loaded with M1 real and the sound off',info.ver===gameVersion()&&info.stubs.indexOf('1')<0&&info.sound===false,info);

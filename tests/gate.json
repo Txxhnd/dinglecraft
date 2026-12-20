@@ -95,13 +95,10 @@
     { "group": "repo", "name": "scan selftest", "cmd": ["node", "tools/scan_selftest.mjs"], "tiers": ["quick"],
       "note": "every scan rule fires on a synthetic sample, false positives stay quiet, no matched value is ever printed; writes only out/scan_selftest/" },
     { "group": "repo", "name": "fal selftest", "cmd": ["node", "tools/art/fal_selftest.mjs"], "tiers": ["quick"],
-      "unsetEnv": ["FAL_KEY", "DINGLE_ENV_PATH", "FAL_LEDGER_DIR", "FAL_BUDGET_USD", "ANTHROPIC_API_KEY"],
+      "unsetEnv": ["FAL_KEY", "DINGLE_ENV_PATH", "FAL_LEDGER_DIR", "FAL_BUDGET_USD"],
       "note": "the fal client's key order and fail-closed budget, $0: fetch throws, temp folders and fake keys only, main() never runs" },
     { "group": "repo", "name": "secrets scan", "cmd": ["node", "tools/scan_secrets.mjs"], "tiers": ["quick"],
-      "note": "the would-be-committed file list (git ls-files, or a probe repo in the OS temp folder); prints path:line rule only, never a value" },
-    { "group": "repo", "name": "brain selftest", "cmd": ["node", "brain/selftest.mjs"], "when": { "file": "brain/node_modules" },
-      "unsetEnv": ["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_BASE_URL", "FAL_KEY", "DINGLE_ENV_PATH", "DINGLE_UPSTREAM"],
-      "note": "hermetic (fake upstream, ephemeral ports, a sentinel key); needs brain/node_modules (npm ci --prefix brain)" }
+      "note": "the would-be-committed file list (git ls-files, or a probe repo in the OS temp folder); prints path:line rule only, never a value" }
   ],
   "helpers": [
     "tests/core/stubs.js", "tests/pilot/pilot.js", "tests/pilot/nav.js", "tests/pilot/route.js", "tests/pilot/boss_scripts.js"

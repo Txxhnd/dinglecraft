@@ -38,7 +38,6 @@ const unlisted = SUITE_DIRS.flatMap((d) => walk(d)).filter((f) => f.endsWith('.j
 ok('every .js under the suite dirs is a gate entry or a listed helper' + (unlisted.length ? ' (unlisted: ' + unlisted.join(', ') + ')' : ''), unlisted.length === 0);
 ok('helpers exist', (G.helpers || []).every(exists));
 ok('steps: the changelog check runs (scripts/changelog.mjs --check)', S.some((s) => s.name === 'changelog' && s.cmd.join(' ') === 'node scripts/changelog.mjs --check') && exists('scripts/changelog.mjs'));
-ok('the brain selftest step runs with every key variable unset', S.some((s) => s.name === 'brain selftest' && ['ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN', 'ANTHROPIC_BASE_URL', 'FAL_KEY'].every((k) => (s.unsetEnv || []).includes(k))));
 const stepCmd = (n) => ((S.find((s) => s.name === n) || {}).cmd || []).join(' ');
 ok('steps: the tools self-tests and the secrets scan run (scan_selftest, fal_selftest with FAL_KEY unset, scan_secrets)',
   stepCmd('scan selftest') === 'node tools/scan_selftest.mjs' && stepCmd('fal selftest') === 'node tools/art/fal_selftest.mjs' &&
@@ -64,7 +63,7 @@ ok('the retired legacy checks total 156 (63 splice-era checks + 93 og_trace pari
 
 // ---- the frozen core quartet
 const PINS = { 'stubs.js': ['e2be2e4ef146026285c55641a1e007c6', 10664], 'test.js': ['85d8df887b9429546693add63f898876', 12036],
-  'smoke.js': ['9ef6d1bd0d73ec7fd42ec7d14c5e27b3', 62050], 'botsmoke.js': ['3f613a13692b6ddb1c8448f217c8f25b', 72130] };
+  'smoke.js': ['9ef6d1bd0d73ec7fd42ec7d14c5e27b3', 62050], 'botsmoke.js': ['120c91119e281254d49c11214ebc4783', 70123] };
 /* v6.8 (Release 1.0 final cut): smoke.js re-pinned after the lead removed its one Watcher check (5 lines) with the Watcher
    (was 81986500187de6aab529a3afea713bdb, 62246 B; the legacy count 221 in tests/gate.json is the v6.3 log and stays) */
 for (const [f, [m, b]] of Object.entries(PINS)) {
@@ -122,7 +121,7 @@ const mx = (ci.match(/group:\s*\[([^\]]*)\]/) || [])[1];
 ok('.github/workflows/ci.yml runs every gate group (one job each), on node 22, read-only token, no secrets',
   !!mx && JSON.stringify(mx.split(',').map((s) => s.trim())) === JSON.stringify(GROUPS) && /node-version:\s*'?22'?/.test(ci) && /contents:\s*read/.test(ci) &&
   /scripts\/gate\.mjs --once --group \$\{\{ matrix\.group \}\}/.test(ci) && !/\$\{\{\s*secrets\./.test(ci));
-ok('CI also runs the hermetic brain selftest and the secrets scan', /brain\/selftest\.mjs/.test(ci) && /tools\/scan_secrets\.mjs/.test(ci));
+ok('CI runs the secrets scan and no brain selftest', /tools\/scan_secrets\.mjs/.test(ci) && !/brain\/selftest\.mjs/.test(ci));
 
 console.log(pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

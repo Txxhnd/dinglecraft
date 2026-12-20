@@ -3,7 +3,7 @@
 // the stool frog bites xx_lilcreepah_xx at Dan's trunk. Screenshots + index.json in <outDir>; sheet: python3 qa/p2_sheet.py <outDir> <prefix>.
 //   node tools/qa/purgatory/bots_rig.mjs <build-url> <outDir> [port]      (your own muted headless Chrome, see cdp_pg.mjs)
 // requestAnimationFrame is disabled from the first line of the page (only __vox.frameStep moves the game), the brain URL points at a
-// dead port (the page never contacts a brain server on this machine) and every load is muted (snd:0, soundOn=false, AC.suspend()).
+// every load is muted (snd:0, soundOn=false, AC.suspend()).
 import fs from 'fs';
 const url=process.argv[2],out=process.argv[3],port=+(process.argv[4]||9346);fs.mkdirSync(out,{recursive:true});
 const pg=await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`,{method:'PUT'})).json();
@@ -16,7 +16,7 @@ const send=(method,params)=>new Promise(r=>{const i=++id;pend.set(i,r);ws.send(J
 await send('Runtime.enable');await send('Page.enable');
 await send('Emulation.setDeviceMetricsOverride',{width:1280,height:720,deviceScaleFactor:1,mobile:false});
 await send('Page.addScriptToEvaluateOnNewDocument',{source:"try{const k='vx_vox_settings';let s={};try{s=JSON.parse(localStorage.getItem(k)||'{}')||{};}catch(e){}s.snd=0;s.tp='og';localStorage.setItem(k,JSON.stringify(s));}catch(e){}"+
-  "window.__DINGLE_BRAIN={url:'http://127.0.0.1:9',token:null};window.requestAnimationFrame=function(){return 0;};"});
+  "window.requestAnimationFrame=function(){return 0;};"});
 await send('Page.navigate',{url});
 for(let i=0;i<240;i++){const r=await send('Runtime.evaluate',{expression:"typeof window.__vox==='object'&&document.readyState==='complete'",returnByValue:true});if(r.result&&r.result.result&&r.result.result.value)break;await new Promise(r=>setTimeout(r,500));}
 const ev=async(code)=>{const r=await send('Runtime.evaluate',{expression:'(()=>{try{soundOn=false;if(typeof AC!=="undefined"&&AC&&AC.suspend)AC.suspend();}catch(e){}\n'+code+'\n})()',returnByValue:true});

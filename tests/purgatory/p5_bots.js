@@ -1,9 +1,8 @@
 /* p5_bots.js (P5, gate x2): the AI players in Puppet Purgatory (the purgatory build plan section 5.5). The botsmoke
-   extension: seeded Math.random (BOTSEED), a fake clock, fetch throws (a brain server on this machine is never contacted),
-   the autopilot or a mock brain. botsmoke.js itself is untouched and still runs x3 in the gate. One boot per process.
+   extension: seeded Math.random (BOTSEED), a fake clock, and no network,
+   the autopilot or a local mock. botsmoke.js itself is untouched and still runs x3 in the gate. One boot per process.
    Checks that need another package still on its stub (P1's world rules, P2's recipes, P4's headliners) report as skipped. */
 'use strict';
-const path=require('path'),fs=require('fs'),crypto=require('crypto');
 const boot=require(process.env.P5_PGBOOT||'../lib/pg_boot.js');
 const V=boot({seed:(+process.env.BOTSEED||59)+5,clock:true});
 global.fetch=async()=>{throw new Error('no network in tests');};
@@ -193,16 +192,8 @@ boot.run(async()=>{
     const ins=calls.filter(c=>c.lane==='act'||c.lane==='mind');
     ok('inside, every brain request carries the guide ('+ins.length+' requests)',ins.length>0&&ins.every(c=>typeof c.p.guide==='string'&&c.p.guide.length>500));
     V.setBrainMock(null);Object.assign(V.BRAIN,{mock:null,ok:false,off:true});quiet();}
-  /* ===== 10. the brain side: prompts.mjs (no guide = byte-identical v6.0; a guide = a third cached block) ===== */
-  {const pm=await import(path.join(boot.ROOT,'brain','prompts.mjs'));
-    const fx=JSON.parse(fs.readFileSync(path.join(boot.FIX,'p5_prompts_fixture.json'),'utf8')).cases;
-    const pay={act:{obs:'[YOU] test obs line\n[INVENTORY] EMPTY',skills:['goto','gather']},mind:{obs:'[YOU] mind obs',why:'you have no project'},build:{goal:'a hut',turn:2,maxTurns:12,palette:['Dirt x9'],notes:['n1'],rejected:['r1'],pending:3,site:'SITE',view:'VIEW'}};
-    const bad=Object.keys(fx).filter(k=>{const [lane,bot]=k.split('|');return crypto.createHash('sha256').update(JSON.stringify(pm.buildRequest(lane,bot,pay[lane]))).digest('hex')!==fx[k];});
-    ok('a request without a guide is byte-identical to the fixture ('+Object.keys(fx).length+' lane x bot cases'+(bad.length?', differ: '+bad.join(','):'')+')',bad.length===0);
-    const q=pm.buildRequest('act','honeybee_mc',{obs:'x',guide:'GUIDE TEXT'}),q2=pm.buildRequest('mind','BunkerBrad',{obs:'x',why:'w',guide:'GUIDE'});
-    ok('with a guide: a third cached system block that replaces the overworld rules',q.system.length===3&&/^PUPPET PURGATORY \(you are in it now: these rules REPLACE the overworld SURVIVAL RULES/.test(q.system[2].text)&&q.system[2].cache_control.type==='ephemeral'&&/GUIDE TEXT$/.test(q.system[2].text));
-    ok('with a guide: the persona addendum rides in the persona block and the mind may pick ESCAPE',q.system[1].text.includes(pm.PERSONAS_PURG.honeybee_mc)&&q2.output_config.format.schema.properties.project.properties.kind.enum.includes('ESCAPE'));
-    ok('PERSONAS_PURG never mentions the arm, the Puppeteer, Felt Dan, the broom, the Strike, the elbow or the hand',Object.keys(pm.PERSONAS_PURG).length===3&&Object.values(pm.PERSONAS_PURG).every(t=>!SPOIL.test(t)));}
+  /* ===== 10. the offline side: no remote brain or API dependency ===== */
+  ok('the bots stay on the built-in offline brain after the local mock is removed',V.BRAIN.off===true&&!V.BRAIN.mock&&V.aiBadgeText().includes('offline autopilot'));
   /* ===== 11. the autopilot climbs the ladder with PRECIPES only (needs P2's recipes) ===== */
   if(p2){const res=await ladderRun();
     ok('autopilot: a bot reaches Wire Snips (Hot Plate and smelting included) within 20 game minutes ('+res.txt+')',res.snips);

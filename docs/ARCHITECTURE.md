@@ -239,7 +239,7 @@ Because everything shares one scope, the codebase runs on conventions instead of
   of an update or on an OG per-frame path: the node stubs lack them, and the deterministic suites (botsmoke, og_trace)
   would drift.
 - **Global facades the browser relies on**: `window.__vox` (tests and QA rigs), `window.storage` (saves),
-  `window.HR` (models), `window.__DINGLE_BRAIN` (where the brain is), `THREE`. QA rigs also set bare globals such as
+  `window.HR` (models), `THREE`. QA rigs also set bare globals such as
   `soundOn` and `AC` through the devtools protocol.
 
 ## 6. How each update hooks in
@@ -252,13 +252,13 @@ places it touches in the core are ordinary code you can grep for.
 
 Three bots (`AGENTS`: BunkerBrad, xx_lilcreepah_xx, honeybee_mc) with real survival rules. `a1_core` (agents, events,
 relationships), `a2_world`, `a3_nav` (pathfinding, `MinHeap`), `a4_body`, `a5_skills`, `a6_build`, `a7_combat`,
-`a8_mind` (talks to the brain server), `a9_ui` (chat, commands, tab list, player compass). Damage attribution goes through
+`a8_mind` (local autopilot), `a9_ui` (chat, commands, tab list, player compass). Damage attribution goes through
 `HIT_BY`, `ACTOR`, `HIT_HOW`.
 
 In the core: deaths and respawns (`agOnDanDeath`), pickups (`agTryPickup`), mob targeting and hurting (`agSees`,
 `agHurt`), the per-frame body tick (`agBodyTick`), chests (`agChestOpen`/`agChestClose`), saves (`agSnapshot`,
 `agRestore`, `agReset`), joining a new world (`agJoinAll`), dimensions (`agSyncFromBody`), the debug menu. Their minds
-live outside the game: the brain server in `brain/` ([BRAIN.md](BRAIN.md)). Without it they run on autopilot.
+inside the game: they use the built-in offline autopilot and never call a remote service.
 
 ### Texture packs (PART 54, `src/texpacks/`)
 

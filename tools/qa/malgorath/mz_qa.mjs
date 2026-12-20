@@ -7,7 +7,7 @@
 //   Chrome --headless=new --remote-debugging-port=9386 --mute-audio --enable-gpu --use-angle=metal ... about:blank
 //   node tools/qa/malgorath/mz_qa.mjs --port 9386 [--build dist/dinglecraft_v<VER>.html] --pack og|hr [--q 2] [--out dir]
 // MUTED: --mute-audio, vx_vox_settings {snd:0, mus:0, tp:'og'} before the page runs, soundOn=false + AC.suspend() on every evaluation,
-// rAF disabled from the first line (only __vox.frameStep moves the game), the brain URL on a dead port, tp:'og' restored at the end.
+// rAF disabled from the first line (only __vox.frameStep moves the game), tp:'og' restored at the end.
 import fs from 'fs';import path from 'path';import {execFileSync} from 'child_process';import {args,connect,ROOT,defaultBuild,gameVersion} from './m3_lib.mjs';
 const A=args(),PORT=+(A.port||9386),SRV=+(A.server||PORT+100),BUILD=A.build||defaultBuild();
 const PACK=A.pack==='hr'?'hr':'og',Q=A.q!=null?+A.q:2,PERF=A.perf!=='0';

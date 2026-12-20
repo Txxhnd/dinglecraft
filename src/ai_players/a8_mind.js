@@ -382,103 +382,36 @@ function agObs(a,why){
 }
 function agAgo(t){const s=Math.max(0,Math.round(AG_T-t));return s<90?s+'s':Math.round(s/60)+'m';}
 
-/* ----- the brain link: local server holds the key, page only sends JSON ----- */
-const BRAIN={ok:false,url:'http://127.0.0.1:8644',tok:null,mock:null,lat:0,err:'',needPair:false,
-  lastHealth:-99,calls:0,spent:0,fails:0,off:false,ver:null};
-function brainInit(){
-  try{
-    if(typeof window!=='undefined'&&window.__DINGLE_BRAIN){BRAIN.url=window.__DINGLE_BRAIN.url||'';BRAIN.tok=window.__DINGLE_BRAIN.token;}
-    else if(typeof localStorage!=='undefined'){const t=localStorage.getItem('vx_brainTok');if(t)BRAIN.tok=t;}
-  }catch(e){}
-}
-function brainFetch(path,opt,ms){
-  if(typeof fetch!=='function')return Promise.reject(new Error('no fetch'));
-  const ac=typeof AbortController!=='undefined'?new AbortController():null;
-  const tm=setTimeout(()=>{try{ac&&ac.abort();}catch(e){}},ms||20000);
-  return fetch(BRAIN.url+path,Object.assign({signal:ac?ac.signal:undefined},opt||{})).finally(()=>clearTimeout(tm));
-}
+/* ----- local-only minds: no remote service, key, or browser network access ----- */
+const BRAIN={ok:false,mock:null,lat:0,err:'offline build',needPair:false,
+  calls:0,spent:0,fails:0,off:true,checked:true};
 async function brainHealth(){
-  if(BRAIN.mock){BRAIN.ok=!BRAIN.off;return;}
-  if(BRAIN.healthBusy)return;
-  BRAIN.healthBusy=true;
-  try{
-    const r=await brainFetch('/health',{headers:BRAIN.tok?{'X-Dingle-Token':BRAIN.tok}:{}},3000);
-    const j=await r.json();
-    BRAIN.ver=j.version||null;BRAIN.found=!!j.ok;
-    const was=BRAIN.ok;
-    BRAIN.needPair=!!j.ok&&!j.authed;
-    BRAIN.ok=!!j.ok&&!!j.authed&&!!j.key&&!BRAIN.off;
-    BRAIN.noKey=!!j.ok&&!j.key;
-    BRAIN.err=j.key?'':'the server has no ANTHROPIC_API_KEY';
-    BRAIN.back=5;
-    if(BRAIN.ok&&!was){sysMsg('[AI] Brain server connected - the players are thinking for themselves.');BRAIN.fails=0;BRAIN.told=true;}
-    if(BRAIN.needPair&&!BRAIN.toldPair){BRAIN.toldPair=true;
-      sysMsg('[AI] Brain server found! Type /pair <code> (the code is shown in the server window) to connect.');}
-  }catch(e){
-    if(BRAIN.ok){sysMsg('[AI] Lost the brain server - players are on autopilot until it is back.');BRAIN.told=true;}
-    /* gone: whatever it said before (needs /pair, no key) no longer applies */
-    if(BRAIN.needPair){BRAIN.needPair=false;BRAIN.toldPair=false;}
-    BRAIN.noKey=false;
-    BRAIN.ok=false;BRAIN.found=false;BRAIN.back=Math.min(60,(BRAIN.back||5)*1.7);
-  }finally{BRAIN.healthBusy=false;BRAIN.checked=true;agBrainNotice();}
+  BRAIN.ok=!!BRAIN.mock&&!BRAIN.off;
+  BRAIN.checked=true;
+  agBrainNotice();
+  return BRAIN.ok;
 }
-/* "they aren't replying": say so, once, clearly - the players can't chat without the brain */
+/* "they aren't replying": the local autopilot has no chat model */
 function agOnlineNames(){const L=AGENTS.filter(a=>a.online).map(a=>a.name);return L.length>1?L.slice(0,-1).join(', ')+' and '+L[L.length-1]:L.join('');}
 function agBrainNotice(){
-  if(BRAIN.ok||BRAIN.mock||BRAIN.off||BRAIN.told||!AG_ACTIVE||!AGENTS.some(a=>a.online))return;
-  if(BRAIN.needPair)return;                 /* the /pair line already explains it */
+  if(BRAIN.ok||BRAIN.mock||BRAIN.told||!AG_ACTIVE||!AGENTS.some(a=>a.online))return;
   if(AG_T-(BRAIN.joinT||0)<2.5)return;      /* let the "joined the game" lines come first */
   BRAIN.told=true;BRAIN.nudgeT=AG_T;
-  if(BRAIN.found&&BRAIN.noKey)sysMsg('[AI] The brain server is running but '+BRAIN.err+', so '+agOnlineNames()+' are on autopilot and can\u2019t chat. Add the key to the server\u2019s .env and restart it.');
-  else sysMsg('[AI] The AI brain isn\u2019t running, so '+agOnlineNames()+' are on autopilot and can\u2019t chat. Double-click "Start AI Brain.command" in the game folder (or run npm run brain:launch) - it opens the game for you.');
+  sysMsg('[AI] '+agOnlineNames()+' are running on the built-in offline autopilot and can\u2019t chat.');
 }
 /* Dan talks while nobody can answer: a short reminder, at most every 45 s */
 function agBrainNudge(){
   if(BRAIN.ok||BRAIN.mock||!AG_ACTIVE||!AGENTS.some(a=>a.online))return false;
   if(BRAIN.nudgeT!=null&&AG_T-BRAIN.nudgeT<45)return false;
   BRAIN.nudgeT=AG_T;
-  sysMsg(BRAIN.off?'[AI] (AI brains are switched off - the players are on autopilot and can\u2019t chat. /brain on reconnects.)':
-    BRAIN.needPair?'[AI] (The players can\u2019t chat until you /pair with the brain server - the code is in its window.)':
-    BRAIN.found&&BRAIN.noKey?'[AI] (The brain server is running but has no ANTHROPIC_API_KEY - add it to the server\u2019s .env and restart it. Until then the players are on autopilot and can\u2019t chat.)':
-    '[AI] (The AI brain isn\u2019t running - the players are on autopilot and can\u2019t chat. Double-click "Start AI Brain.command".)');
+  sysMsg('[AI] (AI players use the built-in offline autopilot and can\u2019t chat.)');
   return true;
 }
 async function brainCall(lane,a,payload){
   const ep=AG_EPOCH;
-  if(BRAIN.mock){
-    try{const o=await Promise.resolve(BRAIN.mock(lane,a.name,payload));
-      if(ep!==AG_EPOCH)return {ok:false,stale:true};return o?{ok:true,out:o}:{ok:false};}catch(e){return {ok:false};}
-  }
-  if(!BRAIN.ok)return {ok:false};
-  const t0=performance.now();
-  BRAIN.calls++;
-  try{
-    const r=await brainFetch('/turn',{method:'POST',headers:{'Content-Type':'application/json','X-Dingle-Token':BRAIN.tok},
-      body:JSON.stringify({lane,bot:a.name,payload:PNAME!=='Dan'?Object.assign({},payload,{player:PNAME}):payload})},lane==='act'?30000:60000);
-    let j=await r.json();
-    if(j&&j.out&&PNAME!=='Dan')j=Object.assign({},j,{out:pnBack(j.out)});   /* the player's chosen name -> the internal 'Dan' */
-    const ms=performance.now()-t0;
-    BRAIN.lat=BRAIN.lat?BRAIN.lat*0.7+ms*0.3:ms;
-    if(typeof j.spent==='number')BRAIN.spent=j.spent;
-    if(r.status===401||r.status===403){BRAIN.ok=false;BRAIN.tok=null;BRAIN.needPair=true;BRAIN.toldPair=false;}
-    if(!j.ok){BRAIN.err=j.error||'error';BRAIN.fails++;if(j.paused)sysMsg('[AI] '+(j.error||'Brain paused'));}
-    else BRAIN.fails=0;
-    if(ep!==AG_EPOCH)return {ok:false,stale:true};
-    return j;
-  }catch(e){
-    BRAIN.fails++;BRAIN.err='no reply';
-    if(BRAIN.fails>=4){BRAIN.ok=false;}
-    return {ok:false};
-  }
-}
-async function brainPair(code){
-  try{
-    const r=await brainFetch('/pair',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:(''+code).trim()})},5000);
-    const j=await r.json();
-    if(j.ok&&j.token){BRAIN.tok=j.token;try{localStorage.setItem('vx_brainTok',j.token);}catch(e){}
-      sysMsg('[AI] Paired with the brain server.');BRAIN.needPair=false;brainHealth();}
-    else sysMsg('[AI] Pairing failed: '+(j.error||'wrong code'));
-  }catch(e){sysMsg('[AI] Could not reach the brain server on '+BRAIN.url);}
+  if(!BRAIN.mock||BRAIN.off)return {ok:false};
+  try{const o=await Promise.resolve(BRAIN.mock(lane,a.name,payload));
+    if(ep!==AG_EPOCH)return {ok:false,stale:true};return o?{ok:true,out:o}:{ok:false};}catch(e){return {ok:false};}
 }
 
 /* ----- scheduling: when each agent thinks ----- */
@@ -790,14 +723,11 @@ function agSkillTick(a,dt){
     a.q=[];agNeedTurn(a,'your last action failed');
   }else if(!a.q.length)agNeedTurn(a,'finished: '+label);
 }
-let _brainHT=0;
 function tickBots(dt){
   if(!AG_ACTIVE)return;
   AG_T+=dt;
   NAV_BUDGET=1200;
   tickTickets(dt);
-  _brainHT-=dt;
-  if(_brainHT<=0){_brainHT=BRAIN.ok?12:(BRAIN.back||5);brainHealth();}
   for(const a of AGENTS){
     if(!a.online)continue;
     if(a.dim!==DIM){agDropBody(a);continue;}
@@ -839,7 +769,6 @@ function agJoinAll(quiet){
   AG_ACTIVE=true;BRAIN.joinT=AG_T;
   if(DIM==='puppet')purgJoinIn();
   ownSeedFromEdits();
-  brainInit();
   if(P&&DIM!=='puppet'&&!P.inv.some(s=>s&&s.id===IT.PCOMPASS)&&!P._gotPC){P._gotPC=true;invAddTo(P.inv,{id:IT.PCOMPASS,count:1});redrawHotbar();}
 }
 function agLeaveAll(){
@@ -866,8 +795,8 @@ function agReset(){
   AGENTS.length=0;BOWN.clear();OWNC.clear();TICKETS.clear();TICKET_Q.length=0;DEFER.length=0;GRIEFQ.clear();
   AG_ACTIVE=false;AG_EPOCH++;CHAT.length=0;_chatDirty=true;OWN_SEEDED=false;_wspawn=null;_structCache=null;AG_T=0;
   FSHARE.clear();
-  /* a new world gets the brain-offline explanation again (AG_T restarts, so the 45 s limiter must too) */
-  BRAIN.told=false;BRAIN.nudgeT=null;BRAIN.toldPair=false;
+  /* a new world gets the offline explanation again (AG_T restarts, so the 45 s limiter must too) */
+  BRAIN.told=false;BRAIN.nudgeT=null;
 }
 function agRestore(d){
   const b=d&&d.bots;

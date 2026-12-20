@@ -3,7 +3,12 @@
    frozen core suite keep working, but players never see it. PATCH_LOG still feeds CHANGELOG.md (scripts/changelog.mjs)
    and the release tooling. Data-driven off GAME_VERSION so it can't drift from the shipped build. */
 const PATCH_LOG=[
- {v:GAME_VERSION,label:RELEASE_LABEL,title:'Replays',lines:[
+ {v:GAME_VERSION,label:RELEASE_LABEL,title:'Offline mode',lines:[
+    'AI players are now fully offline: their built-in autopilot needs no server, API key, account or internet connection.',
+    'Removed the retired brain server, pairing flow, API-key setup, prompt package and related CI and QA wiring.',
+    'The one-file game remains playable directly from disk, with local browser saves and local AI players.',
+  ]},
+ {v:'6.9',label:'Release 1.0',title:'Replays',lines:[
     'REPLAYS: the game keeps your last 30 seconds ready. Press F8 and it saves as an MP4 video, sound, records and paintings included. Turn it on or off in Settings.',
     'SCREENSHOTS: F2 saves a picture (PNG).',
     'First launch says hello: share your best moments on r/DanDingle.',
@@ -98,7 +103,7 @@ const PATCH_LOG=[
     'They play by EXACTLY your survival rules. They join a new world with nothing, punch trees, craft planks, sticks, a crafting table and a wooden pickaxe, mine stone for stone tools, dig for coal and iron, smelt ore in real furnaces, and build only with blocks they actually carried there. Tools and armour wear out and break, stone without a pickaxe gives nothing, they get hungry and only heal when fed, they can\u2019t reach through walls, and when they run out of cobble halfway up a wall they have to go and get more. Every torch, door, bed, chest and stick of TNT was mined, smelted or crafted the hard way, and nobody else\u2019s furnace or chest is a free shop (the one mercy: a filled Water Bucket never runs dry for them).',
     'They place every single block themselves, so their houses look exactly as good (or bad) as they manage. They fight mobs, set up homes, raid chests, light TNT and hold grudges. PvP and griefing are on for everyone, including against each other. Ask one to team up and it is genuinely their call. Declare war and they will remember.',
     'Press T (or Enter) to talk in server chat, / for commands: /msg &lt;player&gt; to whisper, /think &lt;player&gt; to read their mind, /bots to see who is online, /help for the rest. Hold TAB for the player list. New PLAYER COMPASS (you are handed one when they join; craft more from 4 iron around 1 gold): right-click to cycle through players, sneak + right-click to go back, and it points to them with the distance and height. honeybee_mc is also collecting nine NEW FLOWERS that now grow in different biomes.',
-    'Their minds run on Claude through a small local brain server (double-click "Start AI Brain.command" in the game folder - it opens the game for you). Without it they play on a simple survival autopilot and cannot chat; the game now says so in chat and shows an "AI players: autopilot" badge until the brain is connected (/brain shows the status). New worlds have them switched on; for older worlds use /bots join or the AI Players rule in the Debug Menu.',
+    'The AI players use a built-in survival autopilot with no online service or API key. They cannot chat, and the game shows an "AI players: offline autopilot" badge. New worlds have them switched on; for older worlds use /bots join or the AI Players rule in the Debug Menu.',
     'Fix: mouse look no longer randomly snaps sideways. Some browsers occasionally report one giant bogus mouse movement while the pointer is locked (especially right after closing chat); the game now ignores those spikes.',
   ]},
  {v:'5.8',title:'Slow-Mo Studio',lines:[

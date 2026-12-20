@@ -164,18 +164,8 @@ function chatSubmit(raw){
   }
   if(cmd==='r'){const a=agByName(_lastWhisperFrom);if(!a){sysMsg('Nobody has whispered to you');return;}
     const msg=parts.join(' ');if(!msg)return;chatPush({k:'whisper',from:'Dan',to:a.name,txt:msg});agHear('Dan',msg,a.name,true);agBrainNudge();return;}
-  if(cmd==='pair'){if(!parts[0]){sysMsg('Usage: /pair <code from the brain server window>');return;}brainPair(parts[0]);return;}
   if(cmd==='brain'){
-    const s=(parts[0]||'status').toLowerCase();
-    if(s==='off'){BRAIN.off=true;BRAIN.ok=false;AG_EPOCH++;for(const a of AGENTS){if(a.bs){a.bs.actFly=false;a.bs.mindFly=false;}if(a.bjob)a.bjob.inflight=false;}sysMsg('[AI] Brains off - players on autopilot.');return;}
-    if(s==='on'){BRAIN.off=false;BRAIN.back=5;brainHealth();sysMsg('[AI] Brains on (connecting...)');return;}
-    sysMsg('[AI] '+(BRAIN.ok?'connected':BRAIN.off?'switched off':BRAIN.needPair?'needs /pair':'not connected')+
-      ' | server '+BRAIN.url+' | calls '+BRAIN.calls+' | spent this session $'+(+BRAIN.spent||0).toFixed(3)+
-      ' | avg reply '+Math.round(BRAIN.lat)+'ms'+(BRAIN.err?' | last error: '+BRAIN.err:''));
-    if(!BRAIN.ok&&!BRAIN.mock)sysMsg(BRAIN.off?'[AI] The players are on autopilot and can\u2019t chat. /brain on reconnects.':
-      BRAIN.needPair?'[AI] The players are on autopilot until you /pair <code> (the code is in the brain server window).':
-      BRAIN.found&&BRAIN.noKey?'[AI] The brain server is running but has no ANTHROPIC_API_KEY: add it to the server\u2019s .env file and restart the server. Until then the players are on autopilot and can\u2019t chat.':
-      '[AI] The players are on autopilot and can\u2019t chat. Double-click "Start AI Brain.command" in the game folder (or run npm run brain:launch) - it opens the game for you.');
+    sysMsg('[AI] Offline autopilot only; no online brain is available.');
     return;
   }
   if(cmd==='bots'||cmd==='players'){
@@ -196,7 +186,7 @@ function chatSubmit(raw){
   if(cmd==='help'||cmd==='?'){
     sysMsg('Chat: T or Enter to talk, / for commands. Everyone on the server sees normal chat.');
     sysMsg('/msg <player> <text> (or /w) whisper | /r <text> reply | /think <player> read their mind');
-    sysMsg('/bots [join|leave] AI players | /brain [status|on|off] the AI link | /pair <code> connect to the brain server');
+    sysMsg('/bots [join|leave] AI players | /brain offline AI status');
     sysMsg('The AI players start with nothing and play by your survival rules: they chop, mine, craft, smelt and build only with what they gathered.');
     return;
   }
@@ -219,7 +209,7 @@ function renderTab(){
 }
 function agDebugStr(){
   if(!AG_ACTIVE)return '';
-  let s='\n— AI players ('+(BRAIN.ok?'brain online, $'+(+BRAIN.spent||0).toFixed(2):'autopilot')+') —';
+  let s='\n— AI players (offline autopilot) —';
   for(const a of AGENTS){if(!a.online)continue;
     const sk=a.rx?a.rx.k+'!':a.sk?a.sk.k+(a.sk.a.target?' '+a.sk.a.target:''):'idle';
     const th=a.thoughts.length?a.thoughts[a.thoughts.length-1].txt:'';
@@ -231,11 +221,7 @@ function agDebugStr(){
 let _aiBadge=null;
 function aiBadgeText(){
   if(!AG_ACTIVE||BRAIN.ok||!AGENTS.some(a=>a.online))return '';
-  if(BRAIN.off)return 'AI players: autopilot - brains switched off (/brain on)';
-  if(BRAIN.needPair)return 'AI players: autopilot - type /pair <code> to connect the brain';
-  if(BRAIN.found&&BRAIN.noKey)return 'AI players: autopilot - the brain server has no API key';
-  if(!BRAIN.checked)return 'AI players: looking for the brain...';
-  return 'AI players: autopilot - brain not running';
+  return 'AI players: offline autopilot';
 }
 function tickAiBadge(){
   const t=aiBadgeText();

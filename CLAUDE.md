@@ -18,9 +18,8 @@ original: no real characters, brands or trademarks in names, art or text (the IP
    `soundOn=false; if(AC)AC.suspend()` after every load. Never turn sound on. Verify audio offline only. Put `tp:'og'`
    back when done. Details: `docs/QA.md`.
 2. **Secrets.** Never read, print, copy, create or commit a `.env` file or any key. Secret scans report `path:line` and a
-   rule name, never a value. `brain/data/` never goes in git.
-3. **No paid API calls.** Never run `tools/art/fal.mjs` or any art driver, and never start the brain in real mode, with
-   any key, real or fake. The brain self-test (`npm run test:brain`) is free and fine.
+   rule name, never a value.
+3. **No paid API calls.** Never run `tools/art/fal.mjs` or any art driver.
 4. **Shipped versions are frozen.** If `GAME_VERSION` is in `tests/fixtures/shipped.json`, the build must reproduce it
    byte for byte. Bump first (`npm run bump`) for anything that changes output. Never overwrite a `dist/` html Dan may be
    playing; never modify a shipped html anywhere. "Release 1.0" is a public LABEL (`RELEASE_LABEL`), not a game version:
@@ -52,7 +51,6 @@ tests/          core/ (frozen quartet) lib/ (boot chain, paths.js) texpacks/ pur
                 ui/ repo/ fixtures/ gate.json
 tools/          art/ (packers, fal client: PAID) assets/ (unpack, repack) qa/ (muted browser rigs) hooks/ (git hooks)
                 scan_secrets.mjs scan_history.mjs grep-safe.sh lib/private_terms.cjs
-brain/          the AI players' local server (bring your own key)
 docs/           ARCHITECTURE BUILD TESTING QA ASSETS BRAIN RELEASING PARITY ROADMAP LEGACY LANDMINES
 build/ dist/ out/   gitignored outputs
 ```
@@ -162,8 +160,8 @@ every probe (grep `Probe` and `/*DBG*/`) before committing.
 ## 7. Browser QA
 
 Your own Chrome on your own port (`tools/qa/chrome.sh <port> [profile]`, prints the PID to kill), your own server on
-port+100 (`node scripts/serve.mjs --port <p>`, which sends no-store), the shared driver `tools/qa/lib/cdp.mjs` (mutes on
-every document, freezes rAF so `frameStep` does not stack loops, points the brain at a dead port). Quick check: `node
+  port+100 (`node scripts/serve.mjs --port <p>`, which sends no-store), the shared driver `tools/qa/lib/cdp.mjs` (mutes on
+  every document and freezes rAF so `frameStep` does not stack loops). Quick check: `node
 tools/qa/boot_check.mjs --launch --port <p>` (starts and stops its own Chrome and server). Verify WebGL2 first; built-in
 editor browser panes have none. Review frames as 5×6 contact sheets, not one image at a time. Put `tp:'og'` back at the
 end.
@@ -201,7 +199,6 @@ the engineering underneath is straight-faced. Keep both. `npm run changelog` tur
 | suites, gate, writing tests, flakes | `docs/TESTING.md` |
 | browser checks | `docs/QA.md` |
 | art and repacking | `docs/ASSETS.md` |
-| the AI brain | `docs/BRAIN.md`, `brain/README.md` |
 | version bumps and releases | `docs/RELEASING.md` |
 | where a pre-repository file went | `docs/LEGACY.md` |
 | what is planned | `docs/ROADMAP.md` |

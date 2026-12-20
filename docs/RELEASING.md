@@ -8,7 +8,6 @@
 - **One new file per release.** `dist/dinglecraft_v<X.Y>.html` is never overwritten: someone may be playing last
   night's build while the next one is cooking.
 - **Versions are two-part**, `X.Y` (6.3, 6.4, ... 7.0). There are no patch versions: a hotfix is the next minor version.
-  The brain only serves files named `dinglecraft_v<X>.<Y>.html`.
 - **Every version also has a public label** (`RELEASE_LABEL`, e.g. "Release 1.0" for game versions 6.5 to 6.9). Players
   and readers see the label; saves, migrations, file names and comparisons use the version. Consecutive versions may share
   a label (the cuts of one release); a label never comes back once a newer one has shipped. The full scheme is in
@@ -115,7 +114,6 @@ bigger UI and the new title menu), then 6.5 to 6.9 as Release 1.0. Tag both: `gi
 
 ## Where the new version gets played
 
-- The brain launcher serves the newest `dist/dinglecraft_v*.html` ([BRAIN.md](BRAIN.md)).
 - `npm run serve` serves `dist/` at `http://127.0.0.1:8643/`.
 - Or double-click the file.
 

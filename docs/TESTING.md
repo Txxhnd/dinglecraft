@@ -1,7 +1,7 @@
 # Testing
 
 DINGLECRAFT has 3,658 distinct automated checks in its game suites (Release 1.0, game 6.9; 3,656 at game 6.8, 3,667 at
-game 6.7, 3,512 at game 6.4, 3,291 at v6.3), plus 276 in the brain and tools self-tests, and no test framework. Every suite is a plain Node script that
+game 6.7, 3,512 at game 6.4, 3,291 at v6.3), plus the tool self-tests, and no test framework. Every suite is a plain Node script that
 boots the real built `game.js` against headless stubs (a fake DOM, canvas, WebGL, audio and storage), plays it, and
 prints `N passed, M failed`. Nothing touches the network and nothing makes a sound.
 
@@ -11,7 +11,6 @@ prints `N passed, M failed`. Nothing touches the network and nothing makes a sou
 npm run test:quick         # about 45 s: build, the repo checks, every static suite, test.js, the UI suites, one og_trace session
 npm test                   # about 11 min: build, every suite once
 npm run gate               # about 20 min: the release gate, smokes repeated (smoke.js x6, botsmoke.js x3, feature smokes x2)
-npm run test:brain         # the brain's self-test (needs `npm ci --prefix brain` once)
 ```
 
 `scripts/gate.mjs` reads `tests/gate.json` and:
@@ -51,7 +50,7 @@ Outputs (boss logs, speed-run records) go to `out/` (or `$DC_OUT_DIR`). Nothing 
 
 | group | suites | what they cover |
 |---|---|---|
-| repo | `tests/repo/r_build.js`, `r_gate.js`, and the Release 1.0 scans `r_ipscan.js`, `r_ipassets.js`, `r_other_ip.js`, `r_privacy.js` (below); steps: `changelog --check`, `tools/scan_selftest.mjs`, `tools/art/fal_selftest.mjs` (key variables unset, network blocked), `tools/scan_secrets.mjs`, and the brain self-test when `brain/node_modules` exists | the build contract, parity, order files, markers, version sites, guards, asset hashes, hygiene; every suite listed in `gate.json`; no banned name, removed image, other-IP leftover or personal data anywhere; the changelog is current; the scanners work and the would-be-committed files have no secrets or personal paths. Every suite and step except the brain self-test is also in the quick tier |
+| repo | `tests/repo/r_build.js`, `r_gate.js`, and the Release 1.0 scans `r_ipscan.js`, `r_ipassets.js`, `r_other_ip.js`, `r_privacy.js` (below); steps: `changelog --check`, `tools/scan_selftest.mjs`, `tools/art/fal_selftest.mjs` (key variables unset, network blocked), and `tools/scan_secrets.mjs` | the build contract, parity, order files, markers, version sites, guards, asset hashes, hygiene; every suite listed in `gate.json`; no banned name, removed image, other-IP leftover or personal data anywhere; the changelog is current; the scanners work and the would-be-committed files have no secrets or personal paths. Every suite and step is also in the quick tier |
 | core | `tests/core/test.js`, `smoke.js`, `botsmoke.js`; `tests/ui/u_scale.js`, `tests/ui/u_title.js` | the original game's logic (ids, tables), a full-simulation smoke of a real world, and the AI players (seeded, fake clock); the UI scale and the title menu (Release 1.0) |
 | texpacks | `t0_static`, `t0_smoke`, `tA_*`, `tB_*`, `tC_*`, and `t?_real` (against the bundled three.js r128) | the texture-pack contract, world and assets, light and post, the cast |
 | purgatory | `p_static`, `p2_static`, `p0`-`p4_smoke`, `p4_boss`, `p5_bots`, `p7_hr`, `p8_saves`, `p8_recast` | Puppet Purgatory, its headliners, the bots inside, its Hyperreal cast; old saves after the Release 1.0 recast, and the recast itself |
@@ -64,9 +63,9 @@ Per-suite check counts, before and after the move into this repo, are in [PARITY
 
 ### The frozen core quartet
 
-`tests/core/stubs.js`, `test.js`, `smoke.js` and `botsmoke.js` are byte-identical to the files the game was developed
-against for most of its history (one owner-made exception: in 6.8 `smoke.js` lost its Watcher check when the Watcher was
-removed; `tests/repo/r_gate.js` pins its new bytes). **Never edit them.** New behaviour gets new suites. If a new feature needs a THREE or DOM method the
+`tests/core/stubs.js`, `test.js` and `smoke.js` are byte-identical to the files the game was developed against for most of
+its history. `botsmoke.js` is pinned too, but v7.0 updates it to cover the offline-only AI contract. **Edit the core quartet
+only when the shipped contract changes.** New behaviour gets new suites. If a new feature needs a THREE or DOM method the
 stubs lack, add it in a feature stub (`tests/lib/stubs_X.js`, which only adds what is missing) or make the game code
 self-guard where it is cheap (`typeof x.f==='function'&&...`).
 
@@ -115,15 +114,13 @@ fires and that none of the Release 1.0 names matches it. Old names that the code
 ### Continuous integration
 
 `.github/workflows/ci.yml` runs on every push and pull request with a read-only token and no secrets: one job per gate
-group (`node scripts/gate.mjs --once --group <g>`, which builds with `--strict` first), the brain's self-test
-(`npm ci --prefix brain` then `node brain/selftest.mjs`, against a fake upstream), and the secrets and privacy scan
+group (`node scripts/gate.mjs --once --group <g>`, which builds with `--strict` first), plus the secrets and privacy scan
 (`node tools/scan_secrets.mjs`). The Release 1.0 scans above run in the `repo` job, and `u_scale.js` and `u_title.js` in the
 `core` job. CI does not run the history scan: contributors' commits keep their own identities and zones.
 
 ### Optional steps
 
-The gate runs these only when their inputs exist: the brain self-test (when `brain/node_modules` is installed), the
-source-art checks (when `DC_ART_SRC` points at the Hyperreal source art, see [ASSETS.md](ASSETS.md)), and the real-three
+The gate runs the source-art checks (when `DC_ART_SRC` points at the Hyperreal source art, see [ASSETS.md](ASSETS.md)) and the real-three
 suites (when `assets/vendor/three.r128.min.js` exists, which it does in every checkout since game 6.7).
 
 **The history scan** (`npm run scan:history`, `tools/scan_history.mjs`) is not a gate step: it judges the git history, which
@@ -159,7 +156,7 @@ boot.run(async () => {                              // when this resolves: "(k s
   multi-substep weirdness.
 - **Determinism:** pass a `seed`; use the fake clock (`clock:true`) unless real time is the point; use
   `boot.detClock(V)` for anything long and timing-sensitive (chunk meshing is budgeted by wall time).
-- **Never** touch the network (`fetch` throws, the brain points at a dead port), never turn sound on, and never print
+- **Never** touch the network, never turn sound on, and never print
   source text.
 - **Register** the suite in `tests/gate.json` with its repeat count and clock kind. `r_gate` fails if a suite file is not
   listed.

@@ -156,11 +156,10 @@ Grep for names with `tools/grep-safe.sh`.
 - **Nobody has heard his music or sound effects.** Verify offline (`m2_audio`) or with the parity rig in a muted browser.
 - A world that met him, opened in v6.2 or older, loses his state on the next autosave.
 
-## AI players (PART 53) and the brain
+## AI players (PART 53)
 
 - **Never run live bots early in a test**: they grief. Run them last, in their own area.
-- Point `window.__DINGLE_BRAIN` at a dead port in every browser rig. The brain spends real money.
-- The brain serves only files named `dinglecraft_v<X>.<Y>.html`: versions stay two-part.
+- AI players use the built-in offline autopilot; browser rigs do not need a service or API key.
 
 ## Tests and QA
 

@@ -1,6 +1,6 @@
 # DINGLECRAFT on Windows: plays the committed DINGLECRAFT.html from disk (file://, like a double-click) in headless Chrome and
 # Edge on a real Windows runner (tools/qa/windows_check.mjs: muted, software GPU), checks that the build reproduces the play
-# file byte for byte on Windows, and runs the hermetic brain selftest there. No secrets are used. Runs when the play file or
+# file byte for byte on Windows. No secrets are used. Runs when the play file or
 # the check changes, and on demand (Actions > windows > Run workflow). Screenshots are kept as run artifacts.
 name: windows
 
@@ -42,7 +42,7 @@ jobs:
           retention-days: 30
 
   build:
-    name: build + brain on Windows
+    name: build on Windows
     runs-on: windows-latest
     timeout-minutes: 20
     steps:
@@ -51,5 +51,3 @@ jobs:
         with:
           node-version: '22'
       - run: node tools/qa/windows_check.mjs --repro
-      - run: npm ci --prefix brain
-      - run: node brain/selftest.mjs

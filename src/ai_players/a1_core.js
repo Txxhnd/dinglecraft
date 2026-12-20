@@ -4,9 +4,7 @@
 /* ===================================================================== */
 /* Bodies are mobs (t:'mob', mt:'bot') so every weapon in the game already
    hits them; their real state lives in AGENTS (saved with the world). The
-   minds run on Claude through a local server (brain/dingle-brain.mjs) that
-   holds the API key — the page never sees a key. Without that server they
-   play on a simple built-in autopilot. */
+   minds run on a simple built-in autopilot with no network dependency. */
 const AG_ORDER=['BunkerBrad','xx_lilcreepah_xx','honeybee_mc'];
 const AG_DEF={
   BunkerBrad:{short:'brad',skin:0xd2a07a,shirt:0x56633a,pants:0x4b3a28,shoe:0x2a2a20,hat:'helmet',

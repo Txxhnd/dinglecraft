@@ -1,6 +1,6 @@
 // GAME_VERSION, RELEASE_LABEL and the places they are written (docs/RELEASING.md, "Versions and release labels").
 // GAME_VERSION is the internal, monotonic two-part number ('maj.min'): saves, migrations, version comparisons, the dist file
-// name and the brain (it only serves dinglecraft_vX.Y.html) use it. RELEASE_LABEL is the public name of that game version
+// name use it. RELEASE_LABEL is the public name of that game version
 // ('Release 1.0'): everything a player or reader sees (title screen, win screen, patch-notes heading, README, CHANGELOG).
 import fs from 'node:fs';
 import path from 'node:path';

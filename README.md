@@ -40,9 +40,8 @@ texture is inside it). Then either:
 - **double-click it** (it works straight from disk), or
 - **serve it:** `npm run serve`, then open the `dist/` link it prints (`http://127.0.0.1:8643/...`).
 
-Your worlds are saved in the browser, per site: the `file://` page, `http://127.0.0.1:8643` (`npm run serve`) and the
-brain's `http://127.0.0.1:8644` each have their own save list. Clearing your browsing data deletes them, so use Export
-World (pause menu) to keep a copy.
+Your worlds are saved locally in the browser. Clearing browsing data deletes them, so use Export World (pause menu) to
+keep a copy.
 
 **Controls** (the full list is in Help & Controls on the title screen): WASD to move, Space to jump, Shift to sneak,
 double-tap W or hold Ctrl to sprint, hold left mouse to mine or attack, right mouse to place, use or eat, 1-9 or the
@@ -51,27 +50,14 @@ F3 for the debug overlay. Settings → Texture pack switches between **OG** (16 
 Settings → UI Scale makes the whole interface bigger or smaller (Auto picks a size for your screen); the sliders set the
 field of view, mouse sensitivity and the sound and music volume.
 
-## AI players (bring your own Anthropic key)
+## AI players (offline)
 
 Three AI players can share your world: **BunkerBrad**, **xx_lilcreepah_xx** and **honeybee_mc**. They survive by your
-rules, hold grudges and chat. Their minds run on Claude through a small local server in `brain/`, using **your own**
-Anthropic API key. Without the brain they still play, on a simple autopilot, and cannot chat.
+rules and hold grudges using the built-in offline autopilot. They do not connect to online services or chat.
 
 0. Invite them: tick **AI Players** on Create New World (it is off by default), or right-click a saved world in Load
    World and turn the rule on. In a world, `/bots join` and `/bots leave` do the same.
-1. Copy `.env.example` to `.env` (in the repo root) and put your key after `ANTHROPIC_API_KEY=`.
-   `.env` is gitignored: never commit it, never paste it anywhere else.
-2. Start the brain:
-   - **macOS:** double-click `Start AI Brain.command`.
-   - **Any system:** `node brain/launch.mjs` (or `npm run brain:launch`).
-
-   Either one installs the brain's one dependency on first run, builds the game if `dist/` is empty, starts the brain
-   and opens the game at `http://127.0.0.1:8644/`. Keep that window open while you play.
-
-**It costs real money while it runs**: every bot decision is an API call (in our own sessions, roughly a few dollars an
-hour with all three bots). The brain prints a running total, logs spend locally in `brain/data/` (never committed), and
-stops spending the moment a file named `STOP` exists in `brain/`. Details: [docs/BRAIN.md](docs/BRAIN.md) and
-[brain/README.md](brain/README.md).
+There is no API key, server, or setup step. In a world, `/bots join` and `/bots leave` invite or remove them.
 
 ## Build
 
@@ -102,7 +88,6 @@ rebuilds that release's file byte for byte (`git checkout <tag> && npm run build
 | `npm run test:quick` | build + the repo checks + every static suite + the core logic suite + the UI suites + one og_trace session | about 45 s |
 | `npm test` | build + every suite once | about 11 min |
 | `npm run gate` | the release gate: every suite, smokes repeated to catch flakes | about 20 min |
-| `npm run test:brain` | the brain's self-test (fake upstream, no key, free; run `npm ci --prefix brain` once first) | about 8 s |
 
 Every suite is a plain Node script that boots the real game against stubs and prints `N passed, M failed`. There are
 no test frameworks and no network calls. How to write one: [docs/TESTING.md](docs/TESTING.md).
@@ -127,7 +112,6 @@ assets/              the title logo, title/ (the menu panorama), vendor/ (three.
 scripts/             build, serve, bump, release, gate, changelog (Node, no dependencies)
 tests/               every test suite, fixtures, and the repo's own checks
 tools/               art packers and art tools, muted browser QA rigs, the secrets scan
-brain/               the AI players' local server (bring your own key)
 docs/                how everything works (start with ARCHITECTURE.md)
 ```
 
@@ -144,7 +128,6 @@ ghosts and "the others" (a few rare, unsettling events). They are ordinary sourc
 | [docs/TESTING.md](docs/TESTING.md) | the suites, the gate, how to write a test, the rig field manual |
 | [docs/QA.md](docs/QA.md) | muted browser QA |
 | [docs/ASSETS.md](docs/ASSETS.md) | the packed art, where the source art lives, how to repack |
-| [docs/BRAIN.md](docs/BRAIN.md) | the AI brain: keys, cost, data, safety |
 | [docs/RELEASING.md](docs/RELEASING.md) | version bumps, patch notes, releases |
 | [docs/LANDMINES.md](docs/LANDMINES.md) | things that have bitten before |
 | [docs/PARITY.md](docs/PARITY.md) | the byte-for-byte proof of the move into this repo (historical), and the check you can run today |

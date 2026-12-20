@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Zero-dependency static server for the repo (npm run serve). Binds 127.0.0.1 only.
 //   node scripts/serve.mjs [--port N] [--root DIR]
-// Default port 8643 (the AI-player brain allows this game origin). Every response is Cache-Control: no-store, so Chrome
-// never serves a stale build. Refuses dot-paths (.env, .git, ...), brain/data, node_modules and anything outside the root.
+// Default port 8643. Every response is Cache-Control: no-store, so Chrome never serves a stale build. Refuses dot-paths
+// (.env, .git, ...), node_modules and anything outside the root.
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -23,7 +23,6 @@ const TYPES = {
 
 function refused(segs) {
   if (segs.some((s) => s.startsWith('.') || s === 'node_modules')) return true;
-  for (let i = 0; i + 1 < segs.length; i++) if (segs[i] === 'brain' && segs[i + 1] === 'data') return true;
   return false;
 }
 

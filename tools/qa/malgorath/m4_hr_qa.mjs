@@ -6,7 +6,7 @@
 // and in Hyperreal: Dan's eye at r 15 and r 22 on the stair side, a close-up of the head, a low shot up the body; then the lip; the
 // pack swap with him live; a death-glow sequence; the adds' bodies. JPEGs + summary.json + 5x6 contact sheets into --out.
 // MUTED: --mute-audio, vx_vox_settings {snd:0, mus:0, tp:'og'} before the page runs, soundOn=false + AC.suspend() on every evaluation,
-// rAF disabled from the first line (only __vox.frameStep moves the game), the brain URL on a dead port, tp:'og' restored at the end.
+// rAF disabled from the first line (only __vox.frameStep moves the game), tp:'og' restored at the end.
 import fs from 'fs';import {defaultBuild,gameVersion} from '../lib/paths.mjs';import path from 'path';import {fileURLToPath} from 'url';import {execFileSync} from 'child_process';
 const A=Object.fromEntries(process.argv.slice(2).reduce((m,a,i,arr)=>{if(a.startsWith('--'))m.push([a.slice(2),arr[i+1]&&!arr[i+1].startsWith('--')?arr[i+1]:'1']);return m;},[]));
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../../..')+'/';
@@ -45,7 +45,7 @@ await send('Runtime.enable');await send('Page.enable');await send('Network.enabl
 await send('Emulation.setDeviceMetricsOverride',{width:1280,height:720,deviceScaleFactor:1,mobile:false});
 await send('Page.addScriptToEvaluateOnNewDocument',{source:"try{const k='vx_vox_settings';let s={};try{s=JSON.parse(localStorage.getItem(k)||'{}')||{};}catch(e){}"+
   "s.snd=0;s.mus=0;s.tp='og';localStorage.setItem(k,JSON.stringify(s));}catch(e){}"+
-  "window.__DINGLE_BRAIN={url:'http://127.0.0.1:9',token:null};window.requestAnimationFrame=function(){return 0;};"});
+  "window.requestAnimationFrame=function(){return 0;};"});
 await send('Page.navigate',{url:`http://127.0.0.1:${SRV}/${BUILD}?b=${Date.now()}`});await boot();
 const I0=await ev("return {ver:__vox.GAME_VERSION,stubs:__vox.mgInfo().stubs,sound:soundOn,hr:typeof __vox.setPack==='function'}");
 check('v'+WANT+' loaded, sound off ('+JSON.stringify(I0)+')',I0.ver===WANT&&I0.sound===false&&I0.hr);

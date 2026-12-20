@@ -5,7 +5,7 @@
 //   node tools/qa/purgatory/play_session.mjs <build-url> <outDir> [port] [--no-bots] [--hr-every=N] [--shot-every=S] [--legs=a,b]
 // Your own muted headless Chrome (launch line in cdp_pg.mjs). Every load: vx_vox_settings snd:0 + tp:'og', soundOn=false,
 // AC.suspend(); requestAnimationFrame is a no-op (only __vox.frameStep moves the game); the brain URL points at a dead port,
-// so the page never contacts a brain server on this machine (the bots play on their autopilot). Sound is never turned on.
+// so the bots play on their autopilot. Sound is never turned on.
 import fs from 'fs';
 const A=process.argv.slice(2),pos=A.filter(a=>!a.startsWith('--')),opt=(k,d)=>{const a=A.find(x=>x.startsWith('--'+k+'='));return a?a.slice(k.length+3):d;};
 const url=pos[0],out=pos[1],port=+(pos[2]||9350),BOTS=!A.includes('--no-bots'),HREV=+opt('hr-every','4'),SHOTS=+opt('shot-every','45'),ONLY=opt('legs',''),PRE=opt('pre',''),STOP=opt('stop-after','');
@@ -22,7 +22,7 @@ await send('Runtime.enable');await send('Page.enable');
 await send('Network.enable');await send('Network.setCacheDisabled',{cacheDisabled:true});   /* SimpleHTTP sends no Cache-Control: never test a stale build or pilot */
 await send('Emulation.setDeviceMetricsOverride',{width:1280,height:720,deviceScaleFactor:1,mobile:false});
 await send('Page.addScriptToEvaluateOnNewDocument',{source:"try{const k='vx_vox_settings';let s={};try{s=JSON.parse(localStorage.getItem(k)||'{}')||{};}catch(e){}s.snd=0;s.tp='og';localStorage.setItem(k,JSON.stringify(s));}catch(e){}"+
-  "window.__DINGLE_BRAIN={url:'http://127.0.0.1:9',token:null};window.requestAnimationFrame=function(){return 0;};"+
+  "window.requestAnimationFrame=function(){return 0;};"+
   /* a seeded Math.random from the first line of the page: the session is reproducible */
   "(function(){let s="+(+opt('seed','1337')>>>0)+";Math.random=function(){s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};})();"});
 await send('Page.navigate',{url});

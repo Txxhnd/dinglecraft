@@ -2,7 +2,7 @@
 # grep-safe.sh <pattern> [path...]: `grep -rnI` over the repo that never reads a secret and skips the noise.
 # Skips: every .env file, tokens.json, *.jsonl and the local private-terms list (secrets and private data); build outputs
 # (build/ dist/ out/: copies of src/ megabytes wide), generated asset scripts, the og_trace golden fixtures (generated digests,
-# one long line each), node_modules, .git, brain/data and .art-ledger. Paths default to the repo root (output then
+# one long line each), node_modules, .git and .art-ledger. Paths default to the repo root (output then
 # repo-relative). Extra grep flags: GREP_FLAGS="-i -l" tools/grep-safe.sh x
 # Use this instead of a raw recursive grep anywhere in the repo.
 set -u

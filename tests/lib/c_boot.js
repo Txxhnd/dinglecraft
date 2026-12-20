@@ -31,7 +31,7 @@ function studio(V,step,o){o=o||{};if(!o.keep){V.startNewWorld(o.name||'crtest',S
   step(5);return {x,y,z};}
 function works(V){const W=V.getCR().CRW;return Object.keys(W).map(k=>({n:+k,id:V.crItemId(+k),rec:W[k]}));}
 function invIds(V){return V.P.inv.filter(Boolean).map(s=>s.id);}
-/* no network, ever: the game's brain client would otherwise talk to Dan's brain server on 127.0.0.1:8644 when bots join */
+/* no network, ever: browser-game suites stay hermetic */
 function noNet(){global.fetch=async()=>{throw new Error('no network in the creativity suites');};}
 function boot(o){noNet();const V=pg(o||{});noNet();
   if(V&&V.BRAIN){V.setBrainMock(null);Object.assign(V.BRAIN,{mock:null,ok:false,off:true});}

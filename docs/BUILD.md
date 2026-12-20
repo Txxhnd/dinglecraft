@@ -108,7 +108,7 @@ reproducible: its md5 is recorded in `tests/fixtures/shipped.json` and checked b
 
 | script | what |
 |---|---|
-| `npm run serve` (`scripts/serve.mjs [--port N] [--root DIR]`) | a static server on `127.0.0.1:8643` with `Cache-Control: no-store` (no stale builds). It refuses dot-paths such as `.env` and `.git`, `brain/data`, `node_modules` and anything outside the root |
+| `npm run serve` (`scripts/serve.mjs [--port N] [--root DIR]`) | a dev-only static server on `127.0.0.1:8643` with `Cache-Control: no-store` (the game itself remains playable from `file://`) |
 | `npm run bump -- X.Y "Title"` (`scripts/bump.mjs`) | changes the version everywhere at once ([RELEASING.md](RELEASING.md)) |
 | `npm run release` (`scripts/release.mjs`) | records a release after a green gate ([RELEASING.md](RELEASING.md)) |
 | `npm run changelog` (`scripts/changelog.mjs [--check]`) | regenerates `CHANGELOG.md` from the patch notes (`PATCH_LOG`) |

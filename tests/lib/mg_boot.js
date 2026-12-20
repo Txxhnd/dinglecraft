@@ -1,5 +1,5 @@
 /* mg_boot.js (lead): boots the spliced game headless for the Malgorath suites (c_boot semantics: hr_boot + the firstChild DOM stub
-   extension, one boot per process, $DC_BUILD/game.js, no network, the bot brain switched off) plus Malgorath helpers.
+   extension, one boot per process, $DC_BUILD/game.js, no network, offline bots) plus Malgorath helpers.
    const boot=require('./mg_boot.js');const V=boot({seed:1337});     // V = window.__vox
    boot.ok/skip/run/done/stepper/settle/purge as pg_boot             // prints "(k skipped: ...)" then "N passed, M failed"
    boot.mgStubbed('2')     -> true while Malgorath package 2 is on its stub (V.mgInfo().stubs)

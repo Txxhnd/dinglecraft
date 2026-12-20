@@ -30,7 +30,6 @@ was cut straight out of them, so every build-time hook was already folded in.
 | the purgatory pilot (`speedrun`, `pilot`, `nav`, `route`, `boss_scripts`) | `tests/pilot/` (they are test code) |
 | each update's browser QA rigs and the in-page texture-pack test scripts | `tools/qa/` |
 | the art tools of each update | `tools/art/` and `tools/assets/` |
-| `brain/`, `Start AI Brain.command` | `brain/`, `Start AI Brain.command` (the key comes from the repo's `.env`; the game is served from `dist/`) |
 | the old project guide | `CLAUDE.md` and `docs/` (rewritten for the repo) |
 
 ## Retired with the splice pipeline
@@ -42,7 +41,7 @@ identity checks that rebuilt older versions, and the three og_trace parity sessi
 [PARITY.md](PARITY.md).
 
 Not brought over either: build outputs, QA output folders and review sheets, source PNGs and raw generator outputs (see
-[ASSETS.md](ASSETS.md)), `brain/data/` and `brain/node_modules/`, and the shipped html files.
+[ASSETS.md](ASSETS.md)), and the shipped html files.
 
 ## Documents not published
 

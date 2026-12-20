@@ -15,7 +15,7 @@
 // Prints "name: <last line>" per run, like the legacy gate.sh. On a failure: the FAIL/CRASH/Error/first-divergence lines (<= 40),
 // then "GATE FAILED at <name>". Only a FULL green gate (no --once/--tier/--group/--only) writes out/gate_last.json, which
 // scripts/release.mjs requires ({html_md5, version, counts, total, suites_total, steps_total, executed, seconds, date}); a failed
-// full gate deletes it. total = suites_total (the game suites under tests/) + steps_total (brain/scan/fal self-tests).
+// full gate deletes it. total = suites_total (the game suites under tests/) + steps_total (scan/fal self-tests).
 // Never prints source text: suites print check names (and file:line for scan hits), never source or the og_trace fixtures.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -144,7 +144,7 @@ const finish = () => {
   const total = Object.values(counts).reduce((a, c) => a + (c.passed || 0), 0);
   const executed = Object.values(counts).reduce((a, c) => a + (c.passed || 0) * c.runs, 0);
   // total = every distinct check; suites_total = the game suites only (tests/**, the docs/PARITY.md "one pass" figure);
-  // steps_total = the tool steps that print counts (brain selftest, scan/fal self-tests)
+  // steps_total = the tool steps that print counts (scan/fal self-tests)
   const isStep = new Set((G.steps || []).map((s) => s.name));
   const suites_total = Object.entries(counts).filter(([n]) => !isStep.has(n)).reduce((a, [, c]) => a + (c.passed || 0), 0);
   const rec = { html_md5: info.html.md5, version: info.version, mode: FULL ? 'full' : ONCE ? 'once' : TIER ? 'tier:' + TIER : 'partial', green: failed === 0,
