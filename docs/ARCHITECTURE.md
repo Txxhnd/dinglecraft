@@ -307,13 +307,22 @@ In the core: atlas tiles (`crTiles`), meshing (`crMesh`), right-click and placem
 `crOnPlace`), keyboard (`crKey`, `crOn` in `modalOpen`), drops that never despawn (`crKeepDrop`), death scatter
 (`crScatter`, `crOrphan`), saves (`crSaveFields`, `crLoad`, `crReset`), and the `CRREG` registry.
 
-Replays and screenshots (`features/replay.js`, game 6.9, bundled right after `part50.js`): `recFrame` runs
-once per rendered frame (p07h, right after the render), copies the canvas into a 2D canvas at up to 720p and feeds
-WebCodecs (`VideoEncoder`, H.264, a key frame a second), keeping the last 30 s (`RP.ch`). The sound is tapped after the
-volume buses (`AC.__sfx`, `AC.__mus`) by an AudioWorklet loaded from a `data:` URL (a `file://` page cannot load one from
-`blob:`), laid down gaplessly by sample index (`rpPcm`). F8 (`rpSave`) encodes the audio (AAC) and packs an MP4 with the
-built-in muxer `rpMux`; F2 (`rpShotNow`) saves a PNG. Settings `s_replay`, the one-time intro `#rpintro`
-(`html/dom/replay.html`, `rpIntro`), storage key `vox_replay`.
+Advanced Photo Mode (`features/photomode.js`, replacing the removed `features/replay.js` H.264/PCM recorder and
+`html/dom/replay.html`): zero background overhead when `!photoOpen`. Opening via `F2` (rebindable via `KEYBINDS.photo`)
+or `#p_photo` pauses the simulation, saves player camera/FOV/`camMode`/`timeOfDay`/`pMesh.visible`/`paused`, mounts
+`#photo_ovl` (`html/dom/photomode.html`), and drives free-cam flight, Dutch roll, FOV zoom, non-destructive time-of-day
+preview, CSS composition grids, aspect-ratio crop (`photoCropRect`), and 2D-canvas-baked color grading / vignette /
+coordinate stamp for `1×`/`2×` PNG, WebP, or clipboard export. Closing restores the exact pre-photo state.
+
+Laptop optimization & idle render skipping: `GFX_PRESETS.laptop` (`rd:5`, `res:0.75`, `shq:0`, `ao:1`, `tlit:2`,
+`fog:1`, `cld:1`, `wth:0`, `wat:0`, `veg:false`, `sh:false`, `aa:0`, `fps:45`, `msaa:0`) is auto-selected on first launch
+in real browsers when `isLowPowerGPU()` matches (`p32_settings_panel.js`, `p27_debug_gamerules_settings.js`). `boot()`
+creates the WebGL context with `powerPreference: 'low-power'` and saved `msaa`. `frame()` skips `document.hidden`,
+`renderFrame()` skips redundant paused renders (`_pausedRendered`), `tbgLoop()` caps the title panorama to 30 fps,
+`updateChunks()` uses a `5 ms` budget / `RD+1` unload margin in `laptop`/`fast`, clouds throttle `InstancedMesh` uploads
+to ~20 Hz, `updateTorchLights()` exits early when `maxTL<=0` (24-frame cache refresh), `drawRing()` skips clean frames,
+and `updateEntities()` tightens the 4× mob LOD threshold in `laptop` mode. The `r/DanDingle` subreddit button (`#t_reddit`)
+was removed from `html/dom/title.html` and `src/ui/p07g_title.js`.
 
 ### The Malgorath Update (PART 57, `src/malgorath/`, plus `src/malgorath/hr/`)
 

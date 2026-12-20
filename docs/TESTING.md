@@ -10,7 +10,7 @@ prints `N passed, M failed`. Nothing touches the network and nothing makes a sou
 ```
 npm run build:compat       # ~2 s: offline build, sync DINGLECRAFT.html, compat audit, typecheck, and regression.mjs
 npm run typecheck          # <1 s: JSDoc @ts-check + syntax validation on src/esm/*.mjs and scripts
-npm run test:regression    # ~1 s: native ESM tests, real Three.js r128 geometry/rendering checks, save/UX/graphics/offline checks
+npm run test:regression    # ~1 s: native ESM tests, real Three.js r128 geometry/rendering checks, save/UX/graphics/AI/laptop/Photo Mode/offline checks
 node --expose-gc tools/bench.mjs --compare <baseline.json>  # ~3 s: CPU/meshing/streaming/mob-LOD/GPU-leak benchmark
 npm run test:quick         # about 45 s: build, the repo checks, every static suite, test.js, the UI suites, one og_trace session
 npm test                   # about 11 min: build, every suite once

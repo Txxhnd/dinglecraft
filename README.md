@@ -46,14 +46,21 @@ and **Export / drag-and-drop Import (`.vxw.json`)**.
 **Controls & Settings** (accessible from both the main menu and pause menu):
 - **Keyboard & Mouse:** WASD move, Space jump, Shift sneak, Ctrl / double-tap W sprint, Left-click mine/attack,
   Right-click place/use, 1–9 / wheel hotbar, E inventory (hover tooltips, 1–9 hotbar swap, double-click stack collect,
-  right-click drag distribute), Q drop, F camera, T/Enter chat, Esc pause, F3 debug overlay. All 13 primary actions can
-  be rebound in **Settings → Controls**, with **Invert Y-Axis**, **Camera Smoothing**, and **Toggle Sneak**.
+  right-click drag distribute), Q drop, F camera, F2 Photo Mode, T/Enter chat, Esc pause, F3 debug overlay. All 14 primary
+  actions can be rebound in **Settings → Controls**, with **Invert Y-Axis**, **Camera Smoothing**, and **Toggle Sneak**.
 - **Touch & Gamepad:** Virtual joystick with auto-sprint, dedicated **MINE** / **USE** buttons, **Touch UI: Auto / On / Off**,
   and standard **Gamepad API** controller support.
-- **Graphics:** Quality presets (**Fast / Balanced / Fancy / Custom**), UI Scale (`Auto`, `75%`–`200%`), Resolution Scale
-  (`50%`–`100%`), Render Distance (`2`–`32`), FOV, Brightness, FPS Cap (`Unlimited / 60 / 30`), Shadow Quality
-  (`Off / Low / Med / High`), Ambient Occlusion (`Off / Classic / Strong`), Dynamic Torch Lights, Fog, Clouds, Weather
-  Particles, Water Quality, Veg Sway, Shaders, and FXAA.
+- **Graphics:** Quality presets (**Laptop / Fast / Balanced / Fancy / Custom** — `Laptop` is auto-selected on first launch
+  for integrated/low-power GPUs), UI Scale (`Auto`, `75%`–`200%`), Resolution Scale (`50%`–`100%`), Render Distance
+  (`2`–`32`), FOV, Brightness, FPS Cap (`Unlimited / 60 / 45 / 30`), Shadow Quality (`Off / Low / Med / High`), Ambient
+  Occlusion (`Off / Classic / Strong`), Dynamic Torch Lights, Fog, Clouds, Weather Particles, Water Quality, Veg Sway,
+  Shaders, FXAA, and Hardware MSAA (reload). Paused/hidden frames and idle title panorama updates are throttled/skipped to
+  keep laptops cool and quiet.
+- **Advanced Photo Mode (`F2` / Pause → Photo Mode):** Zero background overhead when closed. Includes free-cam flight
+  (`WASD`, `Space`/`Shift`, drag look, scroll FOV), Dutch roll, non-destructive Time of Day preview, player body toggle,
+  aspect ratio crop (`Full`, `16:9`, `4:3`, `1:1`, `9:16`, `21:9`), composition grids, 2D-canvas color filter presets +
+  grading sliders, `H` hide UI, optional coordinate stamp, and `1×`/`2×` **Save PNG**, **Save WebP**, or **Copy**.
+  *(Background video replays and the `r/DanDingle` subreddit button were removed in this fork.)*
 - **Accessibility & HUD:** High-Contrast UI, Reduced Motion (auto-detects `prefers-reduced-motion`), Larger HUD Text,
   Crosshair Size, and an optional **Performance Monitor** (`Off / FPS / Detailed`).
 
