@@ -1077,6 +1077,458 @@ const DAY_LEN = 600;      // seconds per full day
 const GRAV = 24;
 const REACH = 5;
 
+/* ---- ES MODULES BUNDLE (src/esm/*.mjs) ---- */
+const DC_MOD=(function(){
+/* esm/errors.mjs */
+// @ts-check
+/**
+ * @typedef {{ ts: number, scope: string, message: string, stack?: string }} ErrorEntry
+ * @typedef {{ notify?: (msg: string) => void, maxLog?: number, toastCooldownMs?: number }} ErrorHandlerOpts
+ */
+
+/**
+ * Create a centralized error handler with ring-buffer logging, throttled user notifications,
+ * safe call wrappers, and browser global error guards.
+ * @param {ErrorHandlerOpts} [opts]
+ */
+function createErrorHandler(opts = {}) {
+  const maxLog = opts.maxLog || 50;
+  const toastCooldownMs = opts.toastCooldownMs || 4000;
+  /** @type {ErrorEntry[]} */
+  const log = [];
+  /** @type {Map<string, number>} */
+  const lastToast = new Map();
+  let installed = false;
+
+  /**
+   * @param {string} scope
+   * @param {unknown} err
+   * @param {{ userMessage?: string, silent?: boolean }} [extra]
+   * @returns {ErrorEntry}
+   */
+  function report(scope, err, extra = {}) {
+    const message = err instanceof Error ? err.message : String(err ?? 'Unknown error');
+    const stack = err instanceof Error ? err.stack : undefined;
+    /** @type {ErrorEntry} */
+    const entry = { ts: Date.now(), scope, message, stack };
+    log.push(entry);
+    if (log.length > maxLog) log.shift();
+    if (!extra.silent && typeof opts.notify === 'function') {
+      const now = entry.ts;
+      const prev = lastToast.get(scope) || 0;
+      if (now - prev >= toastCooldownMs) {
+        lastToast.set(scope, now);
+        try {
+          opts.notify(extra.userMessage || `[${scope}] ${message}`);
+        } catch (_) {}
+      }
+    }
+    return entry;
+  }
+
+  /**
+   * Run a function safely, reporting any thrown error and returning fallback.
+   * @template T
+   * @param {string} scope
+   * @param {() => T} fn
+   * @param {T} [fallback]
+   * @param {{ userMessage?: string, silent?: boolean }} [extra]
+   * @returns {T | undefined}
+   */
+  function safeCall(scope, fn, fallback, extra) {
+    try {
+      return fn();
+    } catch (err) {
+      report(scope, err, extra);
+      return fallback;
+    }
+  }
+
+  /**
+   * Install window-level error and unhandledrejection guards once.
+   */
+  function installGlobalGuards() {
+    if (installed || typeof globalThis === 'undefined' || typeof globalThis.addEventListener !== 'function') return;
+    installed = true;
+    globalThis.addEventListener('error', (ev) => {
+      report('runtime', ev.error || ev.message || 'Unhandled error', { silent: true });
+    });
+    globalThis.addEventListener('unhandledrejection', (ev) => {
+      report('promise', ev.reason || 'Unhandled promise rejection', { silent: true });
+    });
+  }
+
+  /** @returns {ErrorEntry[]} */
+  function getLog() {
+    return log.slice();
+  }
+
+  function clear() {
+    log.length = 0;
+    lastToast.clear();
+  }
+
+  return { report, safeCall, installGlobalGuards, getLog, clear };
+}
+/* esm/resources.mjs */
+// @ts-check
+/**
+ * @typedef {{ dispose?: () => void }} Disposable
+ * @typedef {'geo' | 'mat' | 'tex' | 'canvas' | 'other'} ResourceBucket
+ */
+
+/**
+ * Centralized GPU and procedural resource registry.
+ * Deduplicates shared assets by (bucket, key) and tracks per-world transient disposables.
+ */
+function createResourceManager() {
+  /** @type {Record<ResourceBucket, Map<string, any>>} */
+  const buckets = {
+    geo: new Map(),
+    mat: new Map(),
+    tex: new Map(),
+    canvas: new Map(),
+    other: new Map(),
+  };
+  /** @type {Set<Disposable>} */
+  const transient = new Set();
+  let disposedCount = 0;
+
+  /**
+   * Get or lazily construct a shared resource in the given bucket.
+   * @template T
+   * @param {ResourceBucket} bucket
+   * @param {string} key
+   * @param {() => T} factory
+   * @returns {T}
+   */
+  function getOrCreate(bucket, key, factory) {
+    const map = buckets[bucket] || buckets.other;
+    if (map.has(key)) return map.get(key);
+    const value = factory();
+    map.set(key, value);
+    return value;
+  }
+
+  /**
+   * Register a per-world transient disposable to be cleaned up on world reset.
+   * @template {Disposable} T
+   * @param {T} obj
+   * @returns {T}
+   */
+  function trackTransient(obj) {
+    if (obj && typeof obj.dispose === 'function') transient.add(obj);
+    return obj;
+  }
+
+  /**
+   * Dispose all tracked transient resources (e.g. on world reset).
+   * @returns {number}
+   */
+  function disposeTransient() {
+    let n = 0;
+    for (const obj of transient) {
+      try {
+        if (obj && typeof obj.dispose === 'function') {
+          obj.dispose();
+          n++;
+          disposedCount++;
+        }
+      } catch (_) {}
+    }
+    transient.clear();
+    return n;
+  }
+
+  /**
+   * Safely dispose a material list, skipping any shared materials.
+   * @param {Array<Disposable | null | undefined> | null | undefined} mats
+   * @param {Set<unknown>} [shared]
+   * @returns {number}
+   */
+  function disposeMaterials(mats, shared) {
+    if (!mats || !mats.length) return 0;
+    let n = 0;
+    /** @type {Set<unknown>} */
+    const seen = new Set();
+    for (let i = 0; i < mats.length; i++) {
+      const m = mats[i];
+      if (!m || seen.has(m) || (shared && shared.has(m))) continue;
+      seen.add(m);
+      if (typeof m.dispose === 'function') {
+        try {
+          m.dispose();
+          n++;
+          disposedCount++;
+        } catch (_) {}
+      }
+    }
+    return n;
+  }
+
+  /** @returns {{ geo: number, mat: number, tex: number, canvas: number, other: number, transient: number, disposed: number }} */
+  function stats() {
+    return {
+      geo: buckets.geo.size,
+      mat: buckets.mat.size,
+      tex: buckets.tex.size,
+      canvas: buckets.canvas.size,
+      other: buckets.other.size,
+      transient: transient.size,
+      disposed: disposedCount,
+    };
+  }
+
+  return { getOrCreate, trackTransient, disposeTransient, disposeMaterials, stats };
+}
+/* esm/entities.mjs */
+// @ts-check
+/**
+ * @typedef {{ t: string, dead?: boolean, _eid?: number, mesh?: any, mats?: any[] | null, hrM?: any, pdisp?: any }} EntityRecord
+ * @typedef {{ onSpawn?: (e: EntityRecord) => void, onRemove?: (e: EntityRecord) => void }} EntityHooks
+ */
+
+/**
+ * Centralized entity lifecycle manager with monotonic IDs, deferred pruning,
+ * safe material disposal, and type statistics.
+ * @param {EntityHooks} [hooks]
+ */
+function createEntityManager(hooks = {}) {
+  let nextId = 1;
+  let spawnedTotal = 0;
+  let removedTotal = 0;
+
+  /**
+   * Stamp an entity with a unique monotonic lifecycle ID and push to list.
+   * @template {EntityRecord} T
+   * @param {EntityRecord[]} list
+   * @param {T} ent
+   * @returns {T}
+   */
+  function register(list, ent) {
+    if (!ent._eid) ent._eid = nextId++;
+    list.push(ent);
+    spawnedTotal++;
+    if (typeof hooks.onSpawn === 'function') {
+      try { hooks.onSpawn(ent); } catch (_) {}
+    }
+    return ent;
+  }
+
+  /**
+   * Mark an entity dead and run removal cleanup once (idempotent).
+   * @param {EntityRecord} ent
+   * @param {(e: EntityRecord) => void} [cleanup]
+   * @returns {boolean}
+   */
+  function markDead(ent, cleanup) {
+    if (!ent || ent.dead) return false;
+    ent.dead = true;
+    removedTotal++;
+    if (typeof cleanup === 'function') cleanup(ent);
+    if (typeof hooks.onRemove === 'function') {
+      try { hooks.onRemove(ent); } catch (_) {}
+    }
+    return true;
+  }
+
+  /**
+   * Compact dead entities out of the active list in-place.
+   * @param {EntityRecord[]} list
+   * @returns {number}
+   */
+  function prune(list) {
+    let removed = 0;
+    let w = 0;
+    for (let r = 0; r < list.length; r++) {
+      if (list[r].dead) {
+        removed++;
+      } else {
+        if (w !== r) list[w] = list[r];
+        w++;
+      }
+    }
+    if (removed > 0) list.length = w;
+    return removed;
+  }
+
+  /**
+   * Count live entities grouped by type (`ent.t`).
+   * @param {EntityRecord[]} list
+   * @returns {Record<string, number>}
+   */
+  function countByType(list) {
+    /** @type {Record<string, number>} */
+    const out = {};
+    for (let i = 0; i < list.length; i++) {
+      const e = list[i];
+      if (!e || e.dead) continue;
+      out[e.t] = (out[e.t] || 0) + 1;
+    }
+    return out;
+  }
+
+  /** @returns {{ nextId: number, spawnedTotal: number, removedTotal: number }} */
+  function stats() {
+    return { nextId, spawnedTotal, removedTotal };
+  }
+
+  return { register, markDead, prune, countByType, stats };
+}
+/* esm/state.mjs */
+// @ts-check
+/**
+ * @typedef {{
+ *   getPlaying?: () => boolean,
+ *   getPaused?: () => boolean,
+ *   getDim?: () => string,
+ *   getSeed?: () => number,
+ *   getWorldName?: () => string,
+ *   getChunkCount?: () => number,
+ *   getEntityCount?: () => number
+ * }} StateBindings
+ */
+
+/**
+ * Structured read-only game state facade reducing direct global coupling
+ * for new ES modules, HUD monitors, and automated tests.
+ * @param {StateBindings} [initial]
+ */
+function createGameState(initial = {}) {
+  /** @type {StateBindings} */
+  let bindings = { ...initial };
+
+  /**
+   * Bind runtime getters from the core game once initialized.
+   * @param {StateBindings} next
+   */
+  function bind(next) {
+    bindings = { ...bindings, ...next };
+  }
+
+  /** @returns {{ playing: boolean, paused: boolean, dim: string, seed: number, worldName: string, chunks: number, entities: number }} */
+  function snapshot() {
+    return {
+      playing: !!(bindings.getPlaying && bindings.getPlaying()),
+      paused: !!(bindings.getPaused && bindings.getPaused()),
+      dim: (bindings.getDim && bindings.getDim()) || 'over',
+      seed: (bindings.getSeed && bindings.getSeed()) || 0,
+      worldName: (bindings.getWorldName && bindings.getWorldName()) || 'world',
+      chunks: (bindings.getChunkCount && bindings.getChunkCount()) || 0,
+      entities: (bindings.getEntityCount && bindings.getEntityCount()) || 0,
+    };
+  }
+
+  return { bind, snapshot };
+}
+/* esm/loop.mjs */
+// @ts-check
+/**
+ * @typedef {{
+ *   simulate: (dt: number) => void,
+ *   render: (dt: number) => void,
+ *   onError?: (phase: 'simulate' | 'render', err: unknown) => void,
+ *   maxDt?: number
+ * }} FrameLoopOpts
+ */
+
+/**
+ * Decoupled frame loop orchestrator separating simulation stepping from rendering.
+ * Both phases are independently callable for headless testing and isolated against crashes.
+ * @param {FrameLoopOpts} opts
+ */
+function createFrameLoop(opts) {
+  const maxDt = opts.maxDt || 0.05;
+  let lastT = 0;
+  let simTicks = 0;
+  let renderFrames = 0;
+
+  /**
+   * Compute clamped delta time from a rAF timestamp.
+   * @param {number} ts
+   * @param {number} [speed]
+   * @returns {number}
+   */
+  function computeDt(ts, speed = 1) {
+    const raw = lastT ? (ts - lastT) / 1000 : 0.016;
+    lastT = ts;
+    const clamped = raw > 0 ? (raw < maxDt ? raw : maxDt) : 0.016;
+    return clamped * speed;
+  }
+
+  /**
+   * Step simulation phase only (can run headless without WebGL).
+   * @param {number} dt
+   */
+  function stepSim(dt) {
+    try {
+      opts.simulate(dt);
+      simTicks++;
+    } catch (err) {
+      if (typeof opts.onError === 'function') opts.onError('simulate', err);
+      else throw err;
+    }
+  }
+
+  /**
+   * Run rendering/presentation phase only.
+   * @param {number} dt
+   */
+  function stepRender(dt) {
+    try {
+      opts.render(dt);
+      renderFrames++;
+    } catch (err) {
+      if (typeof opts.onError === 'function') opts.onError('render', err);
+      else throw err;
+    }
+  }
+
+  /**
+   * Execute one full frame: compute dt -> simulate -> render.
+   * @param {number} ts
+   * @param {number} [speed]
+   * @returns {number}
+   */
+  function tick(ts, speed = 1) {
+    const dt = computeDt(ts, speed);
+    stepSim(dt);
+    stepRender(dt);
+    return dt;
+  }
+
+  function resetClock() {
+    lastT = 0;
+  }
+
+  /** @returns {{ simTicks: number, renderFrames: number }} */
+  function stats() {
+    return { simTicks, renderFrames };
+  }
+
+  return { computeDt, stepSim, stepRender, tick, resetClock, stats };
+}
+/* esm/index.mjs */
+// @ts-check
+
+
+
+
+
+/**
+ * Create the modular Dinglecraft runtime container.
+ * @param {{ notify?: (msg: string) => void }} [opts]
+ */
+function createRuntime(opts = {}) {
+  const errors = createErrorHandler({ notify: opts.notify });
+  const resources = createResourceManager();
+  const entities = createEntityManager();
+  const state = createGameState();
+  return { errors, resources, entities, state, createFrameLoop };
+}
+return {createRuntime,createErrorHandler,createResourceManager,createEntityManager,createGameState,createFrameLoop};
+})();
+const DC_RT=DC_MOD.createRuntime({notify:function(m){if(typeof showToast==="function")showToast(m);}});
 /* ------------------------------ RNG / noise ------------------------- */
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 function h2(x,z,s){let h=Math.imul(x,374761393)^Math.imul(z,668265263)^Math.imul(s,962287633);h=Math.imul(h^h>>>13,1274126177);h^=h>>>16;return (h>>>0)/4294967296;}
@@ -2278,7 +2730,7 @@ function applyMesh(ch,bufs){
       if(b.vg)for(let i=0;i<b.vg.length&&i<b.vc;i++)vg[i]=b.vg[i];
       g.setAttribute('aVeg',new THREE.Float32BufferAttribute(vg,1));
     }
-    g.setIndex(b.ix);
+    g.setIndex(Array.isArray(b.ix)?b.ix:new THREE.BufferAttribute(b.ix,1));
     if(g.computeBoundingSphere)g.computeBoundingSphere();
     const m=new THREE.Mesh(g,mats[k]);
     if(shadowsOn()&&k!=='wat'){m.castShadow=true;m.receiveShadow=true;}
@@ -3285,23 +3737,32 @@ function fireBow(pow){
 /* PART 5 — entities: drops, falling blocks, arrows, TNT, particles, mobs */
 /* ===================================================================== */
 const entities=[];
-function removeEnt(e){
+function _cleanupEnt(e){
   if(e.pdisp)mpDispose(e);
-  e.dead=true;
   if(e.mesh){scene.remove(e.mesh);}
   if(e.mats&&e.mats.length){
-    const seen=new Set();
-    for(let i=0;i<e.mats.length;i++){
-      const m=e.mats[i];
-      if(!m||seen.has(m)||m===matOp||m===matCut||m===matWat)continue;
-      seen.add(m);
-      if(typeof m.dispose==='function')m.dispose();
+    if(typeof DC_RT!=='undefined'){
+      DC_RT.resources.disposeMaterials(e.mats,new Set([matOp,matCut,matWat]));
+    }else{
+      const seen=new Set();
+      for(let i=0;i<e.mats.length;i++){
+        const m=e.mats[i];
+        if(!m||seen.has(m)||m===matOp||m===matCut||m===matWat)continue;
+        seen.add(m);
+        if(typeof m.dispose==='function')m.dispose();
+      }
     }
     e.mats=null;
   }
   if(e.hrM){hrFree(e.hrM);e.hrM=null;}
 }
+function removeEnt(e){
+  if(!e)return;
+  if(typeof DC_RT!=='undefined'){DC_RT.entities.markDead(e,_cleanupEnt);return;}
+  e.dead=true;_cleanupEnt(e);
+}
 function pruneEnts(){
+  if(typeof DC_RT!=='undefined'){DC_RT.entities.prune(entities);return;}
   for(let i=entities.length-1;i>=0;i--)if(entities[i].dead)entities.splice(i,1);
 }
 
@@ -3355,8 +3816,9 @@ function spawnDrop(x,y,z,st,vx,vy,vz){
   else if(TP.hr&&HRW.on&&tpCubeDrop(st.id)){sp=new THREE.Mesh(mkCubeGeo(st.id,0.25),DEFS[st.id].bucket==='cut'?matCut:matOp);sp._hrCube=1;}
   else{sp=new THREE.Sprite(iconTex(st.id));sp.scale.set(0.42,0.42,0.42);}
   scene.add(sp);
-  entities.push({t:'drop',x,y,z,vx:vx||0,vy:vy||0,vz:vz||0,hw:0.12,h:0.24,
-    onGround:false,st:{id:st.id,count:st.count,dur:st.dur,...(st.mob?{mob:st.mob}:{}),...(st.ench?{ench:st.ench}:{})},age:0,mesh:sp,m3d:(tp3||wp3||sp._hrCube)?1:0,bob:Math.random()*6});
+  const drop={t:'drop',x,y,z,vx:vx||0,vy:vy||0,vz:vz||0,hw:0.12,h:0.24,
+    onGround:false,st:{id:st.id,count:st.count,dur:st.dur,...(st.mob?{mob:st.mob}:{}),...(st.ench?{ench:st.ench}:{})},age:0,mesh:sp,m3d:(tp3||wp3||sp._hrCube)?1:0,bob:Math.random()*6};
+  if(typeof DC_RT!=='undefined')DC_RT.entities.register(entities,drop);else entities.push(drop);
 }
 function updateDrop(e,dt){
   e.age+=dt;
@@ -6067,6 +6529,7 @@ function resetWorld(){
   hrClearCorpses();
   for(const e of entities)removeEnt(e);
   entities.length=0;
+  if(typeof DC_RT!=='undefined')DC_RT.resources.disposeTransient();
   disasterHardReset();
   MINE.active=false;MINE.prog=0;cursorStack=null;hurtFlash=0;
 }
@@ -6241,6 +6704,7 @@ async function saveToStorage(name,quiet){
     else if(!r)showToast('Autosave failed — Export World to back up!');
     return !!r;
   }catch(e){
+    if(typeof DC_RT!=='undefined')DC_RT.errors.report('save',e,{silent:true});
     const msg=_isQuotaErr(e)?'Storage full! Export World to back up safely.':'Save failed — try Export World!';
     showToast(quiet?'Autosave failed: '+msg:msg);
     return false;
@@ -7022,6 +7486,13 @@ function boot(){
   $('title').style.display='flex';
   refreshWorldList();
   mgBoot();
+  if(typeof DC_RT!=='undefined'){
+    DC_RT.errors.installGlobalGuards();
+    DC_RT.state.bind({
+      getPlaying:()=>playing,getPaused:()=>paused,getDim:()=>DIM,getSeed:()=>SEED,
+      getWorldName:()=>WORLD.name,getChunkCount:()=>chunks.size,getEntityCount:()=>entities.length
+    });
+  }
   if(typeof document!=='undefined'&&document.addEventListener){
     const flushSave=()=>{if(playing&&P&&!paused)saveToStorage(WORLD.name,true);};
     document.addEventListener('visibilitychange',()=>{if(document.hidden)flushSave();});
@@ -7033,57 +7504,71 @@ function boot(){
   setInterval(musicTick,300);
   requestAnimationFrame(frame);
 }
+function stepSimulation(dt){
+  if(!playing||!P)return;
+  pollGamepad(dt);
+  if(!paused){
+    if(GR.dayCycle)timeOfDay+=dt/DAY_LEN;
+    drainLook(dt);
+    updatePlayer(dt);
+    updateEntities(dt);
+    mobsTick(dt);
+    furnaceTick(dt);
+    updateChunks();
+    /* footsteps */
+    const hv=Math.hypot(P.vx,P.vz);
+    if(P.onGround&&hv>1.5){stepAcc+=dt*hv;if(stepAcc>2.4){stepAcc=0;playSStep();}}
+    autoT+=dt;
+    if(autoT>60){autoT=0;saveToStorage(WORLD.name,true);}
+    if(MODAL.kind==='furnace'&&frameCount%10===0)redrawModal();
+  }
+  updateDisaster(paused?0:dt);
+  if(playing&&!paused)updateStocks(dt);
+  trickFrame(paused?0:dt);
+  if(playing&&!paused){if(DIM==='over'){processVillages(dt);processParks(dt);processWD(dt);processCells(dt);tickTitans(dt);processRoosts(dt);tickMalg(dt);tickCompass(dt);}tickSpawners(dt);updateBossBar();updateXPHud();tickFlow(dt);updateArmorHud();tickDragons(dt);tickTrail(dt);tickBPass(dt);updateCut(dt);tickWin(dt);tickNuke(dt);tickMega(dt);tickTerr(dt);tickXray(dt);tickGadgets(dt);tickBig(dt);tickDisp(dt);tickLawns(dt);tickCine(dt);tickSnail(dt);tickScare(dt);tickHorror(dt);processNether(dt);processAether(dt);processPuppet(dt);tickPortal(dt);tickBots(dt);tickPCompass(dt);processCrea(dt);}
+}
+function renderFrame(dt){
+  if(!playing||!P)return;
+  if(!paused){
+    updateSky(dt);
+    if(vegSway)_vegU.uVegT.value+=dt;
+    updateTorchLights();
+    if(TP.hr)tpFrame(dt);
+    updateHand(dt);
+    updateCamera();applyShake();
+  }
+  updatePlayerMesh(dt);
+  const hideCur=playing&&!paused&&P&&!P.dead&&!modalOpen();
+  if(hideCur!==curHidden){curHidden=hideCur;$('gl').style.cursor=hideCur?'none':'default';}
+  engineSnd(!paused&&!!P.ride&&(P.ride.t==='car'||P.ride.t==='plane'),P.ride?P.ride.spd:0);
+  drawRing();
+  drawDebug(dt);
+  tickAgHud(dt);
+  hudLayout();   /* toasts clear of menus, F3 and the player list clear of the HUD (p06e) */
+  const vigMul=REDUCED_MOTION?0.45:1;
+  const vig=(clamp(hurtFlash*2,0,0.55)+(P.hp<=4&&P.mode==='s'?0.12:0))*vigMul;
+  if(vig!==_lastVig){_lastVig=vig;$('vignette').style.opacity=vig;}
+  const wov=P.eyeWater?(TP.hr&&HRL.on?0.12:0.35):0;
+  if(wov!==_lastWov){_lastWov=wov;$('waterov').style.opacity=wov;}
+  if(TP.hr&&HRL.on)hrRender();
+  else if(SHD.on&&SHD.rt){
+    renderer.setRenderTarget(SHD.rt);renderer.render(scene,camera);
+    renderer.setRenderTarget(null);renderer.render(SHD.scn,SHD.cam);
+  }else renderer.render(scene,camera);
+  if(typeof recFrame==='function')recFrame();   /* replays (features/replay.js): grab the frame while the buffer holds it */
+  frameCount++;
+}
+const DC_LOOP=typeof DC_RT!=='undefined'?DC_RT.createFrameLoop({
+  simulate:stepSimulation,
+  render:renderFrame,
+  onError:(phase,err)=>DC_RT.errors.report(phase,err,{silent:true})
+}):null;
 function frame(t){
   requestAnimationFrame(frame);
+  if(DC_LOOP){DC_LOOP.tick(t,GAMESPD);return;}
   const dt=Math.min(0.05,Math.max(0,t-lastT)/1000||0.016)*GAMESPD;lastT=t;
-  if(playing&&P){
-    pollGamepad(dt);
-    if(!paused){
-      if(GR.dayCycle)timeOfDay+=dt/DAY_LEN;
-      drainLook(dt);
-      updatePlayer(dt);
-      updateEntities(dt);
-      mobsTick(dt);
-      furnaceTick(dt);
-      updateChunks();
-      updateSky(dt);
-      if(vegSway)_vegU.uVegT.value+=dt;
-      updateTorchLights();
-      if(TP.hr)tpFrame(dt);
-      updateHand(dt);
-      updateCamera();applyShake();
-      /* footsteps */
-      const hv=Math.hypot(P.vx,P.vz);
-      if(P.onGround&&hv>1.5){stepAcc+=dt*hv;if(stepAcc>2.4){stepAcc=0;playSStep();}}
-      autoT+=dt;
-      if(autoT>60){autoT=0;saveToStorage(WORLD.name,true);}
-      if(MODAL.kind==='furnace'&&frameCount%10===0)redrawModal();
-    }
-    updatePlayerMesh(dt);
-    updateDisaster(paused?0:dt);
-    if(playing&&!paused)updateStocks(dt);
-    trickFrame(paused?0:dt);
-    if(playing&&!paused){if(DIM==='over'){processVillages(dt);processParks(dt);processWD(dt);processCells(dt);tickTitans(dt);processRoosts(dt);tickMalg(dt);tickCompass(dt);}tickSpawners(dt);updateBossBar();updateXPHud();tickFlow(dt);updateArmorHud();tickDragons(dt);tickTrail(dt);tickBPass(dt);updateCut(dt);tickWin(dt);tickNuke(dt);tickMega(dt);tickTerr(dt);tickXray(dt);tickGadgets(dt);tickBig(dt);tickDisp(dt);tickLawns(dt);tickCine(dt);tickSnail(dt);tickScare(dt);tickHorror(dt);processNether(dt);processAether(dt);processPuppet(dt);tickPortal(dt);tickBots(dt);tickPCompass(dt);processCrea(dt);}
-    const hideCur=playing&&!paused&&P&&!P.dead&&!modalOpen();
-    if(hideCur!==curHidden){curHidden=hideCur;$('gl').style.cursor=hideCur?'none':'default';}
-    engineSnd(!paused&&!!P.ride&&(P.ride.t==='car'||P.ride.t==='plane'),P.ride?P.ride.spd:0);
-    drawRing();
-    drawDebug(dt);
-    tickAgHud(dt);
-    hudLayout();   /* toasts clear of menus, F3 and the player list clear of the HUD (p06e) */
-    const vigMul=REDUCED_MOTION?0.45:1;
-    const vig=(clamp(hurtFlash*2,0,0.55)+(P.hp<=4&&P.mode==='s'?0.12:0))*vigMul;
-    if(vig!==_lastVig){_lastVig=vig;$('vignette').style.opacity=vig;}
-    const wov=P.eyeWater?(TP.hr&&HRL.on?0.12:0.35):0;
-    if(wov!==_lastWov){_lastWov=wov;$('waterov').style.opacity=wov;}
-    if(TP.hr&&HRL.on)hrRender();
-    else if(SHD.on&&SHD.rt){
-      renderer.setRenderTarget(SHD.rt);renderer.render(scene,camera);
-      renderer.setRenderTarget(null);renderer.render(SHD.scn,SHD.cam);
-    }else renderer.render(scene,camera);
-    if(typeof recFrame==='function')recFrame();   /* replays (features/replay.js): grab the frame while the buffer holds it */
-    frameCount++;
-  }
+  stepSimulation(dt);
+  renderFrame(dt);
 }
 
 /* ===================================================================== */

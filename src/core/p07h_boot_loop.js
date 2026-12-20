@@ -47,6 +47,13 @@ function boot(){
   $('title').style.display='flex';
   refreshWorldList();
   mgBoot();
+  if(typeof DC_RT!=='undefined'){
+    DC_RT.errors.installGlobalGuards();
+    DC_RT.state.bind({
+      getPlaying:()=>playing,getPaused:()=>paused,getDim:()=>DIM,getSeed:()=>SEED,
+      getWorldName:()=>WORLD.name,getChunkCount:()=>chunks.size,getEntityCount:()=>entities.length
+    });
+  }
   if(typeof document!=='undefined'&&document.addEventListener){
     const flushSave=()=>{if(playing&&P&&!paused)saveToStorage(WORLD.name,true);};
     document.addEventListener('visibilitychange',()=>{if(document.hidden)flushSave();});
@@ -58,56 +65,70 @@ function boot(){
   setInterval(musicTick,300);
   requestAnimationFrame(frame);
 }
+function stepSimulation(dt){
+  if(!playing||!P)return;
+  pollGamepad(dt);
+  if(!paused){
+    if(GR.dayCycle)timeOfDay+=dt/DAY_LEN;
+    drainLook(dt);
+    updatePlayer(dt);
+    updateEntities(dt);
+    mobsTick(dt);
+    furnaceTick(dt);
+    updateChunks();
+    /* footsteps */
+    const hv=Math.hypot(P.vx,P.vz);
+    if(P.onGround&&hv>1.5){stepAcc+=dt*hv;if(stepAcc>2.4){stepAcc=0;playSStep();}}
+    autoT+=dt;
+    if(autoT>60){autoT=0;saveToStorage(WORLD.name,true);}
+    if(MODAL.kind==='furnace'&&frameCount%10===0)redrawModal();
+  }
+  updateDisaster(paused?0:dt);
+  if(playing&&!paused)updateStocks(dt);
+  trickFrame(paused?0:dt);
+  if(playing&&!paused){if(DIM==='over'){processVillages(dt);processParks(dt);processWD(dt);processCells(dt);tickTitans(dt);processRoosts(dt);tickMalg(dt);tickCompass(dt);}tickSpawners(dt);updateBossBar();updateXPHud();tickFlow(dt);updateArmorHud();tickDragons(dt);tickTrail(dt);tickBPass(dt);updateCut(dt);tickWin(dt);tickNuke(dt);tickMega(dt);tickTerr(dt);tickXray(dt);tickGadgets(dt);tickBig(dt);tickDisp(dt);tickLawns(dt);tickCine(dt);tickSnail(dt);tickScare(dt);tickHorror(dt);processNether(dt);processAether(dt);processPuppet(dt);tickPortal(dt);tickBots(dt);tickPCompass(dt);processCrea(dt);}
+}
+function renderFrame(dt){
+  if(!playing||!P)return;
+  if(!paused){
+    updateSky(dt);
+    if(vegSway)_vegU.uVegT.value+=dt;
+    updateTorchLights();
+    if(TP.hr)tpFrame(dt);
+    updateHand(dt);
+    updateCamera();applyShake();
+  }
+  updatePlayerMesh(dt);
+  const hideCur=playing&&!paused&&P&&!P.dead&&!modalOpen();
+  if(hideCur!==curHidden){curHidden=hideCur;$('gl').style.cursor=hideCur?'none':'default';}
+  engineSnd(!paused&&!!P.ride&&(P.ride.t==='car'||P.ride.t==='plane'),P.ride?P.ride.spd:0);
+  drawRing();
+  drawDebug(dt);
+  tickAgHud(dt);
+  hudLayout();   /* toasts clear of menus, F3 and the player list clear of the HUD (p06e) */
+  const vigMul=REDUCED_MOTION?0.45:1;
+  const vig=(clamp(hurtFlash*2,0,0.55)+(P.hp<=4&&P.mode==='s'?0.12:0))*vigMul;
+  if(vig!==_lastVig){_lastVig=vig;$('vignette').style.opacity=vig;}
+  const wov=P.eyeWater?(TP.hr&&HRL.on?0.12:0.35):0;
+  if(wov!==_lastWov){_lastWov=wov;$('waterov').style.opacity=wov;}
+  if(TP.hr&&HRL.on)hrRender();
+  else if(SHD.on&&SHD.rt){
+    renderer.setRenderTarget(SHD.rt);renderer.render(scene,camera);
+    renderer.setRenderTarget(null);renderer.render(SHD.scn,SHD.cam);
+  }else renderer.render(scene,camera);
+  if(typeof recFrame==='function')recFrame();   /* replays (features/replay.js): grab the frame while the buffer holds it */
+  frameCount++;
+}
+const DC_LOOP=typeof DC_RT!=='undefined'?DC_RT.createFrameLoop({
+  simulate:stepSimulation,
+  render:renderFrame,
+  onError:(phase,err)=>DC_RT.errors.report(phase,err,{silent:true})
+}):null;
 function frame(t){
   requestAnimationFrame(frame);
+  if(DC_LOOP){DC_LOOP.tick(t,GAMESPD);return;}
   const dt=Math.min(0.05,Math.max(0,t-lastT)/1000||0.016)*GAMESPD;lastT=t;
-  if(playing&&P){
-    pollGamepad(dt);
-    if(!paused){
-      if(GR.dayCycle)timeOfDay+=dt/DAY_LEN;
-      drainLook(dt);
-      updatePlayer(dt);
-      updateEntities(dt);
-      mobsTick(dt);
-      furnaceTick(dt);
-      updateChunks();
-      updateSky(dt);
-      if(vegSway)_vegU.uVegT.value+=dt;
-      updateTorchLights();
-      if(TP.hr)tpFrame(dt);
-      updateHand(dt);
-      updateCamera();applyShake();
-      /* footsteps */
-      const hv=Math.hypot(P.vx,P.vz);
-      if(P.onGround&&hv>1.5){stepAcc+=dt*hv;if(stepAcc>2.4){stepAcc=0;playSStep();}}
-      autoT+=dt;
-      if(autoT>60){autoT=0;saveToStorage(WORLD.name,true);}
-      if(MODAL.kind==='furnace'&&frameCount%10===0)redrawModal();
-    }
-    updatePlayerMesh(dt);
-    updateDisaster(paused?0:dt);
-    if(playing&&!paused)updateStocks(dt);
-    trickFrame(paused?0:dt);
-    if(playing&&!paused){if(DIM==='over'){processVillages(dt);processParks(dt);processWD(dt);processCells(dt);tickTitans(dt);processRoosts(dt);tickMalg(dt);tickCompass(dt);}tickSpawners(dt);updateBossBar();updateXPHud();tickFlow(dt);updateArmorHud();tickDragons(dt);tickTrail(dt);tickBPass(dt);updateCut(dt);tickWin(dt);tickNuke(dt);tickMega(dt);tickTerr(dt);tickXray(dt);tickGadgets(dt);tickBig(dt);tickDisp(dt);tickLawns(dt);tickCine(dt);tickSnail(dt);tickScare(dt);tickHorror(dt);processNether(dt);processAether(dt);processPuppet(dt);tickPortal(dt);tickBots(dt);tickPCompass(dt);processCrea(dt);}
-    const hideCur=playing&&!paused&&P&&!P.dead&&!modalOpen();
-    if(hideCur!==curHidden){curHidden=hideCur;$('gl').style.cursor=hideCur?'none':'default';}
-    engineSnd(!paused&&!!P.ride&&(P.ride.t==='car'||P.ride.t==='plane'),P.ride?P.ride.spd:0);
-    drawRing();
-    drawDebug(dt);
-    tickAgHud(dt);
-    hudLayout();   /* toasts clear of menus, F3 and the player list clear of the HUD (p06e) */
-    const vigMul=REDUCED_MOTION?0.45:1;
-    const vig=(clamp(hurtFlash*2,0,0.55)+(P.hp<=4&&P.mode==='s'?0.12:0))*vigMul;
-    if(vig!==_lastVig){_lastVig=vig;$('vignette').style.opacity=vig;}
-    const wov=P.eyeWater?(TP.hr&&HRL.on?0.12:0.35):0;
-    if(wov!==_lastWov){_lastWov=wov;$('waterov').style.opacity=wov;}
-    if(TP.hr&&HRL.on)hrRender();
-    else if(SHD.on&&SHD.rt){
-      renderer.setRenderTarget(SHD.rt);renderer.render(scene,camera);
-      renderer.setRenderTarget(null);renderer.render(SHD.scn,SHD.cam);
-    }else renderer.render(scene,camera);
-    if(typeof recFrame==='function')recFrame();   /* replays (features/replay.js): grab the frame while the buffer holds it */
-    frameCount++;
-  }
+  stepSimulation(dt);
+  renderFrame(dt);
 }
 

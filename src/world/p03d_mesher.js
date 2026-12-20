@@ -254,7 +254,7 @@ function applyMesh(ch,bufs){
       if(b.vg)for(let i=0;i<b.vg.length&&i<b.vc;i++)vg[i]=b.vg[i];
       g.setAttribute('aVeg',new THREE.Float32BufferAttribute(vg,1));
     }
-    g.setIndex(b.ix);
+    g.setIndex(Array.isArray(b.ix)?b.ix:new THREE.BufferAttribute(b.ix,1));
     if(g.computeBoundingSphere)g.computeBoundingSphere();
     const m=new THREE.Mesh(g,mats[k]);
     if(shadowsOn()&&k!=='wat'){m.castShadow=true;m.receiveShadow=true;}

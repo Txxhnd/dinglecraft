@@ -9,6 +9,9 @@
   },
   "scripts": {
     "build": "node scripts/build.mjs",
+    "build:compat": "node scripts/compat_build.mjs",
+    "typecheck": "node scripts/typecheck.mjs",
+    "test:regression": "node tests/core/regression.mjs",
     "test": "node scripts/gate.mjs --once",
     "test:quick": "node scripts/gate.mjs --tier quick",
     "gate": "node scripts/gate.mjs",

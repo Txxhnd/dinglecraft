@@ -2,23 +2,32 @@
 /* PART 5 — entities: drops, falling blocks, arrows, TNT, particles, mobs */
 /* ===================================================================== */
 const entities=[];
-function removeEnt(e){
+function _cleanupEnt(e){
   if(e.pdisp)mpDispose(e);
-  e.dead=true;
   if(e.mesh){scene.remove(e.mesh);}
   if(e.mats&&e.mats.length){
-    const seen=new Set();
-    for(let i=0;i<e.mats.length;i++){
-      const m=e.mats[i];
-      if(!m||seen.has(m)||m===matOp||m===matCut||m===matWat)continue;
-      seen.add(m);
-      if(typeof m.dispose==='function')m.dispose();
+    if(typeof DC_RT!=='undefined'){
+      DC_RT.resources.disposeMaterials(e.mats,new Set([matOp,matCut,matWat]));
+    }else{
+      const seen=new Set();
+      for(let i=0;i<e.mats.length;i++){
+        const m=e.mats[i];
+        if(!m||seen.has(m)||m===matOp||m===matCut||m===matWat)continue;
+        seen.add(m);
+        if(typeof m.dispose==='function')m.dispose();
+      }
     }
     e.mats=null;
   }
   if(e.hrM){hrFree(e.hrM);e.hrM=null;}
 }
+function removeEnt(e){
+  if(!e)return;
+  if(typeof DC_RT!=='undefined'){DC_RT.entities.markDead(e,_cleanupEnt);return;}
+  e.dead=true;_cleanupEnt(e);
+}
 function pruneEnts(){
+  if(typeof DC_RT!=='undefined'){DC_RT.entities.prune(entities);return;}
   for(let i=entities.length-1;i>=0;i--)if(entities[i].dead)entities.splice(i,1);
 }
 
@@ -72,8 +81,9 @@ function spawnDrop(x,y,z,st,vx,vy,vz){
   else if(TP.hr&&HRW.on&&tpCubeDrop(st.id)){sp=new THREE.Mesh(mkCubeGeo(st.id,0.25),DEFS[st.id].bucket==='cut'?matCut:matOp);sp._hrCube=1;}
   else{sp=new THREE.Sprite(iconTex(st.id));sp.scale.set(0.42,0.42,0.42);}
   scene.add(sp);
-  entities.push({t:'drop',x,y,z,vx:vx||0,vy:vy||0,vz:vz||0,hw:0.12,h:0.24,
-    onGround:false,st:{id:st.id,count:st.count,dur:st.dur,...(st.mob?{mob:st.mob}:{}),...(st.ench?{ench:st.ench}:{})},age:0,mesh:sp,m3d:(tp3||wp3||sp._hrCube)?1:0,bob:Math.random()*6});
+  const drop={t:'drop',x,y,z,vx:vx||0,vy:vy||0,vz:vz||0,hw:0.12,h:0.24,
+    onGround:false,st:{id:st.id,count:st.count,dur:st.dur,...(st.mob?{mob:st.mob}:{}),...(st.ench?{ench:st.ench}:{})},age:0,mesh:sp,m3d:(tp3||wp3||sp._hrCube)?1:0,bob:Math.random()*6};
+  if(typeof DC_RT!=='undefined')DC_RT.entities.register(entities,drop);else entities.push(drop);
 }
 function updateDrop(e,dt){
   e.age+=dt;

@@ -17,6 +17,7 @@ import { readOrder, validateOrder, markerLint } from './lib/order.mjs';
 import { loadGuards, runSectionGuards } from './lib/guards.mjs';
 import { readVersion, checkSites } from './lib/version.mjs';
 import { nodeCheck } from './lib/syntax.mjs';
+import { bundleEsm } from './lib/esm_bundle.mjs';
 
 const T0 = Date.now();
 const argv = process.argv.slice(2);
@@ -51,8 +52,10 @@ step(validateOrder(HTML, htmlOrder, ['.html', '.css'], ['tail.html']));
 const lint = markerLint(SRC, srcOrder);
 step(lint.problems);
 
-// 3. game.js ---------------------------------------------------------------------------------------
-const game = Buffer.concat(srcOrder.map((p) => fs.readFileSync(path.join(SRC, p))));
+// 3. game.js (core/p01a_prologue.js stays first for 'use strict', followed by bundled ES modules) --
+const esm = bundleEsm(SRC);
+const srcBufs = srcOrder.map((p) => fs.readFileSync(path.join(SRC, p)));
+const game = Buffer.concat([srcBufs[0], Buffer.from(esm.code, 'utf8'), ...srcBufs.slice(1)]);
 
 // 4. JS guards -------------------------------------------------------------------------------------
 const gameText = game.toString('utf8');
@@ -122,7 +125,7 @@ const info = {
   assets: { 'hr_assets.gen.js': { ...partInfo(hrBuf), sha1: sha1(hrBuf) }, 'mg_assets.gen.js': { ...partInfo(mgBuf), sha1: sha1(mgBuf) } },
   frozen,
   sections: Object.fromEntries(sections.map((s) => [s.name, s.bytes])),
-  files: { src: srcOrder.length, html: htmlOrder.length, hrKeys: 0, mgKeys: 0 },
+  files: { src: srcOrder.length, esm: esm.files.length, html: htmlOrder.length, hrKeys: 0, mgKeys: 0 },
   builtAt: new Date().toISOString(),
 };
 writeAtomic(OUT, 'head.html', head);

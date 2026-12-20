@@ -279,6 +279,7 @@ function resetWorld(){
   hrClearCorpses();
   for(const e of entities)removeEnt(e);
   entities.length=0;
+  if(typeof DC_RT!=='undefined')DC_RT.resources.disposeTransient();
   disasterHardReset();
   MINE.active=false;MINE.prog=0;cursorStack=null;hurtFlash=0;
 }
@@ -453,6 +454,7 @@ async function saveToStorage(name,quiet){
     else if(!r)showToast('Autosave failed — Export World to back up!');
     return !!r;
   }catch(e){
+    if(typeof DC_RT!=='undefined')DC_RT.errors.report('save',e,{silent:true});
     const msg=_isQuotaErr(e)?'Storage full! Export World to back up safely.':'Save failed — try Export World!';
     showToast(quiet?'Autosave failed: '+msg:msg);
     return false;
