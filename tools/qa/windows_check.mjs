@@ -107,7 +107,9 @@ check('sound off, tp og at load; world storage available',I.sound===false&&I.tp=
 check('no console errors at load',errs().length===0,errs().slice(0,5));
 await shot('title');
 
-await C.ev(`const V=__vox;V.startNewWorld('wincheck','1337','s');V.GR.mobSpawn=false;V.GR.dayCycle=false;V.setTime(0.3);__wc.stp(200);`);
+await C.ev(`const V=__vox;V.startNewWorld('wincheck','1337','s');V.GR.mobSpawn=false;V.GR.dayCycle=false;V.setTime(0.3);`);
+// Let the browser process storage, input and GPU tasks between batches.
+for(let i=0;i<20;i++)await C.ev('__wc.stp(10);');
 const W=await C.ev(`return {playing,y:+__vox.P.y.toFixed(2),pic:__wc.pic(),sound:soundOn};`);
 check('a new OG world starts and steps 200 frames',W.playing===true&&W.sound===false,{playing:W.playing,y:W.y});
 let rec=null;
@@ -116,11 +118,8 @@ const ev1=await C.ev(`return window.__glev;`);
 check('OG renders a real picture (not black, not flat)'+(rec?` (black at first, recovered by itself after ${rec.afterS} s)`:''),real(W.pic)||!!rec,{first:W.pic,recovered:rec,webglEvents:ev1});
 await shot('og_world');
 
-const S=await C.ev(`const ok=await saveToStorage('wincheck',true);return {ok,list:await listWorlds()};`);
+const S=await C.ev(`const ok=await saveToStorage('wincheck',true);return {ok,list:await listWorlds(),keys:Object.keys(localStorage),bytes:localStorage.getItem('vx_vxw:wincheck')?.length};`);
 check('the world saves',S.ok!==false&&Array.isArray(S.list)&&S.list.includes('wincheck'),S);
-// Exercise the saved world for another second before reloading the file.
-await C.ev('__wc.stp(25);');
-await shot('after_save');
 await C.reload();await C.ev(HELP);
 const R=await C.ev(`const list=await listWorlds();if(!(list||[]).includes('wincheck'))return {list,keys:Object.keys(localStorage),saved:!!localStorage.getItem('vx_vxw:wincheck'),available:storageOK()};await loadWorldByName('wincheck');__wc.stp(60);
   return {list,playing,pic:__wc.pic()};`);
