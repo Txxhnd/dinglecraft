@@ -239,7 +239,7 @@ function tbgStart(){
   let r=null;
   try{r=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'low-power'});}catch(e){r=null;}
   if(!r){cv.remove();T.classList.add('tbg-css');return;}
-  r.outputColorSpace=THREE.LinearSRGBColorSpace;
+  if(THREE.LinearSRGBColorSpace)r.outputColorSpace=THREE.LinearSRGBColorSpace;
   TBG.r=r;TBG.cv=cv;TBG.on=true;TBG.free=[];TBG.t=0;TBG.last=0;TBG.n=0;TBG.acc=0;TBG.phase=0;TBG.res=1;TBG.still=false;   /* always turns: a slow, gentle pan */
   try{tbgBuild();}catch(e){tbgStop();T.classList.add('tbg-css');return;}
   T.classList.remove('tbg-css');T.classList.add('tbg-live');

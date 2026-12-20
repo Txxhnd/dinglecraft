@@ -1,5 +1,5 @@
 /* ----- boot + main loop ----- */
-let autoT=0,lastT=0;
+let autoT=0,lastT=0,glNotice=null;
 function boot(){
   // OG colors are authored in display space. Hyperreal converts its inputs explicitly.
   if(THREE.ColorManagement)THREE.ColorManagement.enabled=false;
@@ -9,16 +9,52 @@ function boot(){
     const message=document.createElement('p');
     message.setAttribute('role','alert');
     message.style.cssText='color:#fff;padding:1rem;text-align:center';
-    message.textContent='Dinglecraft needs WebGL 2. Enable hardware acceleration or try another browser.';
+    message.textContent='Dinglecraft needs WebGL 1 or 2. Enable hardware acceleration or try another browser.';
     document.body.replaceChildren(message);
     console.error(error);
     return;
   }
-  renderer.outputColorSpace=THREE.LinearSRGBColorSpace;
+  if(THREE.LinearSRGBColorSpace)renderer.outputColorSpace=THREE.LinearSRGBColorSpace;
   // OG Lambert lighting used irradiance scaled by PI. Hyperreal uses physical light units.
-  if(THREE.ShaderChunk?.lights_lambert_fragment){
+  if(THREE.REVISION!=='128'&&THREE.ShaderChunk?.lights_lambert_fragment){
     THREE.ShaderChunk.lights_lambert_fragment+='\n#ifndef HR_LINEAR\nmaterial.diffuseColor *= PI;\n#endif\n';
   }
+  const canvas=$('gl');
+  let restorePack;
+  canvas.addEventListener('webglcontextlost',event=>{
+    event.preventDefault();
+    if(glNotice)glNotice.remove();
+    glNotice=document.createElement('p');
+    glNotice.setAttribute('role','alert');
+    glNotice.style.cssText='position:fixed;inset:0;z-index:99999;margin:0;padding:2rem;color:white;background:black;text-align:center';
+    glNotice.textContent='Graphics paused. Waiting for the browser to restore WebGL. If this persists, reopen your last save.';
+    document.body.appendChild(glNotice);
+    // Release GPU handles before the browser creates a new context.
+    const hr=TP.want?TP.want[0]==='hr':TP.hr||TP.busy;
+    restorePack=hr?setPack('og'):null;
+    scene.traverse(o=>{
+      if(o.geometry)o.geometry.dispose();
+      if(o.material)for(const m of [].concat(o.material))m.dispose();
+    });
+  });
+  canvas.addEventListener('webglcontextrestored',async()=>{
+    const notice=glNotice;
+    if(!notice)return;
+    try{
+      // Rebuild all tiers because texture arrays drop their CPU copies after upload.
+      if(restorePack){
+        await restorePack;
+        if(notice!==glNotice)return;
+        await setPack('hr');
+      }
+      if(notice!==glNotice)return;
+      if(playing)tpRenderOnce();
+      notice.remove();glNotice=null;
+    }catch(error){
+      notice.textContent='Graphics could not recover. Reopen your last save.';
+      console.error(error);
+    }
+  });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
   renderer.setSize(window.innerWidth,window.innerHeight);
   camera=new THREE.PerspectiveCamera(75,window.innerWidth/window.innerHeight,0.08,1200);
@@ -48,6 +84,7 @@ function boot(){
 }
 function frame(t){
   requestAnimationFrame(frame);
+  if(glNotice){lastT=t;return;}
   const dt=Math.min(0.05,Math.max(0,t-lastT)/1000||0.016)*GAMESPD;lastT=t;
   if(playing&&P){
     if(!paused){

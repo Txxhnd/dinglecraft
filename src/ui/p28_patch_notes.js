@@ -3,7 +3,10 @@
    frozen core suite keep working, but players never see it. PATCH_LOG still feeds CHANGELOG.md (scripts/changelog.mjs)
    and the release tooling. Data-driven off GAME_VERSION so it can't drift from the shipped build. */
 const PATCH_LOG=[
- {v:GAME_VERSION,label:RELEASE_LABEL,title:'Three.js renderer upgrade',lines:[
+ {v:GAME_VERSION,label:RELEASE_LABEL,title:'Offline renderer compatibility',lines:[
+    'The same offline file now runs OG graphics on WebGL 1 and supports Hyperreal on WebGL 2.',
+  ]},
+ {v:'7.2',label:'Release 1.2',title:'Three.js renderer upgrade',lines:[
     'Upgraded the bundled Three.js renderer to r187. The game now requires WebGL 2 and still opens offline from disk.',
     'Updated terrain, paintings, lighting and shadows for both graphics modes.',
   ]},

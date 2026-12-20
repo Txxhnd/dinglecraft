@@ -2,7 +2,7 @@
 /* windows_check.mjs: plays the committed DINGLECRAFT.html the way a player does (double-click: a file:// page, no server) in a
    MUTED headless Chrome or Edge, on any OS. Written for the Windows runner in .github/workflows/windows.yml.
 
-   node tools/qa/windows_check.mjs --browser chrome|edge|<path to the browser exe> [--port 9461] [--out DIR] [--no-hr] [--candidate]
+   node tools/qa/windows_check.mjs --browser chrome|edge|<path to the browser exe> [--port 9461] [--out DIR] [--no-hr] [--candidate] [--webgl 1|2|none]
    node tools/qa/windows_check.mjs --repro          the build reproduces DINGLECRAFT.html byte for byte on this machine
 
    Checks: the page loads from file:// with WebGL2, the expected three.js and game version, sound off; an OG world
@@ -59,6 +59,14 @@ if(!verStr){console.log(`windows_check: ${NAME} did not open its debugging port`
 const checks=[],shots=[];
 const check=(name,cond,info)=>{checks.push({name,ok:!!cond,info:info===undefined?null:info});console.log((cond?'ok   ':'FAIL ')+name+(info!==undefined?'  '+JSON.stringify(info).slice(0,300):''));};
 const C=await connect(PORT);
+const mode=A.webgl||'2';
+if(!['1','2','none'].includes(mode))throw Error('Expected --webgl 1, 2 or none');
+if(mode!=='2')await C.send('Page.addScriptToEvaluateOnNewDocument',{source:`
+  const originalContext=HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext=function(kind,...args){
+    if(kind==='webgl2'||(${mode==='none'}&&['webgl','experimental-webgl'].includes(kind)))return null;
+    return originalContext.call(this,kind,...args);
+  };`});
 await C.send('Page.addScriptToEvaluateOnNewDocument',{source:"window.__glev=[];for(const k of ['webglcontextlost','webglcontextrestored','webglcontextcreationerror'])"+
   "addEventListener(k,e=>{try{__glev.push({k,id:(e.target&&e.target.id)||'?',t:Math.round(performance.now())});}catch(x){}},true);"});
 const shot=async name=>{const f=path.join(OUT,String(shots.length+1).padStart(2,'0')+'_'+name+'.jpg');await C.shot(f);shots.push(f);return f;};
@@ -74,6 +82,14 @@ console.log(`windows_check: ${verStr} on ${os.platform()} ${os.release()}, ${rel
 const t0=Date.now();
 await C.open(URL_);
 const loadS=(Date.now()-t0)/1000;
+if(mode==='none'){
+  const visible=await C.ev(`const a=document.querySelector('[role="alert"]');
+    return !!a&&a.offsetHeight>0&&a.textContent.includes('WebGL')&&getComputedStyle(a).color!==getComputedStyle(document.body).backgroundColor;`);
+  check('Readable WebGL alert',visible&&!C.logs.some(l=>l.startsWith('exception')));
+  await shot('unsupported');C.close();stop();
+  fs.rmSync(prof,{recursive:true,force:true,maxRetries:5});
+  process.exit(checks[0].ok?0:1);
+}
 await C.ev(HELP);
 const I=await C.ev(`const c=document.createElement('canvas');return {ver:__vox.GAME_VERSION,three:typeof THREE!=='undefined'?THREE.REVISION:null,
   proto:location.protocol,gl2:!!c.getContext('webgl2'),rgl2:!!(typeof renderer!=='undefined'&&renderer.capabilities&&renderer.capabilities.isWebGL2),
@@ -82,9 +98,9 @@ const I=await C.ev(`const c=document.createElement('canvas');return {ver:__vox.G
   title:{live:document.getElementById('title').classList.contains('tbg-live'),css:document.getElementById('title').classList.contains('tbg-css')},glev:window.__glev};`);
 console.log('gpu: '+I.gpu+' | title panorama: '+JSON.stringify(I.title)+' | webgl events: '+JSON.stringify(I.glev));
 check(`page loads from ${I.proto} (${loadS.toFixed(1)} s): GAME_VERSION ${I.ver} = expected ${EXPECTED}`,I.ver===EXPECTED&&I.proto==='file:',I);
-const revision=Number(EXPECTED)>=7.2?'187':'128';
+const revision=mode==='2'&&Number(EXPECTED)>=7.2?'187':'128';
 check('three r'+revision,I.three===revision,I.three);
-check('WebGL2 (browser and the game renderer)',I.gl2&&I.rgl2,{gl2:I.gl2,renderer:I.rgl2});
+check('WebGL '+mode+' (browser and the game renderer)',I.gl2===(mode==='2')&&I.rgl2===I.gl2,{gl2:I.gl2,renderer:I.rgl2});
 check('sound off, tp og at load; world storage available',I.sound===false&&I.tp==='og'&&I.storage===true,{sound:I.sound,tp:I.tp,storage:I.storage});
 check('no console errors at load',errs().length===0,errs().slice(0,5));
 await shot('title');
@@ -106,11 +122,36 @@ const R=await C.ev(`const list=await listWorlds();if(!(list||[]).includes('winch
 check('the save survives a page reload (file:// storage) and loads again',(R.list||[]).includes('wincheck')&&R.playing===true&&real(R.pic),R);
 await shot('reloaded_world');
 
-if(DO_HR){
+async function checkRecovery(){
+  if(!candidate)return;
+  const result=await C.ev(`
+    const ext=renderer.getContext().getExtension('WEBGL_lose_context');
+    if(!ext)throw Error('Missing WEBGL_lose_context');
+    const wait=async test=>{
+      for(let i=0;i<600;i++){if(test())return;await new Promise(resolve=>setTimeout(resolve,100));}
+      throw Error('Context timeout');
+    };
+    const state=()=>JSON.stringify([paused,P.x,P.y,P.z,P.inv,frameCount]);
+    const before=state(),pack=__vox.getTP().id;
+    ext.loseContext();await wait(()=>glNotice);
+    __vox.frameStep(lastT+40);
+    const frozen=before===state();
+    ext.restoreContext();await wait(()=>!glNotice);
+    const restored=before===state()&&pack===__vox.getTP().id;
+    __wc.stp(2);
+    return {frozen,restored,pack,pic:__wc.pic(),error:renderer.getContext().getError()};`);
+  check('Context recovery in '+result.pack,result.frozen&&result.restored&&real(result.pic)&&!result.error,result);
+}
+await checkRecovery();
+
+if(mode==='1'){
+  check('Hyperreal stays off on WebGL 1',await C.ev("return !(await __vox.setPack('hr'))&&__vox.getTP().id==='og';"));
+}else if(DO_HR){
   const H=await C.ev(`await __vox.setQuality(1);const ok=await __vox.setPack('hr');__wc.stp(30);return {ok,tp:__vox.getTP(),pic:__wc.pic(),sound:soundOn};`);
   check('Hyperreal switches on',H.ok===true&&H.tp.hr===true&&H.tp.id==='hr',{id:H.tp.id,hr:H.tp.hr,q:H.tp.q,qr:H.tp.qr});
   check('Hyperreal renders a real picture',real(H.pic),H.pic);
   await shot('hr_world');
+  await checkRecovery();
   const O=await C.ev(`const ok=await __vox.setPack('og');__wc.stp(10);return {ok,tp:__vox.getTP(),pic:__wc.pic()};`);
   check('back to OG, and it renders',O.ok===true&&O.tp.hr===false&&real(O.pic),{id:O.tp.id,pic:O.pic});
 }

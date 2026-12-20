@@ -4,6 +4,7 @@
      bqa.real()                       // the tB_real.js checks against the page's r187 (ShaderLib tokens, hrLin, pass sources, targets)
      await bqa.start()                // new creative seed-1337 world, day cycle and spawning off
      await bqa.perf({frames:120})     // per tier: ms per frame (CPU + GPU, gl.finish), draw calls, triangles, programs, memory
+     await bqa.perf({warmup:120,frames:600,tiers:[]}) // OG only, no pack load
      await bqa.mem(5)                 // switch Low/High/Ultra/Medium n times: renderer.info.memory + programs before/after
      bqa.probe([[.5,.5],...])         // rendered pixel values at viewport fractions (y from the top)
    Frames are driven with __vox.frameStep (works while the Browser pane is hidden). Timing uses gl.finish, so it measures
@@ -30,16 +31,20 @@ window.bqa={step,
     v.GR.mobSpawn=false;v.GR.dayCycle=false;v.GR.snail=false;v.GR.jsc=0;v.forceChunksNear(v.P.x,v.P.z);step(150);v.setTime(o.tod);step(10);return [v.P.x|0,v.P.y|0,v.P.z|0];},
   probe(pts){const g=gl();tpRenderOnce();const w=g.drawingBufferWidth,h=g.drawingBufferHeight,b=new Uint8Array(4);
     return (pts||[[.5,.5]]).map(([fx,fy])=>{g.readPixels(Math.floor(w*fx),Math.floor(h*(1-fy)),1,1,g.RGBA,g.UNSIGNED_BYTE,b);return [b[0],b[1],b[2]];});},
-  async perf(o){o=Object.assign({frames:120,tiers:[0,1,2,3],og:true},o||{});const v=V(),g=gl(),out=[];
-    const run=label=>{step(20);g.finish();const t=[];let calls=0,tris=0;
+  async perf(o){o=Object.assign({warmup:20,frames:120,tiers:[0,1,2,3],og:true},o||{});const v=V(),g=gl(),out=[];
+    if(!Number.isInteger(o.frames)||o.frames<1||!Number.isInteger(o.warmup)||o.warmup<0)throw Error('Invalid benchmark frame count');
+    const run=label=>{if(o.warmup)step(o.warmup);g.finish();const t=[];let calls=0,tris=0;
       for(let i=0;i<o.frames;i++){const a=performance.now();step(1);g.finish();t.push(performance.now()-a);calls+=renderer.info.render.calls;tris+=renderer.info.render.triangles;}
       t.sort((p,q)=>p-q);out.push({tier:label,avg:+(t.reduce((p,q)=>p+q,0)/t.length).toFixed(2),p95:+t[Math.floor(t.length*.95)].toFixed(2),
+        p99:+t[Math.floor(t.length*.99)].toFixed(2),over50:t.filter(ms=>ms>50).length,
         calls:Math.round(calls/o.frames),tris:Math.round(tris/o.frames),programs:renderer.info.programs.length,geos:renderer.info.memory.geometries,texs:renderer.info.memory.textures,
         px:g.drawingBufferWidth+'x'+g.drawingBufferHeight});};
     if(o.og){if(v.getTP().hr)await v.setPack('og');run('OG');}
+    if(!o.tiers.length||!v.tpCaps().webgl2)return out;
     const only=v.getTP().mods.includes('world')?undefined:{only:['light']};
     if(!v.getTP().hr)await v.setPack('hr',only);
-    for(const q of o.tiers){await v.setQuality(q);run(v.tpQ().n);}
+    if(!v.getTP().hr)throw Error('Hyperreal unavailable for benchmark');
+    for(const q of o.tiers){await v.setQuality(q);if(v.getTP().qr!==q)throw Error('Unexpected quality tier');run(v.tpQ().n);}
     await v.setQuality(-1);return out;},
   async mem(n){const v=V(),I=renderer.info;if(!v.getTP().hr)await v.setPack('hr',v.getTP().mods.includes('world')?undefined:{only:['light']});
     step(5);const a={geos:I.memory.geometries,texs:I.memory.textures,programs:I.programs.length,rts:v.getHRL().rts};

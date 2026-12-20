@@ -11,7 +11,7 @@ are no ads), walking Nuke Kegs, a nuclear bomb you drop from a prop plane, three
 photoreal texture pack, a trip to Puppet Purgatory, an easel and a record player, and a sixteen-metre demon who has
 taken a bite out of the world.
 
-It runs on [three.js](https://threejs.org) r187 and nothing else: no framework, no bundler, no npm packages in the game.
+It runs on [three.js](https://threejs.org) r187 or r128 and nothing else: no framework, no bundler, no npm packages in the game.
 The whole game is about 41,000 lines of plain JavaScript, built here from per-system source files into a single
 `dinglecraft_v<version>.html` you can double-click. three.js is bundled inside that file, so it plays offline.
 
@@ -26,9 +26,7 @@ The whole game is about 41,000 lines of plain JavaScript, built here from per-sy
 GitHub and press the download button) and double-click it. That is the whole game, on Windows, macOS or Linux. It is
 developed and tested in Chrome, so an up-to-date Chrome or Edge is the safest bet.
 
-For older devices, run `node scripts/compat.mjs` with Node.js 20+ to generate `dist/DINGLECRAFT-compat.html` from the shipped v7.2 game. This offline edition automatically selects OG graphics on WebGL 1 and supports Hyperreal on WebGL 2.
-
-The standard download needs a desktop browser with WebGL 2. No internet connection: three.js is
+The v7.3 build automatically uses OG graphics on WebGL 1. Hyperreal requires WebGL 2. The tracked v7.2 download still needs WebGL 2. No internet connection: three.js is
 bundled into the file. To build the file yourself you need [Node.js](https://nodejs.org) 20 or newer (22 is what we use; see
 `.nvmrc`). Nothing else.
 
@@ -109,7 +107,7 @@ src/                 the game's JavaScript, one file per system (about 190 files
   malgorath/         PART 57, the Malgorath Update (hr/ = his Hyperreal block)
   boot/              the node test export and the browser boot
 html/                the page shell: CSS per system, DOM by region, the 26-byte tail
-assets/              the title logo, title/ (the menu panorama), vendor/ (three.js r187, bundled), the packed Hyperreal
+assets/              the title logo, title/ (the menu panorama), vendor/ (three.js r187 or r128, bundled), the packed Hyperreal
                      art (429 WebP files), packer inputs
 scripts/             build, serve, bump, release, gate, changelog (Node, no dependencies)
 tests/               every test suite, fixtures, and the repo's own checks

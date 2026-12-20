@@ -9,6 +9,9 @@ on:
   push:
     paths:
       - 'DINGLECRAFT.html'
+      - 'html/99_scripts.html'
+      - 'src/core/p07h_boot_loop.js'
+      - 'scripts/build.mjs'
       - 'assets/vendor/three.*.min.js'
       - 'tools/qa/windows_check.mjs'
       - '.github/workflows/windows.yml'
@@ -36,6 +39,8 @@ jobs:
           node-version: '22'
       - run: npm run build
       - run: node tools/qa/windows_check.mjs --candidate --browser ${{ matrix.browser }} --out out/qa/windows_${{ matrix.browser }}
+      - run: node tools/qa/windows_check.mjs --candidate --browser ${{ matrix.browser }} --webgl 1 --out out/qa/windows_${{ matrix.browser }}/legacy
+      - run: node tools/qa/windows_check.mjs --candidate --browser ${{ matrix.browser }} --webgl none --out out/qa/windows_${{ matrix.browser }}/unsupported
       - uses: actions/upload-artifact@v7
         if: always()
         with:

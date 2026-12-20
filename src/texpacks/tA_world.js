@@ -9,7 +9,7 @@
 /* WP-Z: opaque blocks remap the art's roughness from 0..1 to HRW_ROUGH_LO..1. The generated maps average 0.3-0.5 (wet-look
    rock and soil): fine under the diorama's single sun, crumpled foil under the game's close torch/lava lights. */
 const HRW_ROUGH_LO=0.55;
-var HRW={on:false,mat:null,cutDepth:null,cdKind:-1,U:null,dbg:false,key:'',cache:{},ctx:null,epoch:0};
+var HRW={on:false,mat:null,cutDepth:null,cdKind:-1,U:null,dbg:false,key:'',cache:{},epoch:0};
 
 const HRW_VP=`
 uniform sampler2D hrLut;
@@ -206,8 +206,7 @@ function hrWEnable(q){const k=hrWArrKey(q),a=HRW.cache[k.key];if(!a)throw new Er
   hrWMakeMats();
   HRW.cdKind=(HRQ[q]&&HRQ[q].cutDepthHR)?1:0;HRW.cutDepth=hrWDepth(!!HRW.cdKind);
   hrWSwap(true);HRW.on=true;hrWDrops(true);
-  const cv=renderer&&renderer.domElement;
-  if(cv&&cv.addEventListener&&!HRW.ctx){HRW.ctx=()=>{if(HRW.on)hrWRestore();};cv.addEventListener('webglcontextrestored',HRW.ctx);}}
+}
 function hrWDisable(){HRW.epoch++;
   try{hrWDrops(false);}catch(e){console.warn('[TP] world drops',e);}
   if(HRW.mat)hrWSwap(false);
@@ -217,7 +216,7 @@ function hrWDisable(){HRW.epoch++;
   for(const k in HRW.cache)hrWDisposeArr(HRW.cache[k]);
   if(TPA.lut)TPA.lut.dispose();
   HRW.cache={};HRW.mat=null;HRW.cutDepth=null;HRW.cdKind=-1;HRW.U=null;HRW.key='';HRW.prevKey=null;TPA.lut=null;
-  const cv=renderer&&renderer.domElement;if(HRW.ctx&&cv&&cv.removeEventListener)cv.removeEventListener('webglcontextrestored',HRW.ctx);HRW.ctx=null;}
+}
 function hrWSetQuality(q,prev){const k=hrWArrKey(q),a=HRW.cache[k.key];
   if(a&&k.key!==HRW.key){HRW.prevKey=HRW.key;HRW.key=k.key;HRW.U.hrAlb.value=a.alb;HRW.U.hrNR.value=a.nr;hrWPrune();}
   const kind=(HRQ[q]&&HRQ[q].cutDepthHR)?1:0;
@@ -225,12 +224,6 @@ function hrWSetQuality(q,prev){const k=hrWArrKey(q),a=HRW.cache[k.key];
     scene.traverse(o=>{if(o.material===HRW.mat.cut)o.customDepthMaterial=HRW.cutDepth;});
     for(const ch of chunks.values())if(ch.meshes)for(const m of ch.meshes)if(m.material===HRW.mat.cut)m.customDepthMaterial=HRW.cutDepth;
     if(old)old.dispose();}}
-/* WebGL context restored: the arrays' CPU copies were dropped after upload, so decode them again */
-async function hrWRestore(){const k=HRW.key,ep=HRW.epoch,a0=HRW.cache[k];if(!a0)return;
-  const a=await tpBuildArrays(a0.px,a0.aniso,null);
-  if(ep!==HRW.epoch||HRW.key!==k){hrWDisposeArr(a);return;}
-  HRW.cache[k]=a;HRW.U.hrAlb.value=a.alb;HRW.U.hrNR.value=a.nr;hrWDisposeArr(a0);
-  if(TPA.lut)TPA.lut.needsUpdate=true;}
 /* JS mirror of the shader's block rotation (same constants, float32 where the GPU rounds). Returns -1 when the face is
    not rotated, else 0..3 quarter turns (+4 = mirrored). face: 0 top, 1 bottom, 2..5 sides (FACES order). */
 function hrHashJS(x,y,z){let h=(Math.imul(x|0,374761393)^Math.imul(y|0,-2048144777)^Math.imul(z|0,668265263))>>>0;
