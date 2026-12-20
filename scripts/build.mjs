@@ -16,7 +16,6 @@ import { REPO, SRC, HTML, ASSETS, FIX, rel } from './lib/paths.mjs';
 import { readOrder, validateOrder, markerLint } from './lib/order.mjs';
 import { loadGuards, runSectionGuards } from './lib/guards.mjs';
 import { readVersion, checkSites } from './lib/version.mjs';
-import { assembleAssets } from './lib/assets.mjs';
 import { nodeCheck } from './lib/syntax.mjs';
 
 const T0 = Date.now();
@@ -96,12 +95,9 @@ const sites = checkSites(REPO);
 problems.push(...sites.problems);
 step(problems);
 
-// 6. assets ----------------------------------------------------------------------------------------
-let A;
-try { A = assembleAssets(REPO); } catch (e) { fail([e.message]); }
-step(A.problems);
-const hrBuf = Buffer.from(A.hr, 'latin1'), mgBuf = Buffer.from(A.mg, 'latin1');
-const hrassets = Buffer.concat([hrBuf, mgBuf]);
+// 6. assets (Hyperreal removed: OG only) ---------------------------------------------------------
+const hrBuf = Buffer.alloc(0), mgBuf = Buffer.alloc(0);
+const hrassets = Buffer.alloc(0);
 
 // 7. tail ------------------------------------------------------------------------------------------
 const tail = fs.readFileSync(path.join(HTML, 'tail.html'));
@@ -126,7 +122,7 @@ const info = {
   assets: { 'hr_assets.gen.js': { ...partInfo(hrBuf), sha1: sha1(hrBuf) }, 'mg_assets.gen.js': { ...partInfo(mgBuf), sha1: sha1(mgBuf) } },
   frozen,
   sections: Object.fromEntries(sections.map((s) => [s.name, s.bytes])),
-  files: { src: srcOrder.length, html: htmlOrder.length, hrKeys: A.info.hrKeys, mgKeys: A.info.mgKeys },
+  files: { src: srcOrder.length, html: htmlOrder.length, hrKeys: 0, mgKeys: 0 },
   builtAt: new Date().toISOString(),
 };
 writeAtomic(OUT, 'head.html', head);
@@ -149,7 +145,6 @@ if (CHECK) {
   // game.js and the html script body share line numbers (the body starts with game.js line 1).
   const res = await Promise.all([
     nodeCheck(path.join(OUT, 'game.js'), { name: 'game.js' }),
-    nodeCheck(path.join(OUT, 'hrassets.js'), { name: 'hrassets.js', hideSource: true }),
     nodeCheck(bodyFile, { name: 'html script body' }),
   ]);
   fs.rmSync(bodyFile, { force: true });
@@ -164,11 +159,11 @@ writeAtomic(OUT, 'build.json', Buffer.from(JSON.stringify(info, null, 2) + '\n')
 
 // 12. report ---------------------------------------------------------------------------------------
 const pad = (s, n) => (s + ' '.repeat(n)).slice(0, n);
-log(`DINGLECRAFT v${VER}: ${srcOrder.length} src files (${lint.checked} markers OK), ${htmlOrder.length} html files, ${A.info.hrKeys}+${A.info.mgKeys} packed payloads`);
+log(`DINGLECRAFT v${VER}: ${srcOrder.length} src files (${lint.checked} markers OK), ${htmlOrder.length} html files, OG-only (Hyperreal removed)`);
 for (const [n, b] of [['head.html', head], ['game.js', game], ['hr_assets.gen.js', hrBuf], ['mg_assets.gen.js', mgBuf], ['hrassets.js', hrassets], ['tail.html', tail], [htmlName, html]])
   log(`  ${pad(n, 24)} ${String(b.length).padStart(10)} B  md5 ${md5(b)}`);
 log(`  sections: ${sections.map((s) => s.name + ' ' + s.bytes).join(', ')}; html cap ${guards.html_cap}`);
-log(`  ${CHECK ? 'syntax OK (game.js, hrassets.js, html script body)' : 'syntax check skipped (--no-check)'}; out ${rel(OUT)}/, dist ${rel(DIST)}/; ${((Date.now() - T0) / 1000).toFixed(2)} s`);
+log(`  ${CHECK ? 'syntax OK (game.js, html script body)' : 'syntax check skipped (--no-check)'}; out ${rel(OUT)}/, dist ${rel(DIST)}/; ${((Date.now() - T0) / 1000).toFixed(2)} s`);
 if (frozen === 'match') log(`FROZEN v${VER}: byte-identical to the shipped file`);
 else if (frozen === 'mismatch') {
   console.error('');

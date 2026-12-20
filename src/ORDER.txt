@@ -154,60 +154,8 @@ purgatory/p4_bigpig.js
 purgatory/p4_strike.js
 purgatory/p5_bots.js
 
-# PART 54: texture packs
-texpacks/t0_contract.js
-texpacks/tA_core.js
-texpacks/tA_assets.js
-texpacks/tA_world.js
-texpacks/tB_light.js
-texpacks/tB_post.js
-texpacks/tC_adapter.js
-texpacks/tC_mobs.js
-texpacks/tC_player.js
-texpacks/tC_bots.js
-texpacks/tC_corpse.js
-
-# PART 57 HR block + Hyperreal model loaders
-malgorath/hr/m4_a_core.js
-malgorath/hr/m4_b_grade.js
-malgorath/hr/m4_c_rig.js
-malgorath/hr/m4_d_adds.js
-malgorath/hr/m4_e_ex.js
-malgorath/hr/m4_f_fx.js
-malgorath/hr/loaders/mmodels_open.js
-malgorath/hr/models/mg_malgorath.js
-malgorath/hr/loaders/mmodels_close.js
-texpacks/loaders/cast_open.js
-texpacks/models/rig.js
-texpacks/models/player.js
-texpacks/models/bunkerbrad.js
-texpacks/models/lilcreepah.js
-texpacks/models/honeybee.js
-texpacks/models/zombie.js
-texpacks/models/boomer.js
-texpacks/models/skeleton.js
-texpacks/models/spider.js
-texpacks/models/pig.js
-texpacks/models/cow.js
-texpacks/models/sheep.js
-texpacks/loaders/cast_close.js
-texpacks/loaders/pcast_open.js
-texpacks/models/pg_0lib.js
-texpacks/models/pg_drummer.js
-texpacks/models/pg_arm.js
-texpacks/models/pg_labrat.js
-texpacks/models/pg_cook.js
-texpacks/models/pg_comic.js
-texpacks/models/pg_frog.js
-texpacks/models/pg_daredevil.js
-texpacks/models/pg_bomber.js
-texpacks/models/pg_ids.js
-texpacks/models/pg_bigfrog.js
-texpacks/models/pg_pig.js
-texpacks/models/pg_bigpig.js
-texpacks/models/pg_yeti.js
-texpacks/models/pg_blank.js
-texpacks/loaders/pcast_close.js
+# PART 54: OG only (Hyperreal removed)
+boot/og_only.js
 
 # export branch + boot
 boot/export_boot.js
