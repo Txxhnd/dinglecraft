@@ -1,7 +1,17 @@
 /* ----- touch controls ----- */
 const TOUCH={f:0,s:0};
-function setupTouch(){
-  if(!('ontouchstart' in window))return;
+let TOUCH_MODE='auto',_touchWired=false;
+function applyTouchMode(){
+  if(typeof document==='undefined'||!document.body||!document.body.classList||typeof document.body.classList.toggle!=='function')return;
+  const on=TOUCH_MODE==='on'||(TOUCH_MODE==='auto'&&('ontouchstart' in window||navigator.maxTouchPoints>0));
+  document.body.classList.toggle('touch',on);
+  if(on&&!_touchWired)setupTouch(true);
+}
+function setupTouch(force){
+  if(_touchWired)return;
+  const autoOn=TOUCH_MODE==='on'||(TOUCH_MODE==='auto'&&('ontouchstart' in window));
+  if(!force&&!autoOn)return;
+  _touchWired=true;
   document.body.classList.add('touch');
   const joy=$('joy'),nub=$('joynub');
   let jid=null,jx=0,jy=0;
@@ -14,12 +24,14 @@ function setupTouch(){
     for(const t of e.changedTouches){
       if(t.identifier===jid){
         const dx=clamp((t.clientX-jx)/45,-1,1),dy=clamp((t.clientY-jy)/45,-1,1);
-        TOUCH.s=Math.abs(dx)>0.25?dx:0;
-        TOUCH.f=Math.abs(dy)>0.25?-dy:0;
+        TOUCH.s=Math.abs(dx)>0.2?dx:0;
+        TOUCH.f=Math.abs(dy)>0.2?-dy:0;
+        KEY.Sprint=dy<-0.88;
         nub.style.transform='translate('+dx*32+'px,'+dy*32+'px)';
       }else if(t.identifier===lid){
-        P.yaw-=(t.clientX-lx)*0.006;
-        P.pitch=clamp(P.pitch-(t.clientY-ly)*0.006,-1.55,1.55);
+        const sy=INVERT_Y?-1:1,ts=0.006*MSENS;
+        P.yaw-=(t.clientX-lx)*ts;
+        P.pitch=clamp(P.pitch-(t.clientY-ly)*ts*sy,-1.55,1.55);
         if(Math.abs(t.clientX-lsx)+Math.abs(t.clientY-lsy)>14)lmoved=true;
         lx=t.clientX;ly=t.clientY;
       }
@@ -27,7 +39,7 @@ function setupTouch(){
   },{passive:true});
   const endJoy=e=>{
     for(const t of e.changedTouches)if(t.identifier===jid){
-      jid=null;TOUCH.f=TOUCH.s=0;nub.style.transform='';
+      jid=null;TOUCH.f=TOUCH.s=0;KEY.Sprint=false;nub.style.transform='';
     }
   };
   addEventListener('touchend',endJoy);
@@ -53,9 +65,11 @@ function setupTouch(){
   addEventListener('touchend',endLook);
   addEventListener('touchcancel',endLook);
   const bindBtn=(id,down,up)=>{
-    const el=$(id);
-    el.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();down();},{passive:false});
-    el.addEventListener('touchend',e=>{e.preventDefault();up&&up();},{passive:false});
+    const el=$(id);if(!el)return;
+    el.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();el.classList.add('on');down();},{passive:false});
+    const end=e=>{e.preventDefault();if(id!=='btnsneak')el.classList.remove('on');up&&up();};
+    el.addEventListener('touchend',end,{passive:false});
+    el.addEventListener('touchcancel',end,{passive:false});
   };
   let lastJump=0;
   bindBtn('btnjump',()=>{
@@ -63,7 +77,9 @@ function setupTouch(){
     if(P&&P.mode==='c'&&performance.now()-lastJump<300){P.flying=!P.flying;P.vy=0;}
     lastJump=performance.now();
   },()=>KEY.Space=false);
-  bindBtn('btnsneak',()=>{KEY.ShiftLeft=!KEY.ShiftLeft;$('btnsneak').classList.toggle('on',KEY.ShiftLeft);});
+  bindBtn('btnmine',()=>{MB.l=true;},()=>{MB.l=false;});
+  bindBtn('btnplace',()=>{MB.r=true;},()=>{MB.r=false;});
+  bindBtn('btnsneak',()=>{KEY.ShiftLeft=!KEY.ShiftLeft;_sneakTog=KEY.ShiftLeft;$('btnsneak').classList.toggle('on',KEY.ShiftLeft);});
   bindBtn('btninv',()=>{if(modalOpen())closeModal();else openModal(P.mode==='c'?'creative':'inv');});
   bindBtn('btndrop',()=>dropSel(false));
   bindBtn('btnpause',()=>{if(paused)resumeGame();else pauseGame();});

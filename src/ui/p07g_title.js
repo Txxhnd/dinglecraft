@@ -49,6 +49,7 @@ function tmKey(e){
   const k=e.key,a=document.activeElement;
   if(k==='Escape'){
     if(typeof patchOpen!=='undefined'&&patchOpen){e.preventDefault();closePatch();tmFocus($('t_patch'));return;}
+    if(typeof setOpen!=='undefined'&&setOpen){e.preventDefault();closeSet(true);tmFocus($('t_settings'));return;}
     if(typeof helpOpen!=='undefined'&&helpOpen)return;   /* Help & Controls has no escape (a feature since 2.11) */
     if(TM.view==='name')return;                              /* the first-launch name has to be answered */
     if(TM.view!=='main'){e.preventDefault();tmShow((TM.view==='gr'||TM.view==='rec'||TM.view==='del')?'load':'main');}
@@ -186,6 +187,8 @@ function tmBoot(){
   const on=(id,f)=>{const b=$(id);if(b)b.onclick=f;};
   on('t_go_new',()=>{tmShow('new');playS('click');});
   on('t_go_load',()=>{tmShow('load');playS('click');});
+  on('t_settings',()=>{if(typeof openSet==='function')openSet();playS('click');});
+  const fw=$('t_foot_who');if(fw&&typeof PNAME==='string')fw.textContent='Player: '+PNAME;
   on('t_back_new',()=>{tmShow('main');playS('click');});
   on('t_back_load',()=>{tmShow('main');playS('click');});
   on('t_credits',()=>{tmShow('cred');playS('click');});

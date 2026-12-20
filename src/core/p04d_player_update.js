@@ -18,22 +18,32 @@ function mouseFilter(dx,dy){
   MF.prev=mag;
   return [dx,dy];
 }
-let MSENS=1;   /* Release 1.0: the Mouse Sensitivity slider (Settings), 1 = classic */
+let MSENS=1,INVERT_Y=false,CAM_SMOOTH=0,TOGGLE_SNEAK=false,REDUCED_MOTION=false,_sneakTog=false;
 function look(dx,dy,sens){
   if(!P)return;
   sens*=MSENS;
+  const sy=INVERT_Y?-1:1;
   if(GAMESPD<1){
     /* slow the mouse by the same factor as time, and buffer it for smoothing */
     lookPX-=dx*sens*GAMESPD;
-    lookPY-=dy*sens*GAMESPD;
+    lookPY-=dy*sens*GAMESPD*sy;
+  }else if(CAM_SMOOTH>0){
+    lookPX-=dx*sens;
+    lookPY-=dy*sens*sy;
   }else{
     P.yaw-=dx*sens;
-    P.pitch=clamp(P.pitch-dy*sens,-1.55,1.55);
+    P.pitch=clamp(P.pitch-dy*sens*sy,-1.55,1.55);
   }
 }
-function drainLook(){
-  if(!P||GAMESPD>=1||(!lookPX&&!lookPY))return;
-  const k=0.3; /* ease toward the target so sped-up footage reads smooth */
+function drainLook(dt){
+  if(!P||(!lookPX&&!lookPY))return;
+  if(GAMESPD>=1&&CAM_SMOOTH<=0)return;
+  let k=0.3;
+  if(GAMESPD>=1&&CAM_SMOOTH>0){
+    /* frame-rate-independent exponential smoothing (0.05..0.80 -> responsive to silky) */
+    const rate=Math.max(4,34*(1-CAM_SMOOTH));
+    k=1-Math.exp(-rate*(dt||0.016));
+  }
   const ax=lookPX*k,ay=lookPY*k;
   lookPX-=ax;lookPY-=ay;
   if(Math.abs(lookPX)<1e-4)lookPX=0;
@@ -62,7 +72,7 @@ function updatePlayer(dt){
   /* -- read input -- */
   let f=(terrOpen||cineOpen)?0:(KEY.KeyW?1:0)-(KEY.KeyS?1:0)+TOUCH.f, s=(terrOpen||cineOpen)?0:(KEY.KeyD?1:0)-(KEY.KeyA?1:0)+TOUCH.s;
   f=clamp(f,-1,1);s=clamp(s,-1,1);
-  P.sneak=!!KEY.ShiftLeft&&!fly&&!modalOpen();
+  P.sneak=(TOGGLE_SNEAK?_sneakTog:!!KEY.ShiftLeft)&&!fly&&!modalOpen();
   const wantSprint=(!!KEY.ControlLeft||!!KEY.Sprint||DBLW.on)&&f>0&&P.hunger>3&&!P.sneak;
   P.sprint=wantSprint&&(P.sprint||true)&&f>0;
   /* double-tap space toggles fly in creative (or with Sky Walker) */

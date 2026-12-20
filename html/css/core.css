@@ -16,7 +16,7 @@ canvas{image-rendering:pixelated;image-rendering:crisp-edges}
 
 /* ---------- HUD ---------- */
 #hud{position:fixed;inset:0;pointer-events:none;z-index:5}
-#cross{position:fixed;left:50%;top:50%;width:18px;height:18px;transform:translate(-50%,-50%);
+#cross{position:fixed;left:50%;top:50%;width:18px;height:18px;transform:translate(-50%,-50%) scale(var(--xhair-s,1));
   mix-blend-mode:difference}
 #cross::before,#cross::after{content:"";position:absolute;background:#fff}
 #cross::before{left:8px;top:0;width:2px;height:18px}
@@ -239,8 +239,43 @@ select.mc-in{appearance:auto}
 .pnlist li{margin:0 0 9px}
 #pause{z-index:30;background:rgba(0,0,0,.45)}
 #pause .panel{min-width:min(340px,100%)}
-#settings{z-index:30;background:rgba(0,0,0,.5)}
-#settings .panel{width:min(560px,100%)}
+#settings{z-index:45;background:rgba(0,0,0,.58)}
+#settings .panel{width:min(580px,100%);display:flex;flex-direction:column;max-height:min(calc(88vh / var(--uiz)),680px)}
+.stabs{display:flex;gap:4px;margin:0 0 10px;flex:none}
+.stabs .mc-btn{flex:1;margin:0;padding:8px 6px;font-size:14px}
+.stab-body{flex:1 1 auto;min-height:0;overflow-y:auto;padding-right:4px}
+.stab-pane{display:none}
+.stab-pane.on{display:block}
+.sfoot{margin-top:10px;padding-top:8px;border-top:2px solid rgba(0,0,0,.15);flex:none}
+.sfoot .mc-btn{margin:0}
+.kbgrid{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;margin:4px 0 8px}
+.kbrow{display:flex;align-items:center;justify-content:space-between;gap:6px;background:rgba(0,0,0,.07);padding:4px 7px;font-size:13px;color:#2a241e}
+.kbrow .mc-btn{margin:0;padding:4px 8px;font-size:12px;min-width:74px;width:auto}
+.kbrow .mc-btn.listen{background:linear-gradient(#e0b338,#a67916);color:#1a1206}
+#t_foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:4px;padding:7px 11px;
+  background:rgba(16,14,12,.52);border:2px solid rgba(255,255,255,.18);color:#eee6d6;
+  font:bold 12px 'Courier New',monospace;letter-spacing:.3px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+#tmain .mc-btn{box-shadow:0 4px 0 rgba(0,0,0,.32)}
+#tmain .mc-btn:focus-visible{outline:3px solid #ffd84d;outline-offset:2px}
+#perfhud{display:none;position:fixed;right:10px;top:10px;z-index:20;pointer-events:none;
+  padding:6px 10px;background:rgba(12,14,18,.72);border:2px solid rgba(255,255,255,.22);color:#eef4ff;
+  font:bold 12px/1.45 'Courier New',monospace;white-space:pre;text-align:right;zoom:var(--uih)}
+#perfhud .pf-ok{color:#7ee268}#perfhud .pf-warn{color:#f5c749}#perfhud .pf-bad{color:#ff6b5e}
+#invtip{display:none;position:fixed;z-index:65;pointer-events:none;padding:6px 9px;
+  background:rgba(18,14,24,.94);border:2px solid #7254a8;color:#fff;font:13px/1.35 'Courier New',monospace;
+  box-shadow:0 4px 14px rgba(0,0,0,.55);max-width:240px;white-space:pre-line}
+#invtip b{color:#ffeb8a}
+.slot:hover{outline:2px solid #fff;outline-offset:-2px;background:rgba(255,255,255,.18)}
+/* ---------- accessibility modes ---------- */
+body.a11y-hc .panel{background:#f7f7f2;border-color:#000;color:#000}
+body.a11y-hc .mc-btn{border-width:3px;text-shadow:none}
+body.a11y-hc #cross::before,body.a11y-hc #cross::after{background:#ffea00;box-shadow:0 0 0 1px #000}
+body.a11y-hc #coords,body.a11y-hc #debug,body.a11y-hc #perfhud{background:rgba(0,0,0,.92);border-color:#fff}
+body.a11y-rm #tlogo{animation:none}
+body.a11y-rm .mc-btn,body.a11y-rm #tbgc,body.a11y-rm #load_fill{transition:none}
+body.a11y-txt #coords,body.a11y-txt #debug,body.a11y-txt #perfhud{font-size:15px}
+body.a11y-txt #toast{font-size:17px;padding:10px 18px}
+body.a11y-txt #handname{font-size:17px}
 #death{z-index:35;background:rgba(120,0,0,.45)}
 #death h1{color:#fff;font-size:44px;text-shadow:3px 3px 0 #3f0000;margin:0 0 16px}
 #help{z-index:50;background:rgba(0,0,0,.6)}
@@ -261,6 +296,8 @@ body.touch #cross{display:none}
   background:rgba(255,255,255,.14);color:#fff;font:bold 12px 'Courier New',monospace;text-shadow:1px 1px 0 #000}
 .tbtn.on{background:rgba(120,220,120,.45)}
 #btnjump{right:22px;bottom:100px}
+#btnmine{right:104px;bottom:150px;width:58px;height:58px;background:rgba(215,90,70,.24)}
+#btnplace{right:170px;bottom:100px;width:58px;height:58px;background:rgba(95,180,95,.24)}
 #btnsneak{right:104px;bottom:78px}
 #btndrop{right:22px;bottom:184px;width:52px;height:52px}
 #btninv{right:88px;bottom:178px;width:52px;height:52px}

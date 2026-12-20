@@ -1,6 +1,54 @@
 /* ----- modal / inventory system ----- */
 const MODAL={kind:null,slots:[],grid:null,gw:0,be:null,bek:null};
-let cursorStack=null;
+let cursorStack=null,_hovSlot=null,_rDrag=false,_rDragSeen=null,_lastSlotClick=null,_lastSlotTime=0;
+function invTipHide(){const el=$('invtip');if(el)el.style.display='none';}
+function invTipShow(s,ev){
+  const el=$('invtip');if(!el||!s)return;
+  const st=s.get();
+  if(!st||!DEFS[st.id]){el.style.display='none';return;}
+  const d=DEFS[st.id];
+  let txt='<b>'+(d.name||('Item #'+st.id))+'</b>';
+  if(st.count>1)txt+=' ×'+st.count;
+  const maxDur=d.tool?d.tool.dur:(d.dur||0);
+  if(maxDur&&st.dur!=null)txt+='\nDurability: '+Math.max(0,st.dur)+' / '+maxDur;
+  if(st.ench){
+    const es=Object.entries(st.ench).map(([k,v])=>k+' '+v).join(', ');
+    if(es)txt+='\n✦ '+es;
+  }
+  if(s.home==='inv'||s.home==='be')txt+='\nShift+Click: move · 1–9: hotbar';
+  el.innerHTML=txt;
+  el.style.display='block';
+  const x=Math.min((ev?ev.clientX:0)+14,(typeof innerWidth==='number'?innerWidth:1280)-250);
+  const y=Math.min((ev?ev.clientY:0)+14,(typeof innerHeight==='number'?innerHeight:720)-90);
+  el.style.left=Math.max(8,x)+'px';el.style.top=Math.max(8,y)+'px';
+}
+function invHotbarSwap(hbIdx){
+  if(!_hovSlot||!P||hbIdx<0||hbIdx>8)return false;
+  if(_hovSlot.kind==='result'||_hovSlot.kind==='palette'||_hovSlot.kind==='trash'||_hovSlot.kind==='armor')return false;
+  if(_hovSlot.home==='inv'&&_hovSlot.idx===hbIdx)return true;
+  const cur=_hovSlot.get(),hb=P.inv[hbIdx];
+  _hovSlot.set(hb||null);
+  P.inv[hbIdx]=cur||null;
+  playS('click');redrawHotbar();redrawModal();invTipHide();
+  return true;
+}
+function invCollectStack(target){
+  if(!target||target.dur!=null)return;
+  const max=stackMax(target.id);
+  if(target.count>=max)return;
+  for(const sl of MODAL.slots){
+    if(sl.kind!=='n'||(sl.home!=='inv'&&sl.home!=='be'))continue;
+    const st=sl.get();
+    if(!st||!sameStack(st,target))continue;
+    const mv=Math.min(max-target.count,st.count);
+    target.count+=mv;st.count-=mv;
+    sl.set(st.count>0?st:null);
+    if(target.count>=max)break;
+  }
+}
+if(typeof addEventListener==='function'){
+  addEventListener('pointerup',()=>{_rDrag=false;_rDragSeen=null;});
+}
 function modalOpen(){return !!MODAL.kind||crOn||pcOpen||dlgOpen||casOpen||dselOpen||enchOpen||storeOpen||powOpen||winOpen||cmpOpen||dbgmOpen||patchOpen||setOpen||terrOpen||helpOpen||cineOpen||chatOpen||pguOn||presOn;}
 
 function slotDiv(cls){
@@ -14,9 +62,34 @@ function mkSlot(parent,getf,setf,kind){
   const s={get:getf,set:setf,kind:kind||'n',el:d,cv:d.firstChild};
   d.addEventListener('pointerdown',ev=>{
     ev.preventDefault();ev.stopPropagation();
+    const now=typeof performance!=='undefined'?performance.now():Date.now();
+    if(ev.button===0&&!ev.shiftKey&&_lastSlotClick===s&&now-_lastSlotTime<320){
+      _lastSlotClick=null;
+      if(!cursorStack&&s.get()){cursorStack=s.get();s.set(null);}
+      if(cursorStack){invCollectStack(cursorStack);redrawHotbar();redrawModal();return;}
+    }
+    _lastSlotClick=ev.button===0?s:null;_lastSlotTime=now;
+    if(ev.button===2&&cursorStack&&s.kind==='n'){
+      _rDrag=true;_rDragSeen=new Set([s]);
+    }
     slotClick(s,ev.button===2,ev.shiftKey);
     redrawModal();
+    invTipShow(s,ev);
   });
+  d.addEventListener('pointerenter',ev=>{
+    _hovSlot=s;
+    if(_rDrag&&cursorStack&&s.kind==='n'&&_rDragSeen&&!_rDragSeen.has(s)){
+      const st=s.get();
+      if(!st||(sameStack(cursorStack,st)&&st.count<stackMax(st.id))){
+        _rDragSeen.add(s);
+        slotClick(s,true,false);
+        redrawModal();
+      }
+    }
+    invTipShow(s,ev);
+  });
+  d.addEventListener('pointermove',ev=>{if(_hovSlot===s)invTipShow(s,ev);});
+  d.addEventListener('pointerleave',()=>{if(_hovSlot===s)_hovSlot=null;invTipHide();});
   d.addEventListener('contextmenu',ev=>ev.preventDefault());
   parent.appendChild(d);
   MODAL.slots.push(s);
@@ -283,6 +356,7 @@ function closeModal(skipLock){
   }
   if(DIM==='puppet'||(MODAL.be&&MODAL.be.t==='stash'))mpOnModalClose(MODAL.kind,MODAL.be,MODAL.bek);
   MODAL.kind=null;MODAL.slots=[];MODAL.grid=null;MODAL.be=null;
+  _hovSlot=null;_rDrag=false;_rDragSeen=null;invTipHide();
   $('modal').style.display='none';
   redrawHotbar();
   if(!skipLock)tryLock();

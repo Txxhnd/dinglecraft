@@ -36,32 +36,72 @@
 <div id="settings" class="ovl">
   <div class="panel">
     <h2>⚙️ Settings</h2>
-    <div class="mlabel">UI Scale <span id="s_uiinfo" class="sinfo"></span></div>
-    <div id="s_ui" class="seg" role="group" aria-label="UI Scale"><button class="mc-btn" data-ui="auto">Auto</button><button class="mc-btn" data-ui="1">100%</button><button class="mc-btn" data-ui="1.25">125%</button><button class="mc-btn" data-ui="1.5">150%</button><button class="mc-btn" data-ui="2">200%</button></div>
-    <div class="mlabel">Render distance: <span id="p_rdv">8</span> chunks (max 32 — heavy!)</div>
-    <input id="p_rd" class="range" type="range" min="2" max="32" step="1" value="8">
-    <div class="mlabel">Field of view: <span id="s_fovv">75</span>°</div>
-    <input id="s_fov" class="range" type="range" min="50" max="110" step="1" value="75">
-    <div class="mlabel">Your name</div>
-    <input id="s_pname" class="mc-in" maxlength="16" autocomplete="off" spellcheck="false">
-    <div class="mlabel">Mouse sensitivity: <span id="s_sensv">100</span>%</div>
-    <input id="s_sens" class="range" type="range" min="10" max="300" step="5" value="100">
-    <div class="mlabel">Sound volume: <span id="s_sfxv">100</span>%</div>
-    <input id="s_sfx" class="range" type="range" min="0" max="100" step="1" value="100">
-    <div class="mlabel">Music volume: <span id="s_musv">70</span>%</div>
-    <input id="s_mus" class="range" type="range" min="0" max="100" step="1" value="70">
-    <div class="sgrid">
-    <button id="p_sound" class="mc-btn">Sound: On</button>
-    <button id="p_music" class="mc-btn" title="The in-world music. The menu music and records follow the Music volume slider.">World Music: Off</button>
-    <button id="p_bright" class="mc-btn">Fullbright: Off</button>
-    <button id="s_shaders" class="mc-btn">✨ Shaders: Off</button>
-    <button id="s_vegsway" class="mc-btn">🌿 Veg Sway: Off</button>
-    <button id="s_replay" class="mc-btn" title="Keeps the last 30 seconds of play ready: press F8 to save it as an MP4">🎬 Replays: On</button>
+    <div id="s_tabs" class="stabs" role="tablist" aria-label="Settings sections">
+      <button class="mc-btn on" role="tab" data-stab="gfx" aria-selected="true">Graphics</button>
+      <button class="mc-btn" role="tab" data-stab="ctrl" aria-selected="false">Controls</button>
+      <button class="mc-btn" role="tab" data-stab="aud" aria-selected="false">Audio</button>
+      <button class="mc-btn" role="tab" data-stab="a11y" aria-selected="false">Access &amp; HUD</button>
     </div>
-    <div class="sgrid">
-    <button id="s_lock" class="mc-btn">Mouse Capture: On</button>
-    <button id="p_debug" class="mc-btn">🛠 Debug Menu</button>
-    <button id="s_close" class="mc-btn sdone">Done</button>
+    <div class="stab-body">
+      <div class="stab-pane on" data-spane="gfx">
+        <div class="mlabel">UI Scale <span id="s_uiinfo" class="sinfo"></span></div>
+        <div id="s_ui" class="seg" role="group" aria-label="UI Scale"><button class="mc-btn" data-ui="auto">Auto</button><button class="mc-btn" data-ui="0.75">75%</button><button class="mc-btn" data-ui="1">100%</button><button class="mc-btn" data-ui="1.25">125%</button><button class="mc-btn" data-ui="1.5">150%</button><button class="mc-btn" data-ui="2">200%</button></div>
+        <div class="mlabel">Resolution scale: <span id="s_resv">100</span>% <span class="sinfo">(lower = faster GPU)</span></div>
+        <input id="s_res" class="range" type="range" min="50" max="100" step="5" value="100">
+        <div class="mlabel">Render distance: <span id="p_rdv">8</span> chunks <span class="sinfo">(max 32 — heavy!)</span></div>
+        <input id="p_rd" class="range" type="range" min="2" max="32" step="1" value="8">
+        <div class="mlabel">Field of view: <span id="s_fovv">75</span>°</div>
+        <input id="s_fov" class="range" type="range" min="50" max="110" step="1" value="75">
+        <div class="sgrid">
+          <button id="s_shaders" class="mc-btn">✨ Shaders: Off</button>
+          <button id="s_vegsway" class="mc-btn">🌿 Veg Sway: Off</button>
+          <button id="p_bright" class="mc-btn">Fullbright: Off</button>
+          <button id="s_replay" class="mc-btn" title="Keeps the last 30 seconds of play ready: press F8 to save it as an MP4">🎬 Replays: On</button>
+        </div>
+      </div>
+      <div class="stab-pane" data-spane="ctrl">
+        <div class="mlabel">Mouse sensitivity: <span id="s_sensv">100</span>%</div>
+        <input id="s_sens" class="range" type="range" min="10" max="300" step="5" value="100">
+        <div class="mlabel">Camera smoothing: <span id="s_csmoothv">0</span>% <span class="sinfo">(0% = raw input)</span></div>
+        <input id="s_csmooth" class="range" type="range" min="0" max="80" step="5" value="0">
+        <div class="sgrid">
+          <button id="s_invy" class="mc-btn">Invert Y-Axis: Off</button>
+          <button id="s_lock" class="mc-btn">Mouse Capture: On</button>
+          <button id="s_tsnk" class="mc-btn">Toggle Sneak: Off</button>
+          <button id="s_touch" class="mc-btn">Touch UI: Auto</button>
+        </div>
+        <div class="mlabel">Controller: <span id="s_gpinfo" class="sinfo">None detected (press any gamepad button)</span></div>
+        <div class="mlabel">Keybindings <span class="sinfo">(click to rebind, Esc cancels)</span></div>
+        <div id="s_kb" class="kbgrid"></div>
+        <button id="s_kb_reset" class="mc-btn small">Reset Keybindings</button>
+      </div>
+      <div class="stab-pane" data-spane="aud">
+        <div class="mlabel">Your name</div>
+        <input id="s_pname" class="mc-in" maxlength="16" autocomplete="off" spellcheck="false">
+        <div class="mlabel">Sound volume: <span id="s_sfxv">100</span>%</div>
+        <input id="s_sfx" class="range" type="range" min="0" max="100" step="1" value="100">
+        <div class="mlabel">Music volume: <span id="s_musv">70</span>%</div>
+        <input id="s_mus" class="range" type="range" min="0" max="100" step="1" value="70">
+        <div class="sgrid">
+          <button id="p_sound" class="mc-btn">Sound: On</button>
+          <button id="p_music" class="mc-btn" title="The in-world music. The menu music and records follow the Music volume slider.">World Music: Off</button>
+        </div>
+      </div>
+      <div class="stab-pane" data-spane="a11y">
+        <div class="mlabel">Performance monitor</div>
+        <div id="s_perf" class="seg" role="group" aria-label="Performance Monitor"><button class="mc-btn" data-perf="0">Off</button><button class="mc-btn" data-perf="1">FPS</button><button class="mc-btn" data-perf="2">Detailed</button></div>
+        <div class="mlabel">Crosshair size</div>
+        <div id="s_xhair" class="seg" role="group" aria-label="Crosshair Size"><button class="mc-btn" data-xh="0.8">Small</button><button class="mc-btn" data-xh="1">Normal</button><button class="mc-btn" data-xh="1.45">Large</button></div>
+        <div class="sgrid">
+          <button id="s_hcon" class="mc-btn">High Contrast: Off</button>
+          <button id="s_rmot" class="mc-btn">Reduced Motion: Off</button>
+          <button id="s_bigtxt" class="mc-btn">Larger HUD Text: Off</button>
+          <button id="p_debug" class="mc-btn">🛠 Debug Menu</button>
+        </div>
+      </div>
+    </div>
+    <div class="sfoot">
+      <button id="s_close" class="mc-btn tgo sdone">Done</button>
     </div>
   </div>
 </div>

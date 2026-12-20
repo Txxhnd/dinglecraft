@@ -1,5 +1,38 @@
-/* PART 32 — settings panel (RD, sound, music, fullbright, shaders, export, debug; Release 1.0: UI scale, p06e) */
-let setOpen=false;
+/* PART 32 — settings panel (tabbed: Graphics, Controls, Audio, Access & HUD) */
+let setOpen=false,_setTab='gfx';
+const A11Y={hc:false,rm:false,bt:false,xh:1};
+function applyA11y(){
+  REDUCED_MOTION=!!A11Y.rm;
+  if(typeof document==='undefined'||!document.body||!document.body.classList||typeof document.body.classList.toggle!=='function')return;
+  document.body.classList.toggle('a11y-hc',!!A11Y.hc);
+  document.body.classList.toggle('a11y-rm',!!A11Y.rm);
+  document.body.classList.toggle('a11y-txt',!!A11Y.bt);
+  if(typeof uiSetVar==='function')uiSetVar('--xhair-s',A11Y.xh||1);
+}
+function setTab(k){
+  _setTab=k||'gfx';
+  const tabs=$('s_tabs');
+  if(tabs&&typeof tabs.querySelectorAll==='function')for(const b of tabs.querySelectorAll('[data-stab]')){
+    const on=b.getAttribute('data-stab')===_setTab;
+    b.classList.toggle('on',on);b.setAttribute('aria-selected',on?'true':'false');
+  }
+  const st=$('settings');
+  if(st&&typeof st.querySelectorAll==='function')for(const p of st.querySelectorAll('[data-spane]')){
+    p.classList.toggle('on',p.getAttribute('data-spane')===_setTab);
+  }
+}
+function syncKbUI(){
+  const box=$('s_kb');if(!box||typeof KEYBIND_LABELS==='undefined')return;
+  box.innerHTML='';
+  for(const [act,lbl] of KEYBIND_LABELS){
+    const row=document.createElement('div');row.className='kbrow';
+    const sp=document.createElement('span');sp.textContent=lbl;row.appendChild(sp);
+    const btn=document.createElement('button');btn.className='mc-btn';
+    btn.textContent=kbLabel(KEYBINDS[act]);
+    btn.onclick=()=>{playS('click');kbStartBind(act,btn);};
+    row.appendChild(btn);box.appendChild(row);
+  }
+}
 function syncSetUI(){
   const t=(id,txt)=>{const b=$(id);if(b)b.textContent=txt;};
   t('p_sound','Sound: '+(soundOn?'On':'Off'));
@@ -8,6 +41,13 @@ function syncSetUI(){
   t('s_shaders','✨ Shaders: '+(SHD.on?'On':'Off'));
   t('s_vegsway','🌿 Veg Sway: '+(vegSway?'On':'Off'));
   t('s_lock','Mouse Capture: '+(usePLock?'On':'Off'));
+  t('s_invy','Invert Y-Axis: '+(INVERT_Y?'On':'Off'));
+  t('s_tsnk','Toggle Sneak: '+(TOGGLE_SNEAK?'On':'Off'));
+  t('s_touch','Touch UI: '+(TOUCH_MODE==='on'?'On':(TOUCH_MODE==='off'?'Off':'Auto')));
+  t('s_hcon','High Contrast: '+(A11Y.hc?'On':'Off'));
+  t('s_rmot','Reduced Motion: '+(A11Y.rm?'On':'Off'));
+  t('s_bigtxt','Larger HUD Text: '+(A11Y.bt?'On':'Off'));
+  t('s_gpinfo',GP.connected?('Connected: '+GP.id.slice(0,34)):'None detected (press any gamepad button)');
   tpSyncUI();
   uiSyncSetUI();
   const rv=$('p_rdv');if(rv)rv.textContent=RD;
@@ -15,19 +55,32 @@ function syncSetUI(){
   const fv=$('s_fov');if(fv)fv.value=FOVB;const fl=$('s_fovv');if(fl)fl.textContent=FOVB;
   const sl=(id,v)=>{const r=$(id);if(r)r.value=v;const l=$(id+'v');if(l)l.textContent=v;};
   const pn=$('s_pname');if(pn&&document.activeElement!==pn)pn.value=PNAME;
-  sl('s_sens',Math.round(MSENS*100));sl('s_sfx',Math.round(SFXVOL*100));sl('s_mus',Math.round(MUSVOL*100));
+  sl('s_res',Math.round(RES_SCALE*100));
+  sl('s_sens',Math.round(MSENS*100));
+  sl('s_csmooth',Math.round(CAM_SMOOTH*100));
+  sl('s_sfx',Math.round(SFXVOL*100));sl('s_mus',Math.round(MUSVOL*100));
+  const seg=(id,attr,val)=>{const b=$(id);if(b&&typeof b.querySelectorAll==='function')for(const el of b.querySelectorAll('['+attr+']')){const on=String(el.getAttribute(attr))===String(val);el.classList.toggle('on',on);el.setAttribute('aria-pressed',on?'true':'false');}};
+  seg('s_perf','data-perf',PERF_MODE);
+  seg('s_xhair','data-xh',A11Y.xh);
+  syncKbUI();
   if(typeof grApplyUI==='function')grApplyUI();
   if(typeof rpSync==='function')rpSync();
 }
-function openSet(){setOpen=true;syncSetUI();const el=$('settings');if(el)el.style.display='flex';}
-function closeSet(noBack){setOpen=false;const el=$('settings');if(el)el.style.display='none';if(!noBack)restorePause();}
+function openSet(){setOpen=true;setTab(_setTab);syncSetUI();const el=$('settings');if(el)el.style.display='flex';}
+function closeSet(noBack){_kbListen=null;setOpen=false;const el=$('settings');if(el)el.style.display='none';if(!noBack&&playing)restorePause();}
 {
   const b=$('p_settings');if(b)b.onclick=()=>{hidePause();openSet();playS('click');};
   const c=$('s_close');if(c)c.onclick=()=>{closeSet();};
+  const tabs=$('s_tabs');
+  if(tabs&&typeof tabs.querySelectorAll==='function')for(const tb of tabs.querySelectorAll('[data-stab]')){
+    tb.onclick=()=>{setTab(tb.getAttribute('data-stab'));playS('click');};
+  }
   const fv=$('s_fov');if(fv&&fv.addEventListener)fv.addEventListener('input',e=>{FOVB=clamp(+e.target.value|0,50,110);const l=$('s_fovv');if(l)l.textContent=FOVB;saveSettings();});
   const slide=(id,f)=>{const r=$(id);if(r&&r.addEventListener)r.addEventListener('input',e=>{const v=+e.target.value;f(v);const l=$(id+'v');if(l)l.textContent=v;saveSettings();});};
   {const pn=$('s_pname');if(pn&&pn.addEventListener)pn.addEventListener('change',()=>{if(!pnSet(pn.value)){if(pnClean(pn.value))showToast('Pick another name: 2 or more letters, and not an AI player\u2019s name');pn.value=PNAME;}});}
+  slide('s_res',v=>{setResScale(v/100);});
   slide('s_sens',v=>{MSENS=clamp(v/100,0.1,3);});
+  slide('s_csmooth',v=>{CAM_SMOOTH=clamp(v/100,0,0.8);});
   slide('s_sfx',v=>{SFXVOL=clamp(v/100,0,1);acVol();});
   slide('s_mus',v=>{MUSVOL=clamp(v/100,0,1);acVol();});
   const sh=$('s_shaders');if(sh)sh.onclick=()=>{setShaders(!SHD.on);syncSetUI();saveSettings();playS('click');
@@ -36,5 +89,19 @@ function closeSet(noBack){setOpen=false;const el=$('settings');if(el)el.style.di
     showToast(vegSway?'🌿 Gentle breeze enabled':'Static classic foliage');};
   const lk=$('s_lock');if(lk)lk.onclick=()=>{setLock(!usePLock);syncSetUI();saveSettings();playS('click');
     showToast(usePLock?'Mouse captured while playing (the browser will show its ESC note)':'Free-range mouse: no capture, no browser banner');};
+  const iy=$('s_invy');if(iy)iy.onclick=()=>{INVERT_Y=!INVERT_Y;syncSetUI();saveSettings();playS('click');};
+  const ts=$('s_tsnk');if(ts)ts.onclick=()=>{TOGGLE_SNEAK=!TOGGLE_SNEAK;_sneakTog=false;syncSetUI();saveSettings();playS('click');};
+  const tc=$('s_touch');if(tc)tc.onclick=()=>{TOUCH_MODE=TOUCH_MODE==='auto'?'on':(TOUCH_MODE==='on'?'off':'auto');applyTouchMode();syncSetUI();saveSettings();playS('click');};
+  const kr=$('s_kb_reset');if(kr)kr.onclick=()=>{kbReset();playS('click');showToast('Keybindings reset to defaults');};
+  const hc=$('s_hcon');if(hc)hc.onclick=()=>{A11Y.hc=!A11Y.hc;applyA11y();syncSetUI();saveSettings();playS('click');};
+  const rm=$('s_rmot');if(rm)rm.onclick=()=>{A11Y.rm=!A11Y.rm;if(A11Y.rm&&vegSway)setVegSway(false);applyA11y();syncSetUI();saveSettings();playS('click');};
+  const bt=$('s_bigtxt');if(bt)bt.onclick=()=>{A11Y.bt=!A11Y.bt;applyA11y();syncSetUI();saveSettings();playS('click');};
+  const pf=$('s_perf');if(pf&&typeof pf.querySelectorAll==='function')for(const el of pf.querySelectorAll('[data-perf]')){
+    el.onclick=()=>{PERF_MODE=+el.getAttribute('data-perf')|0;syncSetUI();saveSettings();playS('click');};
+  }
+  const xh=$('s_xhair');if(xh&&typeof xh.querySelectorAll==='function')for(const el of xh.querySelectorAll('[data-xh]')){
+    el.onclick=()=>{A11Y.xh=+el.getAttribute('data-xh')||1;applyA11y();syncSetUI();saveSettings();playS('click');};
+  }
+  try{if(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches){A11Y.rm=true;applyA11y();}}catch(e){}
 }
 

@@ -47,7 +47,8 @@ function updateHand(dt){
   bobT+=dt*(2+hv*1.6);
   const sw=P.swing;
   const dip=Math.sin(Math.min(1,1-sw)*Math.PI)* (sw>0?0.28:0);
-  handG.position.set(0.36+dip*0.1,-0.34+Math.sin(bobT)*0.012*Math.min(1,hv)-dip*0.18,-0.62-(P.bowT>0?P.bowT*0.1:0));
+  const bobAmp=REDUCED_MOTION?0:0.012;
+  handG.position.set(0.36+dip*0.1,-0.34+Math.sin(bobT)*bobAmp*Math.min(1,hv)-dip*0.18,-0.62-(P.bowT>0?P.bowT*0.1:0));
   handG.rotation.set(-dip*1.1,dip*0.5,0);
 }
 /* ----- camera ----- */

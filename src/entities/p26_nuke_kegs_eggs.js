@@ -137,7 +137,7 @@ function mkCreepMesh(mt){
 const SHAKE={t:0,dur:1,mag:0};
 const NUKE={flash:0};
 function applyShake(){
-  if(SHAKE.t<=0)return;
+  if(SHAKE.t<=0||REDUCED_MOTION)return;
   const k=SHAKE.t/SHAKE.dur;
   const m=SHAKE.mag*k*k;
   camera.position.x+=(Math.random()*2-1)*m;

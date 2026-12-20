@@ -23,7 +23,7 @@ canvas{image-rendering:pixelated;image-rendering:crisp-edges}
 
 /* ---------- HUD ---------- */
 #hud{position:fixed;inset:0;pointer-events:none;z-index:5}
-#cross{position:fixed;left:50%;top:50%;width:18px;height:18px;transform:translate(-50%,-50%);
+#cross{position:fixed;left:50%;top:50%;width:18px;height:18px;transform:translate(-50%,-50%) scale(var(--xhair-s,1));
   mix-blend-mode:difference}
 #cross::before,#cross::after{content:"";position:absolute;background:#fff}
 #cross::before{left:8px;top:0;width:2px;height:18px}
@@ -246,8 +246,43 @@ select.mc-in{appearance:auto}
 .pnlist li{margin:0 0 9px}
 #pause{z-index:30;background:rgba(0,0,0,.45)}
 #pause .panel{min-width:min(340px,100%)}
-#settings{z-index:30;background:rgba(0,0,0,.5)}
-#settings .panel{width:min(560px,100%)}
+#settings{z-index:45;background:rgba(0,0,0,.58)}
+#settings .panel{width:min(580px,100%);display:flex;flex-direction:column;max-height:min(calc(88vh / var(--uiz)),680px)}
+.stabs{display:flex;gap:4px;margin:0 0 10px;flex:none}
+.stabs .mc-btn{flex:1;margin:0;padding:8px 6px;font-size:14px}
+.stab-body{flex:1 1 auto;min-height:0;overflow-y:auto;padding-right:4px}
+.stab-pane{display:none}
+.stab-pane.on{display:block}
+.sfoot{margin-top:10px;padding-top:8px;border-top:2px solid rgba(0,0,0,.15);flex:none}
+.sfoot .mc-btn{margin:0}
+.kbgrid{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;margin:4px 0 8px}
+.kbrow{display:flex;align-items:center;justify-content:space-between;gap:6px;background:rgba(0,0,0,.07);padding:4px 7px;font-size:13px;color:#2a241e}
+.kbrow .mc-btn{margin:0;padding:4px 8px;font-size:12px;min-width:74px;width:auto}
+.kbrow .mc-btn.listen{background:linear-gradient(#e0b338,#a67916);color:#1a1206}
+#t_foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:4px;padding:7px 11px;
+  background:rgba(16,14,12,.52);border:2px solid rgba(255,255,255,.18);color:#eee6d6;
+  font:bold 12px 'Courier New',monospace;letter-spacing:.3px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+#tmain .mc-btn{box-shadow:0 4px 0 rgba(0,0,0,.32)}
+#tmain .mc-btn:focus-visible{outline:3px solid #ffd84d;outline-offset:2px}
+#perfhud{display:none;position:fixed;right:10px;top:10px;z-index:20;pointer-events:none;
+  padding:6px 10px;background:rgba(12,14,18,.72);border:2px solid rgba(255,255,255,.22);color:#eef4ff;
+  font:bold 12px/1.45 'Courier New',monospace;white-space:pre;text-align:right;zoom:var(--uih)}
+#perfhud .pf-ok{color:#7ee268}#perfhud .pf-warn{color:#f5c749}#perfhud .pf-bad{color:#ff6b5e}
+#invtip{display:none;position:fixed;z-index:65;pointer-events:none;padding:6px 9px;
+  background:rgba(18,14,24,.94);border:2px solid #7254a8;color:#fff;font:13px/1.35 'Courier New',monospace;
+  box-shadow:0 4px 14px rgba(0,0,0,.55);max-width:240px;white-space:pre-line}
+#invtip b{color:#ffeb8a}
+.slot:hover{outline:2px solid #fff;outline-offset:-2px;background:rgba(255,255,255,.18)}
+/* ---------- accessibility modes ---------- */
+body.a11y-hc .panel{background:#f7f7f2;border-color:#000;color:#000}
+body.a11y-hc .mc-btn{border-width:3px;text-shadow:none}
+body.a11y-hc #cross::before,body.a11y-hc #cross::after{background:#ffea00;box-shadow:0 0 0 1px #000}
+body.a11y-hc #coords,body.a11y-hc #debug,body.a11y-hc #perfhud{background:rgba(0,0,0,.92);border-color:#fff}
+body.a11y-rm #tlogo{animation:none}
+body.a11y-rm .mc-btn,body.a11y-rm #tbgc,body.a11y-rm #load_fill{transition:none}
+body.a11y-txt #coords,body.a11y-txt #debug,body.a11y-txt #perfhud{font-size:15px}
+body.a11y-txt #toast{font-size:17px;padding:10px 18px}
+body.a11y-txt #handname{font-size:17px}
 #death{z-index:35;background:rgba(120,0,0,.45)}
 #death h1{color:#fff;font-size:44px;text-shadow:3px 3px 0 #3f0000;margin:0 0 16px}
 #help{z-index:50;background:rgba(0,0,0,.6)}
@@ -268,6 +303,8 @@ body.touch #cross{display:none}
   background:rgba(255,255,255,.14);color:#fff;font:bold 12px 'Courier New',monospace;text-shadow:1px 1px 0 #000}
 .tbtn.on{background:rgba(120,220,120,.45)}
 #btnjump{right:22px;bottom:100px}
+#btnmine{right:104px;bottom:150px;width:58px;height:58px;background:rgba(215,90,70,.24)}
+#btnplace{right:170px;bottom:100px;width:58px;height:58px;background:rgba(95,180,95,.24)}
 #btnsneak{right:104px;bottom:78px}
 #btndrop{right:22px;bottom:184px;width:52px;height:52px}
 #btninv{right:88px;bottom:178px;width:52px;height:52px}
@@ -480,6 +517,8 @@ body.touch #cross{display:none}
 <div id="mgedge"></div>
 <div id="mgin"></div>
 <div id="debug"></div>
+<div id="perfhud" aria-hidden="true"></div>
+<div id="invtip" aria-hidden="true"></div>
   <div id="vignette"></div>
   <div id="waterov"></div>
   <div id="pfelt"></div>
@@ -489,6 +528,8 @@ body.touch #cross{display:none}
 
 <div id="joy" class="touchui"><div id="joynub"></div></div>
 <button id="btnjump" class="tbtn touchui">JUMP</button>
+<button id="btnmine" class="tbtn touchui">MINE</button>
+<button id="btnplace" class="tbtn touchui">USE</button>
 <button id="btnsneak" class="tbtn touchui">SNEAK</button>
 <button id="btndrop" class="tbtn touchui">DROP</button>
 <button id="btninv" class="tbtn touchui">INV</button>
@@ -600,10 +641,16 @@ body.touch #cross{display:none}
       <button id="t_continue" class="mc-btn tgo" style="display:none"></button>
       <button id="t_go_new" class="mc-btn">Create New World</button>
       <button id="t_go_load" class="mc-btn">Load World</button>
-      <button id="t_help" class="mc-btn">Controls</button>
+      <div class="trow">
+        <button id="t_settings" class="mc-btn">Settings</button>
+        <button id="t_help" class="mc-btn">Controls</button>
+      </div>
+      <div class="trow">
+        <button id="t_credits" class="mc-btn">Credits</button>
+        <button id="t_reddit" class="mc-btn">r/DanDingle</button>
+      </div>
       <button id="t_patch" class="mc-btn" hidden style="display:none">What’s New</button>
-      <button id="t_reddit" class="mc-btn">r/DanDingle</button>
-      <button id="t_credits" class="mc-btn">Credits</button>
+      <div id="t_foot" aria-hidden="true"><span id="t_foot_who">Player: Dan</span><span>OG Edition · ↑↓ Nav · Enter Select</span></div>
     </nav>
     <section id="tnew" class="tview panel" aria-labelledby="tnew_h" hidden>
       <h2 id="tnew_h">Create New World</h2>
@@ -751,32 +798,72 @@ body.touch #cross{display:none}
 <div id="settings" class="ovl">
   <div class="panel">
     <h2>⚙️ Settings</h2>
-    <div class="mlabel">UI Scale <span id="s_uiinfo" class="sinfo"></span></div>
-    <div id="s_ui" class="seg" role="group" aria-label="UI Scale"><button class="mc-btn" data-ui="auto">Auto</button><button class="mc-btn" data-ui="1">100%</button><button class="mc-btn" data-ui="1.25">125%</button><button class="mc-btn" data-ui="1.5">150%</button><button class="mc-btn" data-ui="2">200%</button></div>
-    <div class="mlabel">Render distance: <span id="p_rdv">8</span> chunks (max 32 — heavy!)</div>
-    <input id="p_rd" class="range" type="range" min="2" max="32" step="1" value="8">
-    <div class="mlabel">Field of view: <span id="s_fovv">75</span>°</div>
-    <input id="s_fov" class="range" type="range" min="50" max="110" step="1" value="75">
-    <div class="mlabel">Your name</div>
-    <input id="s_pname" class="mc-in" maxlength="16" autocomplete="off" spellcheck="false">
-    <div class="mlabel">Mouse sensitivity: <span id="s_sensv">100</span>%</div>
-    <input id="s_sens" class="range" type="range" min="10" max="300" step="5" value="100">
-    <div class="mlabel">Sound volume: <span id="s_sfxv">100</span>%</div>
-    <input id="s_sfx" class="range" type="range" min="0" max="100" step="1" value="100">
-    <div class="mlabel">Music volume: <span id="s_musv">70</span>%</div>
-    <input id="s_mus" class="range" type="range" min="0" max="100" step="1" value="70">
-    <div class="sgrid">
-    <button id="p_sound" class="mc-btn">Sound: On</button>
-    <button id="p_music" class="mc-btn" title="The in-world music. The menu music and records follow the Music volume slider.">World Music: Off</button>
-    <button id="p_bright" class="mc-btn">Fullbright: Off</button>
-    <button id="s_shaders" class="mc-btn">✨ Shaders: Off</button>
-    <button id="s_vegsway" class="mc-btn">🌿 Veg Sway: Off</button>
-    <button id="s_replay" class="mc-btn" title="Keeps the last 30 seconds of play ready: press F8 to save it as an MP4">🎬 Replays: On</button>
+    <div id="s_tabs" class="stabs" role="tablist" aria-label="Settings sections">
+      <button class="mc-btn on" role="tab" data-stab="gfx" aria-selected="true">Graphics</button>
+      <button class="mc-btn" role="tab" data-stab="ctrl" aria-selected="false">Controls</button>
+      <button class="mc-btn" role="tab" data-stab="aud" aria-selected="false">Audio</button>
+      <button class="mc-btn" role="tab" data-stab="a11y" aria-selected="false">Access &amp; HUD</button>
     </div>
-    <div class="sgrid">
-    <button id="s_lock" class="mc-btn">Mouse Capture: On</button>
-    <button id="p_debug" class="mc-btn">🛠 Debug Menu</button>
-    <button id="s_close" class="mc-btn sdone">Done</button>
+    <div class="stab-body">
+      <div class="stab-pane on" data-spane="gfx">
+        <div class="mlabel">UI Scale <span id="s_uiinfo" class="sinfo"></span></div>
+        <div id="s_ui" class="seg" role="group" aria-label="UI Scale"><button class="mc-btn" data-ui="auto">Auto</button><button class="mc-btn" data-ui="0.75">75%</button><button class="mc-btn" data-ui="1">100%</button><button class="mc-btn" data-ui="1.25">125%</button><button class="mc-btn" data-ui="1.5">150%</button><button class="mc-btn" data-ui="2">200%</button></div>
+        <div class="mlabel">Resolution scale: <span id="s_resv">100</span>% <span class="sinfo">(lower = faster GPU)</span></div>
+        <input id="s_res" class="range" type="range" min="50" max="100" step="5" value="100">
+        <div class="mlabel">Render distance: <span id="p_rdv">8</span> chunks <span class="sinfo">(max 32 — heavy!)</span></div>
+        <input id="p_rd" class="range" type="range" min="2" max="32" step="1" value="8">
+        <div class="mlabel">Field of view: <span id="s_fovv">75</span>°</div>
+        <input id="s_fov" class="range" type="range" min="50" max="110" step="1" value="75">
+        <div class="sgrid">
+          <button id="s_shaders" class="mc-btn">✨ Shaders: Off</button>
+          <button id="s_vegsway" class="mc-btn">🌿 Veg Sway: Off</button>
+          <button id="p_bright" class="mc-btn">Fullbright: Off</button>
+          <button id="s_replay" class="mc-btn" title="Keeps the last 30 seconds of play ready: press F8 to save it as an MP4">🎬 Replays: On</button>
+        </div>
+      </div>
+      <div class="stab-pane" data-spane="ctrl">
+        <div class="mlabel">Mouse sensitivity: <span id="s_sensv">100</span>%</div>
+        <input id="s_sens" class="range" type="range" min="10" max="300" step="5" value="100">
+        <div class="mlabel">Camera smoothing: <span id="s_csmoothv">0</span>% <span class="sinfo">(0% = raw input)</span></div>
+        <input id="s_csmooth" class="range" type="range" min="0" max="80" step="5" value="0">
+        <div class="sgrid">
+          <button id="s_invy" class="mc-btn">Invert Y-Axis: Off</button>
+          <button id="s_lock" class="mc-btn">Mouse Capture: On</button>
+          <button id="s_tsnk" class="mc-btn">Toggle Sneak: Off</button>
+          <button id="s_touch" class="mc-btn">Touch UI: Auto</button>
+        </div>
+        <div class="mlabel">Controller: <span id="s_gpinfo" class="sinfo">None detected (press any gamepad button)</span></div>
+        <div class="mlabel">Keybindings <span class="sinfo">(click to rebind, Esc cancels)</span></div>
+        <div id="s_kb" class="kbgrid"></div>
+        <button id="s_kb_reset" class="mc-btn small">Reset Keybindings</button>
+      </div>
+      <div class="stab-pane" data-spane="aud">
+        <div class="mlabel">Your name</div>
+        <input id="s_pname" class="mc-in" maxlength="16" autocomplete="off" spellcheck="false">
+        <div class="mlabel">Sound volume: <span id="s_sfxv">100</span>%</div>
+        <input id="s_sfx" class="range" type="range" min="0" max="100" step="1" value="100">
+        <div class="mlabel">Music volume: <span id="s_musv">70</span>%</div>
+        <input id="s_mus" class="range" type="range" min="0" max="100" step="1" value="70">
+        <div class="sgrid">
+          <button id="p_sound" class="mc-btn">Sound: On</button>
+          <button id="p_music" class="mc-btn" title="The in-world music. The menu music and records follow the Music volume slider.">World Music: Off</button>
+        </div>
+      </div>
+      <div class="stab-pane" data-spane="a11y">
+        <div class="mlabel">Performance monitor</div>
+        <div id="s_perf" class="seg" role="group" aria-label="Performance Monitor"><button class="mc-btn" data-perf="0">Off</button><button class="mc-btn" data-perf="1">FPS</button><button class="mc-btn" data-perf="2">Detailed</button></div>
+        <div class="mlabel">Crosshair size</div>
+        <div id="s_xhair" class="seg" role="group" aria-label="Crosshair Size"><button class="mc-btn" data-xh="0.8">Small</button><button class="mc-btn" data-xh="1">Normal</button><button class="mc-btn" data-xh="1.45">Large</button></div>
+        <div class="sgrid">
+          <button id="s_hcon" class="mc-btn">High Contrast: Off</button>
+          <button id="s_rmot" class="mc-btn">Reduced Motion: Off</button>
+          <button id="s_bigtxt" class="mc-btn">Larger HUD Text: Off</button>
+          <button id="p_debug" class="mc-btn">🛠 Debug Menu</button>
+        </div>
+      </div>
+    </div>
+    <div class="sfoot">
+      <button id="s_close" class="mc-btn tgo sdone">Done</button>
     </div>
   </div>
 </div>
@@ -2492,22 +2579,32 @@ function mouseFilter(dx,dy){
   MF.prev=mag;
   return [dx,dy];
 }
-let MSENS=1;   /* Release 1.0: the Mouse Sensitivity slider (Settings), 1 = classic */
+let MSENS=1,INVERT_Y=false,CAM_SMOOTH=0,TOGGLE_SNEAK=false,REDUCED_MOTION=false,_sneakTog=false;
 function look(dx,dy,sens){
   if(!P)return;
   sens*=MSENS;
+  const sy=INVERT_Y?-1:1;
   if(GAMESPD<1){
     /* slow the mouse by the same factor as time, and buffer it for smoothing */
     lookPX-=dx*sens*GAMESPD;
-    lookPY-=dy*sens*GAMESPD;
+    lookPY-=dy*sens*GAMESPD*sy;
+  }else if(CAM_SMOOTH>0){
+    lookPX-=dx*sens;
+    lookPY-=dy*sens*sy;
   }else{
     P.yaw-=dx*sens;
-    P.pitch=clamp(P.pitch-dy*sens,-1.55,1.55);
+    P.pitch=clamp(P.pitch-dy*sens*sy,-1.55,1.55);
   }
 }
-function drainLook(){
-  if(!P||GAMESPD>=1||(!lookPX&&!lookPY))return;
-  const k=0.3; /* ease toward the target so sped-up footage reads smooth */
+function drainLook(dt){
+  if(!P||(!lookPX&&!lookPY))return;
+  if(GAMESPD>=1&&CAM_SMOOTH<=0)return;
+  let k=0.3;
+  if(GAMESPD>=1&&CAM_SMOOTH>0){
+    /* frame-rate-independent exponential smoothing (0.05..0.80 -> responsive to silky) */
+    const rate=Math.max(4,34*(1-CAM_SMOOTH));
+    k=1-Math.exp(-rate*(dt||0.016));
+  }
   const ax=lookPX*k,ay=lookPY*k;
   lookPX-=ax;lookPY-=ay;
   if(Math.abs(lookPX)<1e-4)lookPX=0;
@@ -2536,7 +2633,7 @@ function updatePlayer(dt){
   /* -- read input -- */
   let f=(terrOpen||cineOpen)?0:(KEY.KeyW?1:0)-(KEY.KeyS?1:0)+TOUCH.f, s=(terrOpen||cineOpen)?0:(KEY.KeyD?1:0)-(KEY.KeyA?1:0)+TOUCH.s;
   f=clamp(f,-1,1);s=clamp(s,-1,1);
-  P.sneak=!!KEY.ShiftLeft&&!fly&&!modalOpen();
+  P.sneak=(TOGGLE_SNEAK?_sneakTog:!!KEY.ShiftLeft)&&!fly&&!modalOpen();
   const wantSprint=(!!KEY.ControlLeft||!!KEY.Sprint||DBLW.on)&&f>0&&P.hunger>3&&!P.sneak;
   P.sprint=wantSprint&&(P.sprint||true)&&f>0;
   /* double-tap space toggles fly in creative (or with Sky Walker) */
@@ -4052,7 +4149,7 @@ function drawRing(){
   g.strokeStyle='#fff';g.lineWidth=4;
   g.beginPath();g.arc(20,20,13,-Math.PI/2,-Math.PI/2+p*Math.PI*2);g.stroke();
 }
-let fpsA=0,fpsN=0,fpsShow=0;
+let fpsA=0,fpsN=0,fpsShow=0,PERF_MODE=0;
 let _coordsLast='';
 function updateCoords(){
   const el=$('coords');
@@ -4075,10 +4172,38 @@ function updateCoords(){
     el.textContent=s;
   }
 }
+const _pfRing=new Float32Array(60);let _pfIdx=0,_pfFill=0,_pfAcc=0;
+function updatePerfHud(dt){
+  const el=$('perfhud');if(!el)return;
+  if(!PERF_MODE){if(el.style.display!=='none')el.style.display='none';return;}
+  const ms=Math.max(0.1,(dt||0.016)*1000);
+  _pfRing[_pfIdx]=ms;_pfIdx=(_pfIdx+1)%60;if(_pfFill<60)_pfFill++;
+  _pfAcc+=dt;
+  if(_pfAcc<0.25&&el.style.display==='block')return;
+  _pfAcc=0;
+  let sum=0,maxMs=0;
+  for(let i=0;i<_pfFill;i++){const v=_pfRing[i];sum+=v;if(v>maxMs)maxMs=v;}
+  const avgMs=sum/Math.max(1,_pfFill),fps=Math.round(1000/avgMs),low1=Math.round(1000/Math.max(1,maxMs));
+  const cls=fps>=50?'pf-ok':(fps>=30?'pf-warn':'pf-bad');
+  let html='<span class="'+cls+'">'+fps+' FPS</span>  '+avgMs.toFixed(1)+' ms';
+  if(PERF_MODE>=2){
+    const ri=renderer&&renderer.info&&renderer.info.render;
+    const calls=ri?ri.calls:0,tris=ri?ri.triangles:0;
+    html+='\n1% low: '+low1+' fps · Res: '+Math.round(RES_SCALE*100)+'%';
+    html+='\nChunks: '+chunks.size+' · Ents: '+entities.length;
+    html+='\nDraw: '+calls+' · Tris: '+(tris>=1000?(tris/1000).toFixed(1)+'k':tris);
+    if(typeof performance!=='undefined'&&performance.memory&&performance.memory.usedJSHeapSize){
+      html+='\nHeap: '+Math.round(performance.memory.usedJSHeapSize/1048576)+' MB';
+    }
+  }
+  el.innerHTML=html;
+  el.style.display='block';
+}
 function drawDebug(dt){
   fpsA+=dt;fpsN++;
   if(fpsA>0.5){fpsShow=Math.round(fpsN/fpsA);fpsA=0;fpsN=0;}
   updateCoords();
+  updatePerfHud(dt);
   if(!debugOn){$('debug').style.display='none';return;}
   $('debug').style.display='block';
   const bi=colInfo(Math.floor(P.x),Math.floor(P.z));
@@ -4090,6 +4215,80 @@ function drawDebug(dt){
     'Time: '+(timeOfDay%1).toFixed(2)+'  Mode: '+(P.mode==='c'?'Creative':'Survival')+agDebugStr();
 }
 
+/* ----- customizable keybindings + gamepad ----- */
+const KEYBINDS_DEF={fwd:'KeyW',back:'KeyS',left:'KeyA',right:'KeyD',jump:'Space',sneak:'ShiftLeft',sprint:'ControlLeft',inv:'KeyE',drop:'KeyQ',cam:'KeyF',pow:'KeyP',sort:'KeyR',debug:'F3'};
+const KEYBIND_LABELS=[['fwd','Forward'],['back','Backward'],['left','Strafe Left'],['right','Strafe Right'],['jump','Jump'],['sneak','Sneak'],['sprint','Sprint'],['inv','Inventory'],['drop','Drop Item'],['cam','Camera View'],['pow','Superpowers'],['sort','Sort Inv'],['debug','Debug HUD']];
+const KEYBINDS={...KEYBINDS_DEF};
+const _KB_MOVE=['fwd','back','left','right','jump','sneak','sprint'];
+const _RAWKEY={};
+let _kbListen=null;
+function kbLabel(code){
+  if(!code)return '—';
+  if(code.startsWith('Key'))return code.slice(3);
+  if(code.startsWith('Digit'))return code.slice(5);
+  return {Space:'Space',ShiftLeft:'L-Shift',ShiftRight:'R-Shift',ControlLeft:'L-Ctrl',ControlRight:'R-Ctrl',AltLeft:'L-Alt',AltRight:'R-Alt',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→'}[code]||code;
+}
+function kbSyncMirror(){
+  for(const a of _KB_MOVE)KEY[KEYBINDS_DEF[a]]=!!_RAWKEY[KEYBINDS[a]];
+}
+function kbApply(obj){
+  for(const k in KEYBINDS_DEF)KEYBINDS[k]=(obj&&typeof obj[k]==='string'&&obj[k])?obj[k]:KEYBINDS_DEF[k];
+}
+function kbReset(){
+  kbApply(null);_kbListen=null;
+  if(typeof syncSetUI==='function')syncSetUI();
+  if(typeof saveSettings==='function')saveSettings();
+}
+function kbStartBind(act,btn){
+  _kbListen={act,btn};
+  if(btn){btn.textContent='Press key…';btn.classList.add('listen');}
+}
+/* ----- standard Gamepad API support (zero overhead when disconnected) ----- */
+const GP={connected:false,id:'',prevBtn:[],moveX:0,moveY:0,lastA:0,active:false};
+function pollGamepad(dt){
+  if(typeof navigator==='undefined'||typeof navigator.getGamepads!=='function')return;
+  const pads=navigator.getGamepads();
+  let pad=null;
+  if(pads)for(let i=0;i<pads.length;i++)if(pads[i]&&pads[i].connected){pad=pads[i];break;}
+  if(!pad){
+    if(GP.active){GP.active=false;GP.moveX=0;GP.moveY=0;TOUCH.f=0;TOUCH.s=0;MB.l=false;MB.r=false;KEY.Space=false;}
+    GP.connected=false;return;
+  }
+  GP.connected=true;GP.id=pad.id||'Gamepad';
+  const btn=i=>!!(pad.buttons[i]&&pad.buttons[i].pressed);
+  const edge=i=>btn(i)&&!GP.prevBtn[i];
+  if(edge(9)&&playing&&P&&!P.dead){if(paused)resumeGame();else if(!modalOpen())pauseGame();}
+  if(playing&&!paused&&P&&!P.dead){
+    if(edge(3)){if(modalOpen())closeModal();else openModal(P.mode==='c'?'creative':'inv');}
+    if(edge(1)&&modalOpen())closeModal();
+    if(!modalOpen()){
+      let lx=pad.axes[0]||0,ly=pad.axes[1]||0;
+      const lm=Math.hypot(lx,ly);
+      if(lm<0.18){lx=0;ly=0;}else{const s=(lm-0.18)/0.82/lm;lx*=s;ly*=s;}
+      GP.moveX=lx;GP.moveY=-ly;TOUCH.s=lx;TOUCH.f=-ly;GP.active=true;
+      let rx=pad.axes[2]||0,ry=pad.axes[3]||0;
+      const rm=Math.hypot(rx,ry);
+      if(rm>0.16){
+        const sc=((rm-0.16)/0.84/rm)*2.6*dt;
+        look(rx*sc*420,ry*sc*360,0.0024);
+      }
+      if(edge(4)){P.sel=(P.sel+8)%9;redrawHotbar();}
+      if(edge(5)){P.sel=(P.sel+1)%9;redrawHotbar();}
+      if(edge(8))camMode=(camMode+1)%3;
+      if(edge(1))_sneakTog=!_sneakTog;
+      KEY.Sprint=btn(10)||(-ly>0.92);
+      const aNow=btn(0);
+      if(aNow&&!GP.prevBtn[0]){
+        const tn=performance.now();
+        if((P.mode==='c'||powActive('fly'))&&tn-GP.lastA<300){P.flying=!P.flying;P.vy=0;}
+        GP.lastA=tn;
+      }
+      KEY.Space=aNow;
+      MB.l=btn(7);MB.r=btn(6);
+    }
+  }
+  for(let i=0;i<16;i++)GP.prevBtn[i]=btn(i);
+}
 /* ----- input ----- */
 let lockWanted=false;
 /* pointer lock with graceful drag-look fallback (sandboxed iframes etc.) */
@@ -4129,36 +4328,54 @@ function setupInput(){
   document.addEventListener('pointerdown',kickAudio,true);
   document.addEventListener('touchstart',kickAudio,true);
   addEventListener('keydown',e=>{
+    if(_kbListen){
+      e.preventDefault();e.stopPropagation();
+      const {act}=_kbListen;_kbListen=null;
+      if(e.code!=='Escape'){
+        const old=KEYBINDS[act];
+        for(const k in KEYBINDS)if(k!==act&&KEYBINDS[k]===e.code)KEYBINDS[k]=old;
+        KEYBINDS[act]=e.code;
+        if(typeof saveSettings==='function')saveSettings();
+      }
+      if(typeof syncSetUI==='function')syncSetUI();
+      return;
+    }
     if(chatKey(e))return;
     if(crOn&&crKey(e))return;
     if(e.code==='Tab'){tabHeld=true;if(playing&&!paused&&!modalOpen())e.preventDefault();}   /* menus keep Tab for keyboard focus */
     if(e.repeat)return;
     kickAudio();
+    _RAWKEY[e.code]=true;
     KEY[e.code]=true;
+    kbSyncMirror();
+    if(e.code===KEYBINDS.sneak&&TOGGLE_SNEAK&&playing&&!paused&&!modalOpen())_sneakTog=!_sneakTog;
     if(e.code==='KeyH'&&playing&&P&&P.ride)playS('honk');
-    if(e.code==='KeyW'){
+    if(e.code===KEYBINDS.fwd){
       const tn=performance.now();
       if(tn-DBLW.t<280)DBLW.on=true;
       DBLW.t=tn;
     }
     if(e.code==='KeyX'&&KEY.BracketLeft&&playing&&P&&!P.dead){toggleXray();}
-    if(e.code==='KeyF'&&playing&&!paused&&P&&!P.dead&&!modalOpen()){
+    if(e.code===KEYBINDS.cam&&playing&&!paused&&P&&!P.dead&&!modalOpen()){
       camMode=(camMode+1)%3;
     }
     if(!playing)return;
     if(e.code.startsWith('Digit')){
       const n=+e.code.slice(5);
-      if(n>=1&&n<=9&&!modalOpen()){P.sel=n-1;redrawHotbar();}
+      if(n>=1&&n<=9){
+        if(MODAL.kind&&typeof invHotbarSwap==='function'&&invHotbarSwap(n-1)){e.preventDefault();return;}
+        if(!modalOpen()){P.sel=n-1;redrawHotbar();}
+      }
     }
-    if(e.code==='KeyE'){
+    if(e.code===KEYBINDS.inv){
       e.preventDefault();
       if(modalOpen())closeModal();
       else if(!paused&&!P.dead)openModal(P.mode==='c'?'creative':'inv');
     }
-    if(e.code==='KeyQ'&&!modalOpen()&&!paused)dropSel(KEY.ControlLeft);
-    if(e.code==='F3'){e.preventDefault();debugOn=!debugOn;}
-    if(e.code==='KeyR'&&MODAL.kind==='inv')sortInv();
-    if(e.code==='KeyP'&&playing&&!P.dead&&!paused){if(powOpen)closePow();else if(!modalOpen())openPow();}
+    if(e.code===KEYBINDS.drop&&!modalOpen()&&!paused)dropSel(KEY.ControlLeft);
+    if(e.code===KEYBINDS.debug){e.preventDefault();debugOn=!debugOn;}
+    if(e.code===KEYBINDS.sort&&MODAL.kind==='inv')sortInv();
+    if(e.code===KEYBINDS.pow&&playing&&!P.dead&&!paused){if(powOpen)closePow();else if(!modalOpen())openPow();}
     if(e.code==='Escape'){
       if(helpOpen){showToast('There is no escape from Controls. Read. Learn. Click Close.');}
       else if(terrOpen)closeTerr();
@@ -4181,10 +4398,12 @@ function setupInput(){
       else if(modalOpen())closeModal();
       else if(playing&&!P.dead){if(paused)resumeGame();else pauseGame();}
     }
-    if(['Space','KeyW','KeyA','KeyS','KeyD','ShiftLeft','ControlLeft'].includes(e.code)||(e.code==='Tab'&&!paused&&!modalOpen()))e.preventDefault();
+    if([KEYBINDS.jump,KEYBINDS.fwd,KEYBINDS.left,KEYBINDS.back,KEYBINDS.right,KEYBINDS.sneak,KEYBINDS.sprint,'Space','KeyW','KeyA','KeyS','KeyD','ShiftLeft','ControlLeft'].includes(e.code)||(e.code==='Tab'&&!paused&&!modalOpen()))e.preventDefault();
   });
-  addEventListener('keyup',e=>{KEY[e.code]=false;if(e.code==='KeyW')DBLW.on=false;if(e.code==='Tab')tabHeld=false;});
-  addEventListener('blur',()=>{for(const k in KEY)KEY[k]=false;MB.l=MB.r=false;tabHeld=false;});
+  addEventListener('keyup',e=>{_RAWKEY[e.code]=false;KEY[e.code]=false;kbSyncMirror();if(e.code===KEYBINDS.fwd)DBLW.on=false;if(e.code==='Tab')tabHeld=false;});
+  addEventListener('blur',()=>{for(const k in _RAWKEY)_RAWKEY[k]=false;for(const k in KEY)KEY[k]=false;MB.l=MB.r=false;tabHeld=false;_sneakTog=false;});
+  addEventListener('gamepadconnected',e=>{GP.connected=true;GP.id=(e.gamepad&&e.gamepad.id)||'Gamepad';showToast('Controller connected');if(typeof syncSetUI==='function')syncSetUI();});
+  addEventListener('gamepaddisconnected',()=>{GP.connected=false;GP.id='';showToast('Controller disconnected');if(typeof syncSetUI==='function')syncSetUI();});
   const gl=$('gl');
   gl.addEventListener('pointerdown',e=>{
     if(!playing||paused||P.dead||modalOpen())return;
@@ -4236,8 +4455,18 @@ function setupInput(){
 
 /* ----- touch controls ----- */
 const TOUCH={f:0,s:0};
-function setupTouch(){
-  if(!('ontouchstart' in window))return;
+let TOUCH_MODE='auto',_touchWired=false;
+function applyTouchMode(){
+  if(typeof document==='undefined'||!document.body||!document.body.classList||typeof document.body.classList.toggle!=='function')return;
+  const on=TOUCH_MODE==='on'||(TOUCH_MODE==='auto'&&('ontouchstart' in window||navigator.maxTouchPoints>0));
+  document.body.classList.toggle('touch',on);
+  if(on&&!_touchWired)setupTouch(true);
+}
+function setupTouch(force){
+  if(_touchWired)return;
+  const autoOn=TOUCH_MODE==='on'||(TOUCH_MODE==='auto'&&('ontouchstart' in window));
+  if(!force&&!autoOn)return;
+  _touchWired=true;
   document.body.classList.add('touch');
   const joy=$('joy'),nub=$('joynub');
   let jid=null,jx=0,jy=0;
@@ -4250,12 +4479,14 @@ function setupTouch(){
     for(const t of e.changedTouches){
       if(t.identifier===jid){
         const dx=clamp((t.clientX-jx)/45,-1,1),dy=clamp((t.clientY-jy)/45,-1,1);
-        TOUCH.s=Math.abs(dx)>0.25?dx:0;
-        TOUCH.f=Math.abs(dy)>0.25?-dy:0;
+        TOUCH.s=Math.abs(dx)>0.2?dx:0;
+        TOUCH.f=Math.abs(dy)>0.2?-dy:0;
+        KEY.Sprint=dy<-0.88;
         nub.style.transform='translate('+dx*32+'px,'+dy*32+'px)';
       }else if(t.identifier===lid){
-        P.yaw-=(t.clientX-lx)*0.006;
-        P.pitch=clamp(P.pitch-(t.clientY-ly)*0.006,-1.55,1.55);
+        const sy=INVERT_Y?-1:1,ts=0.006*MSENS;
+        P.yaw-=(t.clientX-lx)*ts;
+        P.pitch=clamp(P.pitch-(t.clientY-ly)*ts*sy,-1.55,1.55);
         if(Math.abs(t.clientX-lsx)+Math.abs(t.clientY-lsy)>14)lmoved=true;
         lx=t.clientX;ly=t.clientY;
       }
@@ -4263,7 +4494,7 @@ function setupTouch(){
   },{passive:true});
   const endJoy=e=>{
     for(const t of e.changedTouches)if(t.identifier===jid){
-      jid=null;TOUCH.f=TOUCH.s=0;nub.style.transform='';
+      jid=null;TOUCH.f=TOUCH.s=0;KEY.Sprint=false;nub.style.transform='';
     }
   };
   addEventListener('touchend',endJoy);
@@ -4289,9 +4520,11 @@ function setupTouch(){
   addEventListener('touchend',endLook);
   addEventListener('touchcancel',endLook);
   const bindBtn=(id,down,up)=>{
-    const el=$(id);
-    el.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();down();},{passive:false});
-    el.addEventListener('touchend',e=>{e.preventDefault();up&&up();},{passive:false});
+    const el=$(id);if(!el)return;
+    el.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();el.classList.add('on');down();},{passive:false});
+    const end=e=>{e.preventDefault();if(id!=='btnsneak')el.classList.remove('on');up&&up();};
+    el.addEventListener('touchend',end,{passive:false});
+    el.addEventListener('touchcancel',end,{passive:false});
   };
   let lastJump=0;
   bindBtn('btnjump',()=>{
@@ -4299,7 +4532,9 @@ function setupTouch(){
     if(P&&P.mode==='c'&&performance.now()-lastJump<300){P.flying=!P.flying;P.vy=0;}
     lastJump=performance.now();
   },()=>KEY.Space=false);
-  bindBtn('btnsneak',()=>{KEY.ShiftLeft=!KEY.ShiftLeft;$('btnsneak').classList.toggle('on',KEY.ShiftLeft);});
+  bindBtn('btnmine',()=>{MB.l=true;},()=>{MB.l=false;});
+  bindBtn('btnplace',()=>{MB.r=true;},()=>{MB.r=false;});
+  bindBtn('btnsneak',()=>{KEY.ShiftLeft=!KEY.ShiftLeft;_sneakTog=KEY.ShiftLeft;$('btnsneak').classList.toggle('on',KEY.ShiftLeft);});
   bindBtn('btninv',()=>{if(modalOpen())closeModal();else openModal(P.mode==='c'?'creative':'inv');});
   bindBtn('btndrop',()=>dropSel(false));
   bindBtn('btnpause',()=>{if(paused)resumeGame();else pauseGame();});
@@ -4307,7 +4542,55 @@ function setupTouch(){
 
 /* ----- modal / inventory system ----- */
 const MODAL={kind:null,slots:[],grid:null,gw:0,be:null,bek:null};
-let cursorStack=null;
+let cursorStack=null,_hovSlot=null,_rDrag=false,_rDragSeen=null,_lastSlotClick=null,_lastSlotTime=0;
+function invTipHide(){const el=$('invtip');if(el)el.style.display='none';}
+function invTipShow(s,ev){
+  const el=$('invtip');if(!el||!s)return;
+  const st=s.get();
+  if(!st||!DEFS[st.id]){el.style.display='none';return;}
+  const d=DEFS[st.id];
+  let txt='<b>'+(d.name||('Item #'+st.id))+'</b>';
+  if(st.count>1)txt+=' ×'+st.count;
+  const maxDur=d.tool?d.tool.dur:(d.dur||0);
+  if(maxDur&&st.dur!=null)txt+='\nDurability: '+Math.max(0,st.dur)+' / '+maxDur;
+  if(st.ench){
+    const es=Object.entries(st.ench).map(([k,v])=>k+' '+v).join(', ');
+    if(es)txt+='\n✦ '+es;
+  }
+  if(s.home==='inv'||s.home==='be')txt+='\nShift+Click: move · 1–9: hotbar';
+  el.innerHTML=txt;
+  el.style.display='block';
+  const x=Math.min((ev?ev.clientX:0)+14,(typeof innerWidth==='number'?innerWidth:1280)-250);
+  const y=Math.min((ev?ev.clientY:0)+14,(typeof innerHeight==='number'?innerHeight:720)-90);
+  el.style.left=Math.max(8,x)+'px';el.style.top=Math.max(8,y)+'px';
+}
+function invHotbarSwap(hbIdx){
+  if(!_hovSlot||!P||hbIdx<0||hbIdx>8)return false;
+  if(_hovSlot.kind==='result'||_hovSlot.kind==='palette'||_hovSlot.kind==='trash'||_hovSlot.kind==='armor')return false;
+  if(_hovSlot.home==='inv'&&_hovSlot.idx===hbIdx)return true;
+  const cur=_hovSlot.get(),hb=P.inv[hbIdx];
+  _hovSlot.set(hb||null);
+  P.inv[hbIdx]=cur||null;
+  playS('click');redrawHotbar();redrawModal();invTipHide();
+  return true;
+}
+function invCollectStack(target){
+  if(!target||target.dur!=null)return;
+  const max=stackMax(target.id);
+  if(target.count>=max)return;
+  for(const sl of MODAL.slots){
+    if(sl.kind!=='n'||(sl.home!=='inv'&&sl.home!=='be'))continue;
+    const st=sl.get();
+    if(!st||!sameStack(st,target))continue;
+    const mv=Math.min(max-target.count,st.count);
+    target.count+=mv;st.count-=mv;
+    sl.set(st.count>0?st:null);
+    if(target.count>=max)break;
+  }
+}
+if(typeof addEventListener==='function'){
+  addEventListener('pointerup',()=>{_rDrag=false;_rDragSeen=null;});
+}
 function modalOpen(){return !!MODAL.kind||crOn||pcOpen||dlgOpen||casOpen||dselOpen||enchOpen||storeOpen||powOpen||winOpen||cmpOpen||dbgmOpen||patchOpen||setOpen||terrOpen||helpOpen||cineOpen||chatOpen||pguOn||presOn;}
 
 function slotDiv(cls){
@@ -4321,9 +4604,34 @@ function mkSlot(parent,getf,setf,kind){
   const s={get:getf,set:setf,kind:kind||'n',el:d,cv:d.firstChild};
   d.addEventListener('pointerdown',ev=>{
     ev.preventDefault();ev.stopPropagation();
+    const now=typeof performance!=='undefined'?performance.now():Date.now();
+    if(ev.button===0&&!ev.shiftKey&&_lastSlotClick===s&&now-_lastSlotTime<320){
+      _lastSlotClick=null;
+      if(!cursorStack&&s.get()){cursorStack=s.get();s.set(null);}
+      if(cursorStack){invCollectStack(cursorStack);redrawHotbar();redrawModal();return;}
+    }
+    _lastSlotClick=ev.button===0?s:null;_lastSlotTime=now;
+    if(ev.button===2&&cursorStack&&s.kind==='n'){
+      _rDrag=true;_rDragSeen=new Set([s]);
+    }
     slotClick(s,ev.button===2,ev.shiftKey);
     redrawModal();
+    invTipShow(s,ev);
   });
+  d.addEventListener('pointerenter',ev=>{
+    _hovSlot=s;
+    if(_rDrag&&cursorStack&&s.kind==='n'&&_rDragSeen&&!_rDragSeen.has(s)){
+      const st=s.get();
+      if(!st||(sameStack(cursorStack,st)&&st.count<stackMax(st.id))){
+        _rDragSeen.add(s);
+        slotClick(s,true,false);
+        redrawModal();
+      }
+    }
+    invTipShow(s,ev);
+  });
+  d.addEventListener('pointermove',ev=>{if(_hovSlot===s)invTipShow(s,ev);});
+  d.addEventListener('pointerleave',()=>{if(_hovSlot===s)_hovSlot=null;invTipHide();});
   d.addEventListener('contextmenu',ev=>ev.preventDefault());
   parent.appendChild(d);
   MODAL.slots.push(s);
@@ -4590,6 +4898,7 @@ function closeModal(skipLock){
   }
   if(DIM==='puppet'||(MODAL.be&&MODAL.be.t==='stash'))mpOnModalClose(MODAL.kind,MODAL.be,MODAL.bek);
   MODAL.kind=null;MODAL.slots=[];MODAL.grid=null;MODAL.be=null;
+  _hovSlot=null;_rDrag=false;_rDragSeen=null;invTipHide();
   $('modal').style.display='none';
   redrawHotbar();
   if(!skipLock)tryLock();
@@ -4717,7 +5026,7 @@ function showDeath(){
 /* In node (the test stubs) nothing is live: the applied scale stays     */
 /* 100% unless a test asks for one with uiApply({w,h,dpr}).              */
 /* ===================================================================== */
-const UI_STEPS=[1,1.25,1.5,2];
+const UI_STEPS=[0.75,1,1.25,1.5,2];
 /* base sizes at 100% (CSS px, measured in Chrome): the inventory panel; the hotbar row with its corner badges; the HUD height that
    keeps three chat lines between the bottom stack (132) and the top band (180) */
 const UI_BASE={modalW:572,modalH:556,hudW:510,hudSide:128,hudH:440};
@@ -4746,12 +5055,13 @@ function uiPrefNorm(v){
 function uiCaps(w,h){
   const m=Math.min((w-16)/UI_BASE.modalW,(h-16)/UI_BASE.modalH);
   const hu=Math.min((w/2-10)/(UI_BASE.hudW/2+UI_BASE.hudSide),h/UI_BASE.hudH);
-  return {modal:Math.max(1,Math.floor(m*20+1e-9)/20),hud:Math.max(1,Math.floor(hu*20+1e-9)/20)};
+  return {modal:Math.max(0.75,Math.floor(m*20+1e-9)/20),hud:Math.max(0.75,Math.floor(hu*20+1e-9)/20)};
 }
 function uiCompute(pref,w,h,dpr){
   pref=uiPrefNorm(pref);
   const want=pref==='auto'?uiAutoScale(w,h,dpr):pref,c=uiCaps(w,h);
-  return {pref,want,eff:Math.min(want,c.modal),hud:Math.min(want,c.hud),cap:c};
+  const floor=pref==='auto'?1:0.75;
+  return {pref,want,eff:Math.max(floor,Math.min(want,c.modal)),hud:Math.max(floor,Math.min(want,c.hud)),cap:c};
 }
 function uiSetVar(k,v){
   try{const st=document.documentElement&&document.documentElement.style;if(!st)return;
@@ -5455,7 +5765,8 @@ function updateHand(dt){
   bobT+=dt*(2+hv*1.6);
   const sw=P.swing;
   const dip=Math.sin(Math.min(1,1-sw)*Math.PI)* (sw>0?0.28:0);
-  handG.position.set(0.36+dip*0.1,-0.34+Math.sin(bobT)*0.012*Math.min(1,hv)-dip*0.18,-0.62-(P.bowT>0?P.bowT*0.1:0));
+  const bobAmp=REDUCED_MOTION?0:0.012;
+  handG.position.set(0.36+dip*0.1,-0.34+Math.sin(bobT)*bobAmp*Math.min(1,hv)-dip*0.18,-0.62-(P.bowT>0?P.bowT*0.1:0));
   handG.rotation.set(-dip*1.1,dip*0.5,0);
 }
 /* ----- camera ----- */
@@ -6332,6 +6643,7 @@ function tmKey(e){
   const k=e.key,a=document.activeElement;
   if(k==='Escape'){
     if(typeof patchOpen!=='undefined'&&patchOpen){e.preventDefault();closePatch();tmFocus($('t_patch'));return;}
+    if(typeof setOpen!=='undefined'&&setOpen){e.preventDefault();closeSet(true);tmFocus($('t_settings'));return;}
     if(typeof helpOpen!=='undefined'&&helpOpen)return;   /* Help & Controls has no escape (a feature since 2.11) */
     if(TM.view==='name')return;                              /* the first-launch name has to be answered */
     if(TM.view!=='main'){e.preventDefault();tmShow((TM.view==='gr'||TM.view==='rec'||TM.view==='del')?'load':'main');}
@@ -6469,6 +6781,8 @@ function tmBoot(){
   const on=(id,f)=>{const b=$(id);if(b)b.onclick=f;};
   on('t_go_new',()=>{tmShow('new');playS('click');});
   on('t_go_load',()=>{tmShow('load');playS('click');});
+  on('t_settings',()=>{if(typeof openSet==='function')openSet();playS('click');});
+  const fw=$('t_foot_who');if(fw&&typeof PNAME==='string')fw.textContent='Player: '+PNAME;
   on('t_back_new',()=>{tmShow('main');playS('click');});
   on('t_back_load',()=>{tmShow('main');playS('click');});
   on('t_credits',()=>{tmShow('cred');playS('click');});
@@ -6661,9 +6975,18 @@ function tbgStop(){
 }
 /* ----- boot + main loop ----- */
 let autoT=0,lastT=0,_lastVig=-1,_lastWov=-1;
-let vegSway=false;
+let vegSway=false,RES_SCALE=1;
 const _vegU={uVegT:{value:0},uVegOn:{value:0}};
 function setVegSway(on){vegSway=!!on;_vegU.uVegOn.value=vegSway?1.0:0.0;}
+function setResScale(v){
+  RES_SCALE=clamp(+v||1,0.5,1);
+  if(renderer&&typeof renderer.setPixelRatio==='function'){
+    const pr=Math.min(window.devicePixelRatio||1,2)*RES_SCALE;
+    renderer.setPixelRatio(pr);
+    renderer.setSize(window.innerWidth,window.innerHeight);
+    if(SHD.rt){SHD.rt.setSize(Math.round(window.innerWidth*RES_SCALE),Math.round(window.innerHeight*RES_SCALE));}
+  }
+}
 function boot(){
   renderer=new THREE.WebGLRenderer({canvas:$('gl'),antialias:true});
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
@@ -6688,11 +7011,12 @@ function boot(){
   setupSky();setupTorchLights();
   buildHotbar();setupInput();wireMenus();
   addEventListener('resize',()=>{
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2)*RES_SCALE);
     renderer.setSize(window.innerWidth,window.innerHeight);
     camera.aspect=window.innerWidth/window.innerHeight;
     camera.updateProjectionMatrix();
     if(TP.hr&&HRL.on)hrResize();
-    if(SHD.rt){SHD.rt.setSize(window.innerWidth,window.innerHeight);
+    if(SHD.rt){SHD.rt.setSize(Math.round(window.innerWidth*RES_SCALE),Math.round(window.innerHeight*RES_SCALE));
       SHD.mat.uniforms.uR.value.set(window.innerWidth,window.innerHeight);}
   });
   $('title').style.display='flex';
@@ -6713,9 +7037,10 @@ function frame(t){
   requestAnimationFrame(frame);
   const dt=Math.min(0.05,Math.max(0,t-lastT)/1000||0.016)*GAMESPD;lastT=t;
   if(playing&&P){
+    pollGamepad(dt);
     if(!paused){
       if(GR.dayCycle)timeOfDay+=dt/DAY_LEN;
-      drainLook();
+      drainLook(dt);
       updatePlayer(dt);
       updateEntities(dt);
       mobsTick(dt);
@@ -6746,7 +7071,8 @@ function frame(t){
     drawDebug(dt);
     tickAgHud(dt);
     hudLayout();   /* toasts clear of menus, F3 and the player list clear of the HUD (p06e) */
-    const vig=clamp(hurtFlash*2,0,0.55)+(P.hp<=4&&P.mode==='s'?0.12:0);
+    const vigMul=REDUCED_MOTION?0.45:1;
+    const vig=(clamp(hurtFlash*2,0,0.55)+(P.hp<=4&&P.mode==='s'?0.12:0))*vigMul;
     if(vig!==_lastVig){_lastVig=vig;$('vignette').style.opacity=vig;}
     const wov=P.eyeWater?(TP.hr&&HRL.on?0.12:0.35):0;
     if(wov!==_lastWov){_lastWov=wov;$('waterov').style.opacity=wov;}
@@ -11416,7 +11742,7 @@ function mkCreepMesh(mt){
 const SHAKE={t:0,dur:1,mag:0};
 const NUKE={flash:0};
 function applyShake(){
-  if(SHAKE.t<=0)return;
+  if(SHAKE.t<=0||REDUCED_MOTION)return;
   const k=SHAKE.t/SHAKE.dur;
   const m=SHAKE.mag*k*k;
   camera.position.x+=(Math.random()*2-1)*m;
@@ -11698,7 +12024,7 @@ function pnShow(who){return who==='Dan'?PNAME:who;}
 function pnText(t){return PNAME==='Dan'||typeof t!=='string'?t:t.replace(/\bdan\b(?! dingle\b)/gi,m=>m==='dan'?PNAME.toLowerCase():m==='DAN'?PNAME.toUpperCase():PNAME);}
 function pnRe(){return new RegExp('(^|[^\\w])'+PNAME.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\w])','gi');}
 function pnBack(v){if(PNAME==='Dan')return v;const re=pnRe();const f=x=>typeof x==='string'?x.replace(re,(m,pre)=>pre+'Dan'):Array.isArray(x)?x.map(f):x&&typeof x==='object'?Object.fromEntries(Object.entries(x).map(([k,y])=>[k,f(y)])):x;return f(v);}
-function pnSet(s){const n=pnClean(s);if(!pnValid(n))return false;PNAME=n;PNAME_SET=true;saveSettings();return true;}
+function pnSet(s){const n=pnClean(s);if(!pnValid(n))return false;PNAME=n;PNAME_SET=true;const fw=$('t_foot_who');if(fw)fw.textContent='Player: '+PNAME;saveSettings();return true;}
 /* ----- client settings that survive the tab ----- */
 function setRD(n,skipSave){
   RD=clamp(n|0,2,32);
@@ -11708,7 +12034,12 @@ function setRD(n,skipSave){
   if(!skipSave)saveSettings();
 }
 function saveSettings(){
-  try{storage.set('vox_settings',JSON.stringify({rd:RD,snd:soundOn?1:0,mus:musicOn?1:0,fb:fullbright?1:0,sh:SHD.on?1:0,veg:vegSway?1:0,plk:usePLock?1:0,tp:TP.id,tq:TP.q,ui:UIS.pref,fov:FOVB,ms:MSENS,sv:SFXVOL,mv:MUSVOL,pn:PNAME_SET?PNAME:undefined}));}catch(err){}
+  try{storage.set('vox_settings',JSON.stringify({
+    rd:RD,snd:soundOn?1:0,mus:musicOn?1:0,fb:fullbright?1:0,sh:SHD.on?1:0,veg:vegSway?1:0,plk:usePLock?1:0,
+    tp:TP.id,tq:TP.q,ui:UIS.pref,fov:FOVB,ms:MSENS,sv:SFXVOL,mv:MUSVOL,pn:PNAME_SET?PNAME:undefined,
+    res:RES_SCALE,invy:INVERT_Y?1:0,csmooth:CAM_SMOOTH,tsnk:TOGGLE_SNEAK?1:0,tch:TOUCH_MODE,kb:KEYBINDS,
+    perf:PERF_MODE,hc:A11Y.hc?1:0,rm:A11Y.rm?1:0,bt:A11Y.bt?1:0,xh:A11Y.xh
+  }));}catch(err){}
 }
 async function loadSettings(){
   try{
@@ -11726,7 +12057,19 @@ async function loadSettings(){
       if(s.tp&&s.tp!==TP.id)setPack(s.tp,{quiet:true});
       if(s.fov)FOVB=clamp(s.fov|0,50,110);
       if(s.ms)MSENS=clamp(+s.ms,0.1,3);
-      if(s.pn&&pnValid(pnClean(s.pn))){PNAME=pnClean(s.pn);PNAME_SET=true;}
+      if(s.res!==undefined)setResScale(+s.res);
+      if(s.invy!==undefined)INVERT_Y=!!s.invy;
+      if(s.csmooth!==undefined)CAM_SMOOTH=clamp(+s.csmooth,0,0.8);
+      if(s.tsnk!==undefined)TOGGLE_SNEAK=!!s.tsnk;
+      if(s.tch==='auto'||s.tch==='on'||s.tch==='off'){TOUCH_MODE=s.tch;applyTouchMode();}
+      if(s.kb&&typeof kbApply==='function')kbApply(s.kb);
+      if(s.perf!==undefined)PERF_MODE=clamp(s.perf|0,0,2);
+      if(s.hc!==undefined)A11Y.hc=!!s.hc;
+      if(s.rm!==undefined)A11Y.rm=!!s.rm;
+      if(s.bt!==undefined)A11Y.bt=!!s.bt;
+      if(s.xh!==undefined)A11Y.xh=clamp(+s.xh,0.6,2);
+      if(typeof applyA11y==='function')applyA11y();
+      if(s.pn&&pnValid(pnClean(s.pn))){PNAME=pnClean(s.pn);PNAME_SET=true;const fw=$('t_foot_who');if(fw)fw.textContent='Player: '+PNAME;}
       if(s.sv!==undefined)SFXVOL=clamp(+s.sv,0,1);
       if(s.mv!==undefined)MUSVOL=clamp(+s.mv,0,1);
       acVol();
@@ -12186,8 +12529,41 @@ function setLock(v){
   if(!usePLock)document.exitPointerLock&&document.exitPointerLock();
 }
 
-/* PART 32 — settings panel (RD, sound, music, fullbright, shaders, export, debug; Release 1.0: UI scale, p06e) */
-let setOpen=false;
+/* PART 32 — settings panel (tabbed: Graphics, Controls, Audio, Access & HUD) */
+let setOpen=false,_setTab='gfx';
+const A11Y={hc:false,rm:false,bt:false,xh:1};
+function applyA11y(){
+  REDUCED_MOTION=!!A11Y.rm;
+  if(typeof document==='undefined'||!document.body||!document.body.classList||typeof document.body.classList.toggle!=='function')return;
+  document.body.classList.toggle('a11y-hc',!!A11Y.hc);
+  document.body.classList.toggle('a11y-rm',!!A11Y.rm);
+  document.body.classList.toggle('a11y-txt',!!A11Y.bt);
+  if(typeof uiSetVar==='function')uiSetVar('--xhair-s',A11Y.xh||1);
+}
+function setTab(k){
+  _setTab=k||'gfx';
+  const tabs=$('s_tabs');
+  if(tabs&&typeof tabs.querySelectorAll==='function')for(const b of tabs.querySelectorAll('[data-stab]')){
+    const on=b.getAttribute('data-stab')===_setTab;
+    b.classList.toggle('on',on);b.setAttribute('aria-selected',on?'true':'false');
+  }
+  const st=$('settings');
+  if(st&&typeof st.querySelectorAll==='function')for(const p of st.querySelectorAll('[data-spane]')){
+    p.classList.toggle('on',p.getAttribute('data-spane')===_setTab);
+  }
+}
+function syncKbUI(){
+  const box=$('s_kb');if(!box||typeof KEYBIND_LABELS==='undefined')return;
+  box.innerHTML='';
+  for(const [act,lbl] of KEYBIND_LABELS){
+    const row=document.createElement('div');row.className='kbrow';
+    const sp=document.createElement('span');sp.textContent=lbl;row.appendChild(sp);
+    const btn=document.createElement('button');btn.className='mc-btn';
+    btn.textContent=kbLabel(KEYBINDS[act]);
+    btn.onclick=()=>{playS('click');kbStartBind(act,btn);};
+    row.appendChild(btn);box.appendChild(row);
+  }
+}
 function syncSetUI(){
   const t=(id,txt)=>{const b=$(id);if(b)b.textContent=txt;};
   t('p_sound','Sound: '+(soundOn?'On':'Off'));
@@ -12196,6 +12572,13 @@ function syncSetUI(){
   t('s_shaders','✨ Shaders: '+(SHD.on?'On':'Off'));
   t('s_vegsway','🌿 Veg Sway: '+(vegSway?'On':'Off'));
   t('s_lock','Mouse Capture: '+(usePLock?'On':'Off'));
+  t('s_invy','Invert Y-Axis: '+(INVERT_Y?'On':'Off'));
+  t('s_tsnk','Toggle Sneak: '+(TOGGLE_SNEAK?'On':'Off'));
+  t('s_touch','Touch UI: '+(TOUCH_MODE==='on'?'On':(TOUCH_MODE==='off'?'Off':'Auto')));
+  t('s_hcon','High Contrast: '+(A11Y.hc?'On':'Off'));
+  t('s_rmot','Reduced Motion: '+(A11Y.rm?'On':'Off'));
+  t('s_bigtxt','Larger HUD Text: '+(A11Y.bt?'On':'Off'));
+  t('s_gpinfo',GP.connected?('Connected: '+GP.id.slice(0,34)):'None detected (press any gamepad button)');
   tpSyncUI();
   uiSyncSetUI();
   const rv=$('p_rdv');if(rv)rv.textContent=RD;
@@ -12203,19 +12586,32 @@ function syncSetUI(){
   const fv=$('s_fov');if(fv)fv.value=FOVB;const fl=$('s_fovv');if(fl)fl.textContent=FOVB;
   const sl=(id,v)=>{const r=$(id);if(r)r.value=v;const l=$(id+'v');if(l)l.textContent=v;};
   const pn=$('s_pname');if(pn&&document.activeElement!==pn)pn.value=PNAME;
-  sl('s_sens',Math.round(MSENS*100));sl('s_sfx',Math.round(SFXVOL*100));sl('s_mus',Math.round(MUSVOL*100));
+  sl('s_res',Math.round(RES_SCALE*100));
+  sl('s_sens',Math.round(MSENS*100));
+  sl('s_csmooth',Math.round(CAM_SMOOTH*100));
+  sl('s_sfx',Math.round(SFXVOL*100));sl('s_mus',Math.round(MUSVOL*100));
+  const seg=(id,attr,val)=>{const b=$(id);if(b&&typeof b.querySelectorAll==='function')for(const el of b.querySelectorAll('['+attr+']')){const on=String(el.getAttribute(attr))===String(val);el.classList.toggle('on',on);el.setAttribute('aria-pressed',on?'true':'false');}};
+  seg('s_perf','data-perf',PERF_MODE);
+  seg('s_xhair','data-xh',A11Y.xh);
+  syncKbUI();
   if(typeof grApplyUI==='function')grApplyUI();
   if(typeof rpSync==='function')rpSync();
 }
-function openSet(){setOpen=true;syncSetUI();const el=$('settings');if(el)el.style.display='flex';}
-function closeSet(noBack){setOpen=false;const el=$('settings');if(el)el.style.display='none';if(!noBack)restorePause();}
+function openSet(){setOpen=true;setTab(_setTab);syncSetUI();const el=$('settings');if(el)el.style.display='flex';}
+function closeSet(noBack){_kbListen=null;setOpen=false;const el=$('settings');if(el)el.style.display='none';if(!noBack&&playing)restorePause();}
 {
   const b=$('p_settings');if(b)b.onclick=()=>{hidePause();openSet();playS('click');};
   const c=$('s_close');if(c)c.onclick=()=>{closeSet();};
+  const tabs=$('s_tabs');
+  if(tabs&&typeof tabs.querySelectorAll==='function')for(const tb of tabs.querySelectorAll('[data-stab]')){
+    tb.onclick=()=>{setTab(tb.getAttribute('data-stab'));playS('click');};
+  }
   const fv=$('s_fov');if(fv&&fv.addEventListener)fv.addEventListener('input',e=>{FOVB=clamp(+e.target.value|0,50,110);const l=$('s_fovv');if(l)l.textContent=FOVB;saveSettings();});
   const slide=(id,f)=>{const r=$(id);if(r&&r.addEventListener)r.addEventListener('input',e=>{const v=+e.target.value;f(v);const l=$(id+'v');if(l)l.textContent=v;saveSettings();});};
   {const pn=$('s_pname');if(pn&&pn.addEventListener)pn.addEventListener('change',()=>{if(!pnSet(pn.value)){if(pnClean(pn.value))showToast('Pick another name: 2 or more letters, and not an AI player\u2019s name');pn.value=PNAME;}});}
+  slide('s_res',v=>{setResScale(v/100);});
   slide('s_sens',v=>{MSENS=clamp(v/100,0.1,3);});
+  slide('s_csmooth',v=>{CAM_SMOOTH=clamp(v/100,0,0.8);});
   slide('s_sfx',v=>{SFXVOL=clamp(v/100,0,1);acVol();});
   slide('s_mus',v=>{MUSVOL=clamp(v/100,0,1);acVol();});
   const sh=$('s_shaders');if(sh)sh.onclick=()=>{setShaders(!SHD.on);syncSetUI();saveSettings();playS('click');
@@ -12224,6 +12620,20 @@ function closeSet(noBack){setOpen=false;const el=$('settings');if(el)el.style.di
     showToast(vegSway?'🌿 Gentle breeze enabled':'Static classic foliage');};
   const lk=$('s_lock');if(lk)lk.onclick=()=>{setLock(!usePLock);syncSetUI();saveSettings();playS('click');
     showToast(usePLock?'Mouse captured while playing (the browser will show its ESC note)':'Free-range mouse: no capture, no browser banner');};
+  const iy=$('s_invy');if(iy)iy.onclick=()=>{INVERT_Y=!INVERT_Y;syncSetUI();saveSettings();playS('click');};
+  const ts=$('s_tsnk');if(ts)ts.onclick=()=>{TOGGLE_SNEAK=!TOGGLE_SNEAK;_sneakTog=false;syncSetUI();saveSettings();playS('click');};
+  const tc=$('s_touch');if(tc)tc.onclick=()=>{TOUCH_MODE=TOUCH_MODE==='auto'?'on':(TOUCH_MODE==='on'?'off':'auto');applyTouchMode();syncSetUI();saveSettings();playS('click');};
+  const kr=$('s_kb_reset');if(kr)kr.onclick=()=>{kbReset();playS('click');showToast('Keybindings reset to defaults');};
+  const hc=$('s_hcon');if(hc)hc.onclick=()=>{A11Y.hc=!A11Y.hc;applyA11y();syncSetUI();saveSettings();playS('click');};
+  const rm=$('s_rmot');if(rm)rm.onclick=()=>{A11Y.rm=!A11Y.rm;if(A11Y.rm&&vegSway)setVegSway(false);applyA11y();syncSetUI();saveSettings();playS('click');};
+  const bt=$('s_bigtxt');if(bt)bt.onclick=()=>{A11Y.bt=!A11Y.bt;applyA11y();syncSetUI();saveSettings();playS('click');};
+  const pf=$('s_perf');if(pf&&typeof pf.querySelectorAll==='function')for(const el of pf.querySelectorAll('[data-perf]')){
+    el.onclick=()=>{PERF_MODE=+el.getAttribute('data-perf')|0;syncSetUI();saveSettings();playS('click');};
+  }
+  const xh=$('s_xhair');if(xh&&typeof xh.querySelectorAll==='function')for(const el of xh.querySelectorAll('[data-xh]')){
+    el.onclick=()=>{A11Y.xh=+el.getAttribute('data-xh')||1;applyA11y();syncSetUI();saveSettings();playS('click');};
+  }
+  try{if(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches){A11Y.rm=true;applyA11y();}}catch(e){}
 }
 
 /* PART 33 — the SUBSCRIBE button (throwable boomerang) */

@@ -14,7 +14,7 @@
 /* In node (the test stubs) nothing is live: the applied scale stays     */
 /* 100% unless a test asks for one with uiApply({w,h,dpr}).              */
 /* ===================================================================== */
-const UI_STEPS=[1,1.25,1.5,2];
+const UI_STEPS=[0.75,1,1.25,1.5,2];
 /* base sizes at 100% (CSS px, measured in Chrome): the inventory panel; the hotbar row with its corner badges; the HUD height that
    keeps three chat lines between the bottom stack (132) and the top band (180) */
 const UI_BASE={modalW:572,modalH:556,hudW:510,hudSide:128,hudH:440};
@@ -43,12 +43,13 @@ function uiPrefNorm(v){
 function uiCaps(w,h){
   const m=Math.min((w-16)/UI_BASE.modalW,(h-16)/UI_BASE.modalH);
   const hu=Math.min((w/2-10)/(UI_BASE.hudW/2+UI_BASE.hudSide),h/UI_BASE.hudH);
-  return {modal:Math.max(1,Math.floor(m*20+1e-9)/20),hud:Math.max(1,Math.floor(hu*20+1e-9)/20)};
+  return {modal:Math.max(0.75,Math.floor(m*20+1e-9)/20),hud:Math.max(0.75,Math.floor(hu*20+1e-9)/20)};
 }
 function uiCompute(pref,w,h,dpr){
   pref=uiPrefNorm(pref);
   const want=pref==='auto'?uiAutoScale(w,h,dpr):pref,c=uiCaps(w,h);
-  return {pref,want,eff:Math.min(want,c.modal),hud:Math.min(want,c.hud),cap:c};
+  const floor=pref==='auto'?1:0.75;
+  return {pref,want,eff:Math.max(floor,Math.min(want,c.modal)),hud:Math.max(floor,Math.min(want,c.hud)),cap:c};
 }
 function uiSetVar(k,v){
   try{const st=document.documentElement&&document.documentElement.style;if(!st)return;

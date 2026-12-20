@@ -1,8 +1,17 @@
 /* ----- boot + main loop ----- */
 let autoT=0,lastT=0,_lastVig=-1,_lastWov=-1;
-let vegSway=false;
+let vegSway=false,RES_SCALE=1;
 const _vegU={uVegT:{value:0},uVegOn:{value:0}};
 function setVegSway(on){vegSway=!!on;_vegU.uVegOn.value=vegSway?1.0:0.0;}
+function setResScale(v){
+  RES_SCALE=clamp(+v||1,0.5,1);
+  if(renderer&&typeof renderer.setPixelRatio==='function'){
+    const pr=Math.min(window.devicePixelRatio||1,2)*RES_SCALE;
+    renderer.setPixelRatio(pr);
+    renderer.setSize(window.innerWidth,window.innerHeight);
+    if(SHD.rt){SHD.rt.setSize(Math.round(window.innerWidth*RES_SCALE),Math.round(window.innerHeight*RES_SCALE));}
+  }
+}
 function boot(){
   renderer=new THREE.WebGLRenderer({canvas:$('gl'),antialias:true});
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
@@ -27,11 +36,12 @@ function boot(){
   setupSky();setupTorchLights();
   buildHotbar();setupInput();wireMenus();
   addEventListener('resize',()=>{
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2)*RES_SCALE);
     renderer.setSize(window.innerWidth,window.innerHeight);
     camera.aspect=window.innerWidth/window.innerHeight;
     camera.updateProjectionMatrix();
     if(TP.hr&&HRL.on)hrResize();
-    if(SHD.rt){SHD.rt.setSize(window.innerWidth,window.innerHeight);
+    if(SHD.rt){SHD.rt.setSize(Math.round(window.innerWidth*RES_SCALE),Math.round(window.innerHeight*RES_SCALE));
       SHD.mat.uniforms.uR.value.set(window.innerWidth,window.innerHeight);}
   });
   $('title').style.display='flex';
@@ -52,9 +62,10 @@ function frame(t){
   requestAnimationFrame(frame);
   const dt=Math.min(0.05,Math.max(0,t-lastT)/1000||0.016)*GAMESPD;lastT=t;
   if(playing&&P){
+    pollGamepad(dt);
     if(!paused){
       if(GR.dayCycle)timeOfDay+=dt/DAY_LEN;
-      drainLook();
+      drainLook(dt);
       updatePlayer(dt);
       updateEntities(dt);
       mobsTick(dt);
@@ -85,7 +96,8 @@ function frame(t){
     drawDebug(dt);
     tickAgHud(dt);
     hudLayout();   /* toasts clear of menus, F3 and the player list clear of the HUD (p06e) */
-    const vig=clamp(hurtFlash*2,0,0.55)+(P.hp<=4&&P.mode==='s'?0.12:0);
+    const vigMul=REDUCED_MOTION?0.45:1;
+    const vig=(clamp(hurtFlash*2,0,0.55)+(P.hp<=4&&P.mode==='s'?0.12:0))*vigMul;
     if(vig!==_lastVig){_lastVig=vig;$('vignette').style.opacity=vig;}
     const wov=P.eyeWater?(TP.hr&&HRL.on?0.12:0.35):0;
     if(wov!==_lastWov){_lastWov=wov;$('waterov').style.opacity=wov;}
