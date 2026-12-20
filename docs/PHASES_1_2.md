@@ -22,6 +22,20 @@ For each playable path, load copies of v7.1 and v7.2 saves, play 200 frames, cha
 
 ## Phase 2 — v7.4 performance
 
+### Running the v7.3 idle benchmark
+
+Use a dedicated test profile with no personal saves. Build the current source, then start a muted Chromium browser and run the measurement from the repo root with Node 22.
+
+```sh
+npm run build
+tools/qa/chrome.sh 9461
+node tools/qa/texpacks/perf.mjs --port 9461
+```
+
+The launcher prints the browser PID. Stop that process after testing. The runner loads the local file, starts a creative world at seed 1337 and distance 4, and captures three runs at 1280×720. Each run uses 120 warmup frames and 600 samples. Set `--frames 3 --warmup 2` for a plumbing check only. The JSON under `out/qa/perf/` records the median of the three p95 times, per-run timing, rendering counts and hardware metadata.
+
+A one-pixel readback synchronizes the browser and GPU. That adds overhead, so compare identical configurations. Historical gl.finish timings below include queued work and cannot be compared directly. Do not use software rendering results as hardware FPS estimates.
+
 ### Initial diagnostic completed on v7.2
 
 Rebuilt with `node scripts/compat.mjs`. Offline headless Chromium with SwiftShader, 640×360, survival seed 1337, distance 3, spawning and day cycle off. Used `tools/qa/texpacks/tB_browser.js` with `bqa.perf({frames:60,tiers:[]})` after six setup frames. The helper warms up for 20 more frames, times OG with gl.finish, then attempts Hyperreal even with an empty tier list.
