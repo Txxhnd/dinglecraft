@@ -369,11 +369,24 @@ body.photo-on #handname,body.photo-on #debug{display:none!important}
 .ph-lbl{display:flex;justify-content:space-between;font-size:11px;color:#ddd;margin-top:4px}
 .ph-seg{display:flex;flex-wrap:wrap;gap:3px;margin:3px 0 4px}
 .ph-seg .mc-btn{flex:1 0 30%;width:auto;margin:0;padding:4px 5px;font-size:11px}
+.ph-seg.ph-seg2 .mc-btn{flex:1 0 46%}
 .ph-seg .mc-btn.on{background:linear-gradient(#5da83e,#3d7426);color:#fff}
 .ph-row{display:flex;gap:4px;margin:4px 0}
 .ph-row .mc-btn{flex:1;width:auto;margin:0;padding:5px 6px;font-size:11px}
 .photo-drawer .range{height:18px;margin:1px 0 3px}
 .photo-drawer .mc-btn.small{margin:3px 0;padding:5px 6px;font-size:11px}
+.ph-slots{display:flex;flex-direction:column;gap:3px;margin:3px 0 4px}
+.ph-slot{display:flex;gap:3px}
+.ph-slot .mc-btn{margin:0;padding:4px 5px;font-size:11px;width:auto}
+.ph-slot .ph-sl-load{flex:1;text-align:left}
+.ph-slot .ph-sl-load.empty{opacity:.68}
+.ph-slot .ph-sl-load.on{background:linear-gradient(#5da83e,#3d7426);color:#fff;opacity:1}
+.ph-slot .ph-sl-act{flex:none;min-width:26px}
+.ph-slot .ph-cl:hover{background:linear-gradient(#b05050,#7d2f2f);color:#fff}
+.ph-foot{flex:none;padding:7px 10px 9px;border-top:2px solid rgba(255,255,255,.18);background:rgba(12,10,9,.78)}
+.ph-foot .ph-seg{margin:0 0 5px}
+.ph-foot .ph-shot{width:100%;margin:0 0 4px;padding:8px 10px;font-size:13px;font-weight:bold}
+.ph-foot .ph-row{margin:0}
 .ring{display:inline-flex;align-items:flex-end;margin-right:4px}
 .rct{font-size:11px;color:#ffd24a;margin-left:1px}
 #dis{position:absolute;top:8px;left:50%;transform:translateX(-50%);display:none;
@@ -1000,7 +1013,7 @@ body.photo-on #handname,body.photo-on #debug{display:none!important}
     <div id="photo_grid" class="pgrid-off"></div>
   </div>
   <div id="photo_flash"></div>
-  <div id="photo_hint">WASD/Space/Shift Move · Drag Look · Scroll FOV · H Hide UI · Esc Exit</div>
+  <div id="photo_hint">WASD/Space/Shift Move · Drag Look · Scroll FOV · [ / ] Presets · H Hide UI · Esc Exit</div>
   <aside id="photo_ui" class="photo-drawer">
     <div class="ph-head">
       <span>📸 Photo Mode</span>
@@ -1010,16 +1023,35 @@ body.photo-on #handname,body.photo-on #debug{display:none!important}
       </div>
     </div>
     <div class="ph-body">
-      <div class="ph-sec">Camera</div>
+      <div class="ph-sec">Presets</div>
+      <div id="ph_presets" class="ph-seg ph-seg2" role="group" aria-label="Photo Presets">
+        <button class="mc-btn on" data-pre="default">Default</button>
+        <button class="mc-btn" data-pre="build">Build</button>
+        <button class="mc-btn" data-pre="golden">Golden</button>
+        <button class="mc-btn" data-pre="cinematic">Cinematic</button>
+        <button class="mc-btn" data-pre="action">Action</button>
+        <button class="mc-btn" data-pre="portrait">Portrait</button>
+        <button class="mc-btn" data-pre="midnight">Midnight</button>
+        <button class="mc-btn" data-pre="postcard">Postcard</button>
+      </div>
+      <div class="ph-row">
+        <button id="ph_ptod" class="mc-btn small" title="When On, presets like Golden Hour and Midnight also preview their ideal time of day">Preset Time: On</button>
+        <button id="ph_reset" class="mc-btn small" title="Reset camera position, roll, and FOV">Reset Cam</button>
+      </div>
+      <div class="ph-lbl">Custom Slots <span style="opacity:.7">([ / ] cycle)</span></div>
+      <div id="ph_slots" class="ph-slots">
+        <div class="ph-slot"><button id="ph_sl0" class="mc-btn ph-sl-load empty">Slot 1 (empty)</button><button id="ph_sv0" class="mc-btn ph-sl-act">Save</button><button id="ph_cl0" class="mc-btn ph-sl-act ph-cl" title="Clear Slot 1">×</button></div>
+        <div class="ph-slot"><button id="ph_sl1" class="mc-btn ph-sl-load empty">Slot 2 (empty)</button><button id="ph_sv1" class="mc-btn ph-sl-act">Save</button><button id="ph_cl1" class="mc-btn ph-sl-act ph-cl" title="Clear Slot 2">×</button></div>
+        <div class="ph-slot"><button id="ph_sl2" class="mc-btn ph-sl-load empty">Slot 3 (empty)</button><button id="ph_sv2" class="mc-btn ph-sl-act">Save</button><button id="ph_cl2" class="mc-btn ph-sl-act ph-cl" title="Clear Slot 3">×</button></div>
+      </div>
+
+      <div class="ph-sec">Camera &amp; Scene</div>
       <div class="ph-lbl">FOV <span id="ph_fovv">75°</span></div>
       <input id="ph_fov" class="range" type="range" min="25" max="110" step="1" value="75">
       <div class="ph-lbl">Dutch Roll <span id="ph_rollv">0°</span></div>
       <input id="ph_roll" class="range" type="range" min="-30" max="30" step="1" value="0">
       <div class="ph-lbl">Move Speed <span id="ph_spdv">1.0×</span></div>
       <input id="ph_spd" class="range" type="range" min="0.5" max="3" step="0.1" value="1">
-      <button id="ph_reset" class="mc-btn small">Reset Camera</button>
-
-      <div class="ph-sec">Scene</div>
       <div class="ph-lbl">Time Preview <span id="ph_todv">06:00</span></div>
       <input id="ph_tod" class="range" type="range" min="0" max="1000" step="2" value="250">
       <div class="ph-row">
@@ -1038,7 +1070,7 @@ body.photo-on #handname,body.photo-on #debug{display:none!important}
         <button class="mc-btn" data-crop="21:9">21:9</button>
       </div>
       <div class="ph-lbl">Composition Grid</div>
-      <div id="ph_grid" class="ph-seg" role="group" aria-label="Composition Grid">
+      <div id="ph_grid" class="ph-seg ph-seg2" role="group" aria-label="Composition Grid">
         <button class="mc-btn on" data-grid="off">Off</button>
         <button class="mc-btn" data-grid="thirds">Thirds</button>
         <button class="mc-btn" data-grid="golden">Golden</button>
@@ -1063,18 +1095,17 @@ body.photo-on #handname,body.photo-on #debug{display:none!important}
       <input id="ph_sat" class="range" type="range" min="0" max="180" step="2" value="100">
       <div class="ph-lbl">Vignette <span id="ph_vigv">0%</span></div>
       <input id="ph_vig" class="range" type="range" min="0" max="80" step="2" value="0">
-
-      <div class="ph-sec">Capture</div>
-      <div class="ph-lbl">Resolution</div>
-      <div id="ph_scale" class="ph-seg" role="group" aria-label="Capture Resolution">
+    </div>
+    <div class="ph-foot">
+      <div id="ph_scale" class="ph-seg ph-seg2" role="group" aria-label="Capture Resolution">
         <button class="mc-btn on" data-sc="1">1× Native</button>
         <button class="mc-btn" data-sc="2">2× Crisp</button>
       </div>
+      <button id="ph_png" class="mc-btn tgo ph-shot">📸 Save PNG</button>
       <div class="ph-row">
-        <button id="ph_png" class="mc-btn primary">Save PNG</button>
-        <button id="ph_webp" class="mc-btn">Save WebP</button>
+        <button id="ph_webp" class="mc-btn small">Save WebP</button>
+        <button id="ph_copy" class="mc-btn small">Copy</button>
       </div>
-      <button id="ph_copy" class="mc-btn small">Copy to Clipboard</button>
     </div>
   </aside>
 </div>
@@ -15764,8 +15795,94 @@ const PHOTO={
   save:null,x:0,y:0,z:0,yaw:0,pitch:0,roll:0,fov:75,spd:1,
   tod:0.25,hidePlayer:false,crop:'full',grid:'off',filter:'none',
   brt:100,con:100,sat:100,vig:0,ui:true,stamp:false,scale:1,
+  preset:'default',applyTod:true,slots:[null,null,null],slotsLoaded:false,
   drag:false,lx:0,ly:0,dirty:false,skyDirty:false,keys:{}
 };
+const PHOTO_PRESETS={
+  default:  {label:'Default',     fov:75,roll:0, crop:'full',grid:'off',   filter:'none',   brt:100,con:100,sat:100,vig:0, stamp:false,tod:null},
+  build:    {label:'Build',       fov:66,roll:0, crop:'16:9',grid:'thirds',filter:'vivid',  brt:104,con:108,sat:112,vig:8, stamp:false,tod:0.25},
+  golden:   {label:'Golden Hour', fov:64,roll:0, crop:'16:9',grid:'golden',filter:'sunset', brt:106,con:110,sat:118,vig:22,stamp:false,tod:0.48},
+  cinematic:{label:'Cinematic',   fov:48,roll:0, crop:'21:9',grid:'thirds',filter:'cool',   brt:96, con:118,sat:88, vig:34,stamp:false,tod:null},
+  action:   {label:'Action',      fov:88,roll:8, crop:'16:9',grid:'cross', filter:'vivid',  brt:102,con:120,sat:118,vig:26,stamp:false,tod:null},
+  portrait: {label:'Portrait',    fov:42,roll:2, crop:'4:3', grid:'thirds',filter:'warm',   brt:104,con:106,sat:104,vig:28,stamp:false,tod:null},
+  midnight: {label:'Midnight',    fov:54,roll:-4,crop:'16:9',grid:'golden',filter:'cool',   brt:88, con:128,sat:68, vig:48,stamp:false,tod:0.78},
+  postcard: {label:'Postcard',    fov:70,roll:0, crop:'4:3', grid:'off',   filter:'vintage',brt:98, con:112,sat:86, vig:34,stamp:true, tod:null}
+};
+const PHOTO_PRESET_KEYS=Object.keys(PHOTO_PRESETS);
+function photoLoadSlots(){
+  PHOTO.slotsLoaded=true;
+  try{
+    const raw=typeof localStorage!=='undefined'?localStorage.getItem('vx_photo_presets'):null;
+    const arr=raw?JSON.parse(raw):null;
+    if(Array.isArray(arr))for(let i=0;i<3;i++)PHOTO.slots[i]=(arr[i]&&typeof arr[i]==='object')?arr[i]:null;
+  }catch(e){}
+}
+function photoWriteSlots(){
+  try{if(typeof localStorage!=='undefined')localStorage.setItem('vx_photo_presets',JSON.stringify(PHOTO.slots));}catch(e){}
+}
+function photoSaveSlot(idx){
+  if(idx<0||idx>2)return false;
+  if(!PHOTO.slotsLoaded)photoLoadSlots();
+  PHOTO.slots[idx]={
+    label:'Slot '+(idx+1),fov:Math.round(PHOTO.fov),roll:Math.round(PHOTO.roll),
+    crop:PHOTO.crop,grid:PHOTO.grid,filter:PHOTO.filter,
+    brt:Math.round(PHOTO.brt),con:Math.round(PHOTO.con),sat:Math.round(PHOTO.sat),
+    vig:Math.round(PHOTO.vig),stamp:!!PHOTO.stamp,tod:Number(PHOTO.tod.toFixed(3))
+  };
+  PHOTO.preset='slot'+idx;
+  photoWriteSlots();
+  photoSyncUI();
+  if(typeof showToast==='function')showToast('📸 Saved to Slot '+(idx+1));
+  return true;
+}
+function photoClearSlot(idx){
+  if(idx<0||idx>2)return false;
+  if(!PHOTO.slotsLoaded)photoLoadSlots();
+  PHOTO.slots[idx]=null;
+  if(PHOTO.preset==='slot'+idx)PHOTO.preset='custom';
+  photoWriteSlots();
+  photoSyncUI();
+  if(typeof showToast==='function')showToast('Cleared Slot '+(idx+1));
+  return true;
+}
+function photoApplyPreset(id,quiet){
+  if(!PHOTO.slotsLoaded)photoLoadSlots();
+  let p=PHOTO_PRESETS[id]||null;
+  if(!p&&/^slot[0-2]$/.test(String(id)))p=PHOTO.slots[+String(id).slice(4)];
+  if(!p)return false;
+  PHOTO.preset=id;
+  PHOTO.fov=clamp(p.fov,25,110);
+  PHOTO.roll=clamp(p.roll,-30,30);
+  PHOTO.crop=p.crop||'full';
+  PHOTO.grid=p.grid||'off';
+  PHOTO.filter=p.filter||'none';
+  PHOTO.brt=clamp(p.brt,70,140);
+  PHOTO.con=clamp(p.con,70,150);
+  PHOTO.sat=clamp(p.sat,0,180);
+  PHOTO.vig=clamp(p.vig,0,80);
+  PHOTO.stamp=!!p.stamp;
+  if(PHOTO.applyTod&&p.tod!==null&&p.tod!==undefined){
+    PHOTO.tod=clamp(p.tod,0,1);
+    if(typeof timeOfDay!=='undefined'){
+      const base=PHOTO.save?Math.floor(PHOTO.save.tod):Math.floor(timeOfDay);
+      timeOfDay=base+PHOTO.tod;
+      PHOTO.skyDirty=true;
+    }
+  }
+  PHOTO.dirty=true;
+  photoApplyPreview();
+  photoRenderOnce();
+  if(!quiet&&typeof showToast==='function')showToast('📸 Preset: '+p.label);
+  return true;
+}
+function photoCyclePreset(dir){
+  if(!PHOTO.slotsLoaded)photoLoadSlots();
+  const list=PHOTO_PRESET_KEYS.slice();
+  for(let i=0;i<3;i++)if(PHOTO.slots[i])list.push('slot'+i);
+  const cur=list.indexOf(PHOTO.preset);
+  const next=list[(cur<0?(dir>0?0:list.length-1):(cur+dir+list.length)%list.length)];
+  photoApplyPreset(next);
+}
 const PHOTO_FILTERS={
   none:'',
   warm:'sepia(0.18) saturate(1.16) hue-rotate(-8deg)',
@@ -15865,7 +15982,7 @@ function photoApplyPreview(){
   const ui=$('photo_ui');
   if(ui&&ui.style)ui.style.display=(photoOpen&&PHOTO.ui)?'flex':'none';
   const hint=$('photo_hint');
-  if(hint)hint.textContent=PHOTO.ui?'WASD/Space/Shift Move · Drag Look · Scroll FOV · H Hide UI · Esc Exit':'UI hidden · Press H to show · F2/Esc Exit';
+  if(hint)hint.textContent=PHOTO.ui?'WASD/Space/Shift Move · Drag Look · Scroll FOV · [ / ] Presets · H Hide UI · Esc Exit':'UI hidden · [ / ] Presets · H Show UI · F2/Esc Exit';
   photoSyncUI();
 }
 function photoSyncUI(){
@@ -15880,10 +15997,23 @@ function photoSyncUI(){
   sv('ph_sat',Math.round(PHOTO.sat),'%');
   sv('ph_vig',Math.round(PHOTO.vig),'%');
   const seg=(id,attr,val)=>{const b=$(id);if(b&&typeof b.querySelectorAll==='function')for(const el of b.querySelectorAll('['+attr+']')){const on=String(el.getAttribute(attr))===String(val);el.classList.toggle('on',on);el.setAttribute('aria-pressed',on?'true':'false');}};
+  seg('ph_presets','data-pre',PHOTO.preset);
   seg('ph_crop','data-crop',PHOTO.crop);
   seg('ph_grid','data-grid',PHOTO.grid);
   seg('ph_filter','data-flt',PHOTO.filter);
   seg('ph_scale','data-sc',PHOTO.scale);
+  const pt=$('ph_ptod');if(pt)pt.textContent='Preset Time: '+(PHOTO.applyTod?'On':'Off');
+  for(let i=0;i<3;i++){
+    const lb=$('ph_sl'+i);
+    if(lb){
+      const filled=!!PHOTO.slots[i];
+      lb.textContent='Slot '+(i+1)+(filled?' ★':' (empty)');
+      if(lb.classList&&typeof lb.classList.toggle==='function'){
+        lb.classList.toggle('on',PHOTO.preset==='slot'+i);
+        lb.classList.toggle('empty',!filled);
+      }
+    }
+  }
   const pb=$('ph_body');if(pb)pb.textContent='Player Body: '+(PHOTO.hidePlayer?'Hidden':'Shown');
   const st=$('ph_stamp');if(st)st.textContent='Stamp: '+(PHOTO.stamp?'On':'Off');
 }
@@ -15925,6 +16055,7 @@ function openPhoto(){
   PHOTO.ui=true;
   PHOTO.drag=false;
   PHOTO.keys={};
+  if(!PHOTO.slotsLoaded)photoLoadSlots();
   PHOTO.skyDirty=false;
   PHOTO.dirty=true;
   paused=true;
@@ -15983,6 +16114,11 @@ function photoKey(e){
   }
   if(k==='KeyH'&&!e.repeat){
     PHOTO.ui=!PHOTO.ui;photoApplyPreview();
+    if(e.preventDefault)e.preventDefault();
+    return true;
+  }
+  if((k==='BracketLeft'||k==='BracketRight')&&!e.repeat){
+    photoCyclePreset(k==='BracketRight'?1:-1);
     if(e.preventDefault)e.preventDefault();
     return true;
   }
@@ -16097,10 +16233,17 @@ function photoExport(fmt){
     if(typeof pMesh!=='undefined'&&pMesh)pMesh.visible=!PHOTO.hidePlayer;
     photoSyncUI();photoRenderOnce();
   });
-  on('ph_stamp',()=>{PHOTO.stamp=!PHOTO.stamp;photoSyncUI();});
+  on('ph_stamp',()=>{PHOTO.preset='custom';PHOTO.stamp=!PHOTO.stamp;photoSyncUI();});
+  on('ph_ptod',()=>{PHOTO.applyTod=!PHOTO.applyTod;photoSyncUI();if(typeof playS==='function')playS('click');});
+  for(let i=0;i<3;i++){
+    const idx=i;
+    on('ph_sl'+idx,()=>{if(!photoApplyPreset('slot'+idx)&&typeof showToast==='function')showToast('Slot '+(idx+1)+' is empty — click Save first');else if(typeof playS==='function')playS('click');});
+    on('ph_sv'+idx,()=>{photoSaveSlot(idx);if(typeof playS==='function')playS('click');});
+    on('ph_cl'+idx,()=>{photoClearSlot(idx);if(typeof playS==='function')playS('click');});
+  }
   const bindSl=(id,fn)=>{const el=$(id);if(el&&el.addEventListener)el.addEventListener('input',e=>{fn(+e.target.value);photoApplyPreview();});};
-  bindSl('ph_fov',v=>{PHOTO.fov=clamp(v,25,110);PHOTO.dirty=true;photoRenderOnce();});
-  bindSl('ph_roll',v=>{PHOTO.roll=clamp(v,-30,30);PHOTO.dirty=true;photoRenderOnce();});
+  bindSl('ph_fov',v=>{PHOTO.preset='custom';PHOTO.fov=clamp(v,25,110);PHOTO.dirty=true;photoRenderOnce();});
+  bindSl('ph_roll',v=>{PHOTO.preset='custom';PHOTO.roll=clamp(v,-30,30);PHOTO.dirty=true;photoRenderOnce();});
   bindSl('ph_spd',v=>{PHOTO.spd=clamp(v,0.5,3);});
   bindSl('ph_tod',v=>{
     PHOTO.tod=clamp(v/1000,0,1);
@@ -16109,14 +16252,15 @@ function photoExport(fmt){
       timeOfDay=base+PHOTO.tod;PHOTO.skyDirty=true;photoRenderOnce();
     }
   });
-  bindSl('ph_brt',v=>{PHOTO.brt=clamp(v,70,140);});
-  bindSl('ph_con',v=>{PHOTO.con=clamp(v,70,150);});
-  bindSl('ph_sat',v=>{PHOTO.sat=clamp(v,0,180);});
-  bindSl('ph_vig',v=>{PHOTO.vig=clamp(v,0,80);});
+  bindSl('ph_brt',v=>{PHOTO.preset='custom';PHOTO.brt=clamp(v,70,140);});
+  bindSl('ph_con',v=>{PHOTO.preset='custom';PHOTO.con=clamp(v,70,150);});
+  bindSl('ph_sat',v=>{PHOTO.preset='custom';PHOTO.sat=clamp(v,0,180);});
+  bindSl('ph_vig',v=>{PHOTO.preset='custom';PHOTO.vig=clamp(v,0,80);});
   const bindSeg=(id,attr,fn)=>{const b=$(id);if(b&&typeof b.querySelectorAll==='function')for(const el of b.querySelectorAll('['+attr+']')){el.onclick=()=>{fn(el.getAttribute(attr));photoApplyPreview();if(typeof playS==='function')playS('click');};}};
-  bindSeg('ph_crop','data-crop',v=>{PHOTO.crop=v;});
-  bindSeg('ph_grid','data-grid',v=>{PHOTO.grid=v;});
-  bindSeg('ph_filter','data-flt',v=>{PHOTO.filter=v;});
+  bindSeg('ph_presets','data-pre',v=>{photoApplyPreset(v,true);});
+  bindSeg('ph_crop','data-crop',v=>{PHOTO.preset='custom';PHOTO.crop=v;});
+  bindSeg('ph_grid','data-grid',v=>{PHOTO.preset='custom';PHOTO.grid=v;});
+  bindSeg('ph_filter','data-flt',v=>{PHOTO.preset='custom';PHOTO.filter=v;});
   bindSeg('ph_scale','data-sc',v=>{PHOTO.scale=+v===2?2:1;});
   const ov=$('photo_ovl');
   if(ov&&ov.addEventListener){

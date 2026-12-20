@@ -4,7 +4,7 @@
     <div id="photo_grid" class="pgrid-off"></div>
   </div>
   <div id="photo_flash"></div>
-  <div id="photo_hint">WASD/Space/Shift Move · Drag Look · Scroll FOV · H Hide UI · Esc Exit</div>
+  <div id="photo_hint">WASD/Space/Shift Move · Drag Look · Scroll FOV · [ / ] Presets · H Hide UI · Esc Exit</div>
   <aside id="photo_ui" class="photo-drawer">
     <div class="ph-head">
       <span>📸 Photo Mode</span>
@@ -14,16 +14,35 @@
       </div>
     </div>
     <div class="ph-body">
-      <div class="ph-sec">Camera</div>
+      <div class="ph-sec">Presets</div>
+      <div id="ph_presets" class="ph-seg ph-seg2" role="group" aria-label="Photo Presets">
+        <button class="mc-btn on" data-pre="default">Default</button>
+        <button class="mc-btn" data-pre="build">Build</button>
+        <button class="mc-btn" data-pre="golden">Golden</button>
+        <button class="mc-btn" data-pre="cinematic">Cinematic</button>
+        <button class="mc-btn" data-pre="action">Action</button>
+        <button class="mc-btn" data-pre="portrait">Portrait</button>
+        <button class="mc-btn" data-pre="midnight">Midnight</button>
+        <button class="mc-btn" data-pre="postcard">Postcard</button>
+      </div>
+      <div class="ph-row">
+        <button id="ph_ptod" class="mc-btn small" title="When On, presets like Golden Hour and Midnight also preview their ideal time of day">Preset Time: On</button>
+        <button id="ph_reset" class="mc-btn small" title="Reset camera position, roll, and FOV">Reset Cam</button>
+      </div>
+      <div class="ph-lbl">Custom Slots <span style="opacity:.7">([ / ] cycle)</span></div>
+      <div id="ph_slots" class="ph-slots">
+        <div class="ph-slot"><button id="ph_sl0" class="mc-btn ph-sl-load empty">Slot 1 (empty)</button><button id="ph_sv0" class="mc-btn ph-sl-act">Save</button><button id="ph_cl0" class="mc-btn ph-sl-act ph-cl" title="Clear Slot 1">×</button></div>
+        <div class="ph-slot"><button id="ph_sl1" class="mc-btn ph-sl-load empty">Slot 2 (empty)</button><button id="ph_sv1" class="mc-btn ph-sl-act">Save</button><button id="ph_cl1" class="mc-btn ph-sl-act ph-cl" title="Clear Slot 2">×</button></div>
+        <div class="ph-slot"><button id="ph_sl2" class="mc-btn ph-sl-load empty">Slot 3 (empty)</button><button id="ph_sv2" class="mc-btn ph-sl-act">Save</button><button id="ph_cl2" class="mc-btn ph-sl-act ph-cl" title="Clear Slot 3">×</button></div>
+      </div>
+
+      <div class="ph-sec">Camera &amp; Scene</div>
       <div class="ph-lbl">FOV <span id="ph_fovv">75°</span></div>
       <input id="ph_fov" class="range" type="range" min="25" max="110" step="1" value="75">
       <div class="ph-lbl">Dutch Roll <span id="ph_rollv">0°</span></div>
       <input id="ph_roll" class="range" type="range" min="-30" max="30" step="1" value="0">
       <div class="ph-lbl">Move Speed <span id="ph_spdv">1.0×</span></div>
       <input id="ph_spd" class="range" type="range" min="0.5" max="3" step="0.1" value="1">
-      <button id="ph_reset" class="mc-btn small">Reset Camera</button>
-
-      <div class="ph-sec">Scene</div>
       <div class="ph-lbl">Time Preview <span id="ph_todv">06:00</span></div>
       <input id="ph_tod" class="range" type="range" min="0" max="1000" step="2" value="250">
       <div class="ph-row">
@@ -42,7 +61,7 @@
         <button class="mc-btn" data-crop="21:9">21:9</button>
       </div>
       <div class="ph-lbl">Composition Grid</div>
-      <div id="ph_grid" class="ph-seg" role="group" aria-label="Composition Grid">
+      <div id="ph_grid" class="ph-seg ph-seg2" role="group" aria-label="Composition Grid">
         <button class="mc-btn on" data-grid="off">Off</button>
         <button class="mc-btn" data-grid="thirds">Thirds</button>
         <button class="mc-btn" data-grid="golden">Golden</button>
@@ -67,18 +86,17 @@
       <input id="ph_sat" class="range" type="range" min="0" max="180" step="2" value="100">
       <div class="ph-lbl">Vignette <span id="ph_vigv">0%</span></div>
       <input id="ph_vig" class="range" type="range" min="0" max="80" step="2" value="0">
-
-      <div class="ph-sec">Capture</div>
-      <div class="ph-lbl">Resolution</div>
-      <div id="ph_scale" class="ph-seg" role="group" aria-label="Capture Resolution">
+    </div>
+    <div class="ph-foot">
+      <div id="ph_scale" class="ph-seg ph-seg2" role="group" aria-label="Capture Resolution">
         <button class="mc-btn on" data-sc="1">1× Native</button>
         <button class="mc-btn" data-sc="2">2× Crisp</button>
       </div>
+      <button id="ph_png" class="mc-btn tgo ph-shot">📸 Save PNG</button>
       <div class="ph-row">
-        <button id="ph_png" class="mc-btn primary">Save PNG</button>
-        <button id="ph_webp" class="mc-btn">Save WebP</button>
+        <button id="ph_webp" class="mc-btn small">Save WebP</button>
+        <button id="ph_copy" class="mc-btn small">Copy</button>
       </div>
-      <button id="ph_copy" class="mc-btn small">Copy to Clipboard</button>
     </div>
   </aside>
 </div>

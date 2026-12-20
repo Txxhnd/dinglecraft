@@ -164,7 +164,7 @@ const StubRenderer = /** @type {any} */ (globalThis).THREE.WebGLRenderer;
 /** @type {any} */ (globalThis).THREE.WebGLRenderer = StubRenderer;
 
 const gameCode = fs.readFileSync(GAME_JS, 'utf8')
-  + '\nglobalThis.__reg={DC_RT,DC_LOOP,stepSimulation,renderFrame,chunks,entities,cloudG:()=>cloudG,toggleXray,xrayRefresh,saveToStorage,listWorlds,getSaveMeta,listBackups,restoreBackup,deleteWorldData,undoDeleteWorld,validateSave,repairSave,storageUsage,KEYBINDS,kbApply,kbReset,look,drainLook,setResScale,getRes:()=>RES_SCALE,getRD:()=>RD,getTime:()=>timeOfDay,setTime:v=>{timeOfDay=v;},getPaused:()=>paused,getCamMode:()=>camMode,getCurFov:()=>curFov,camera:()=>camera,photoOpen:()=>photoOpen,openPhoto,closePhoto,photoCam,photoCropRect,PHOTO,isLowPowerGPU,noReplays:()=>(typeof recFrame==="undefined"&&typeof rpIntro==="undefined"&&typeof RP==="undefined"),uiCompute,A11Y,applyA11y,GFX,applyGfxPreset,applyGfxSettings,shadowMapRes,gfxLoadEstimate,setPerf:v=>{PERF_MODE=v;},updatePerfHud,setInvY:v=>{INVERT_Y=v;},setSmooth:v=>{CAM_SMOOTH=v;},invCollectStack,MODAL,P:()=>P,B,AGENTS,agJoinAll,agLeaveAll,agPoiRemember,agPoiFind,agLmem,agSnapshot,agRestore,offSay,setOffChat:v=>{OFF_CHAT=!!v;},navStart,navStep,tickBots,CHAT};\n';
+  + '\nglobalThis.__reg={DC_RT,DC_LOOP,stepSimulation,renderFrame,chunks,entities,cloudG:()=>cloudG,toggleXray,xrayRefresh,saveToStorage,listWorlds,getSaveMeta,listBackups,restoreBackup,deleteWorldData,undoDeleteWorld,validateSave,repairSave,storageUsage,KEYBINDS,kbApply,kbReset,look,drainLook,setResScale,getRes:()=>RES_SCALE,getRD:()=>RD,getTime:()=>timeOfDay,setTime:v=>{timeOfDay=v;},getPaused:()=>paused,getCamMode:()=>camMode,getCurFov:()=>curFov,camera:()=>camera,photoOpen:()=>photoOpen,openPhoto,closePhoto,photoCam,photoCropRect,photoApplyPreset,photoSaveSlot,photoClearSlot,PHOTO,isLowPowerGPU,noReplays:()=>(typeof recFrame==="undefined"&&typeof rpIntro==="undefined"&&typeof RP==="undefined"),uiCompute,A11Y,applyA11y,GFX,applyGfxPreset,applyGfxSettings,shadowMapRes,gfxLoadEstimate,setPerf:v=>{PERF_MODE=v;},updatePerfHud,setInvY:v=>{INVERT_Y=v;},setSmooth:v=>{CAM_SMOOTH=v;},invCollectStack,MODAL,P:()=>P,B,AGENTS,agJoinAll,agLeaveAll,agPoiRemember,agPoiFind,agLmem,agSnapshot,agRestore,offSay,setOffChat:v=>{OFF_CHAT=!!v;},navStart,navStep,tickBots,CHAT};\n';
 delete /** @type {any} */ (globalThis).__VOXTEST;
 (0, eval)(gameCode);
 
@@ -363,6 +363,31 @@ await test('laptop: cool/quiet preset, replays removed, and Photo Mode round-tri
   assert.equal(wide.sw, 1440);
   assert.ok(wide.sh < 900 && wide.sy > 0);
   assert.equal(R.KEYBINDS.photo, 'F2');
+
+  // Photo Mode presets + Preset Time toggle + persistent custom slot round-trip
+  assert.equal(R.photoApplyPreset('cinematic', true), true);
+  assert.equal(R.PHOTO.fov, 48);
+  assert.equal(R.PHOTO.crop, '21:9');
+  assert.equal(R.PHOTO.filter, 'cool');
+  assert.equal(R.PHOTO.vig, 34);
+  R.PHOTO.applyTod = true;
+  assert.equal(R.photoApplyPreset('golden', true), true);
+  assert.ok(Math.abs((R.getTime() % 1) - 0.48) < 1e-4);
+  R.PHOTO.applyTod = false;
+  R.setTime(0.22);
+  assert.equal(R.photoApplyPreset('midnight', true), true);
+  assert.ok(Math.abs((R.getTime() % 1) - 0.22) < 1e-4);
+  R.PHOTO.applyTod = true;
+
+  R.PHOTO.fov = 59; R.PHOTO.vig = 44; R.PHOTO.filter = 'vivid';
+  assert.equal(R.photoSaveSlot(0), true);
+  assert.equal(R.photoApplyPreset('default', true), true);
+  assert.equal(R.PHOTO.fov, 75);
+  assert.equal(R.photoApplyPreset('slot0', true), true);
+  assert.equal(R.PHOTO.fov, 59);
+  assert.equal(R.PHOTO.vig, 44);
+  assert.equal(R.PHOTO.filter, 'vivid');
+  assert.equal(R.photoClearSlot(0), true);
 
   R.closePhoto();
   assert.equal(R.photoOpen(), false);

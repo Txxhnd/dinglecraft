@@ -362,8 +362,21 @@ body.photo-on #handname,body.photo-on #debug{display:none!important}
 .ph-lbl{display:flex;justify-content:space-between;font-size:11px;color:#ddd;margin-top:4px}
 .ph-seg{display:flex;flex-wrap:wrap;gap:3px;margin:3px 0 4px}
 .ph-seg .mc-btn{flex:1 0 30%;width:auto;margin:0;padding:4px 5px;font-size:11px}
+.ph-seg.ph-seg2 .mc-btn{flex:1 0 46%}
 .ph-seg .mc-btn.on{background:linear-gradient(#5da83e,#3d7426);color:#fff}
 .ph-row{display:flex;gap:4px;margin:4px 0}
 .ph-row .mc-btn{flex:1;width:auto;margin:0;padding:5px 6px;font-size:11px}
 .photo-drawer .range{height:18px;margin:1px 0 3px}
 .photo-drawer .mc-btn.small{margin:3px 0;padding:5px 6px;font-size:11px}
+.ph-slots{display:flex;flex-direction:column;gap:3px;margin:3px 0 4px}
+.ph-slot{display:flex;gap:3px}
+.ph-slot .mc-btn{margin:0;padding:4px 5px;font-size:11px;width:auto}
+.ph-slot .ph-sl-load{flex:1;text-align:left}
+.ph-slot .ph-sl-load.empty{opacity:.68}
+.ph-slot .ph-sl-load.on{background:linear-gradient(#5da83e,#3d7426);color:#fff;opacity:1}
+.ph-slot .ph-sl-act{flex:none;min-width:26px}
+.ph-slot .ph-cl:hover{background:linear-gradient(#b05050,#7d2f2f);color:#fff}
+.ph-foot{flex:none;padding:7px 10px 9px;border-top:2px solid rgba(255,255,255,.18);background:rgba(12,10,9,.78)}
+.ph-foot .ph-seg{margin:0 0 5px}
+.ph-foot .ph-shot{width:100%;margin:0 0 4px;padding:8px 10px;font-size:13px;font-weight:bold}
+.ph-foot .ph-row{margin:0}

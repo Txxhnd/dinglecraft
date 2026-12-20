@@ -4,8 +4,94 @@ const PHOTO={
   save:null,x:0,y:0,z:0,yaw:0,pitch:0,roll:0,fov:75,spd:1,
   tod:0.25,hidePlayer:false,crop:'full',grid:'off',filter:'none',
   brt:100,con:100,sat:100,vig:0,ui:true,stamp:false,scale:1,
+  preset:'default',applyTod:true,slots:[null,null,null],slotsLoaded:false,
   drag:false,lx:0,ly:0,dirty:false,skyDirty:false,keys:{}
 };
+const PHOTO_PRESETS={
+  default:  {label:'Default',     fov:75,roll:0, crop:'full',grid:'off',   filter:'none',   brt:100,con:100,sat:100,vig:0, stamp:false,tod:null},
+  build:    {label:'Build',       fov:66,roll:0, crop:'16:9',grid:'thirds',filter:'vivid',  brt:104,con:108,sat:112,vig:8, stamp:false,tod:0.25},
+  golden:   {label:'Golden Hour', fov:64,roll:0, crop:'16:9',grid:'golden',filter:'sunset', brt:106,con:110,sat:118,vig:22,stamp:false,tod:0.48},
+  cinematic:{label:'Cinematic',   fov:48,roll:0, crop:'21:9',grid:'thirds',filter:'cool',   brt:96, con:118,sat:88, vig:34,stamp:false,tod:null},
+  action:   {label:'Action',      fov:88,roll:8, crop:'16:9',grid:'cross', filter:'vivid',  brt:102,con:120,sat:118,vig:26,stamp:false,tod:null},
+  portrait: {label:'Portrait',    fov:42,roll:2, crop:'4:3', grid:'thirds',filter:'warm',   brt:104,con:106,sat:104,vig:28,stamp:false,tod:null},
+  midnight: {label:'Midnight',    fov:54,roll:-4,crop:'16:9',grid:'golden',filter:'cool',   brt:88, con:128,sat:68, vig:48,stamp:false,tod:0.78},
+  postcard: {label:'Postcard',    fov:70,roll:0, crop:'4:3', grid:'off',   filter:'vintage',brt:98, con:112,sat:86, vig:34,stamp:true, tod:null}
+};
+const PHOTO_PRESET_KEYS=Object.keys(PHOTO_PRESETS);
+function photoLoadSlots(){
+  PHOTO.slotsLoaded=true;
+  try{
+    const raw=typeof localStorage!=='undefined'?localStorage.getItem('vx_photo_presets'):null;
+    const arr=raw?JSON.parse(raw):null;
+    if(Array.isArray(arr))for(let i=0;i<3;i++)PHOTO.slots[i]=(arr[i]&&typeof arr[i]==='object')?arr[i]:null;
+  }catch(e){}
+}
+function photoWriteSlots(){
+  try{if(typeof localStorage!=='undefined')localStorage.setItem('vx_photo_presets',JSON.stringify(PHOTO.slots));}catch(e){}
+}
+function photoSaveSlot(idx){
+  if(idx<0||idx>2)return false;
+  if(!PHOTO.slotsLoaded)photoLoadSlots();
+  PHOTO.slots[idx]={
+    label:'Slot '+(idx+1),fov:Math.round(PHOTO.fov),roll:Math.round(PHOTO.roll),
+    crop:PHOTO.crop,grid:PHOTO.grid,filter:PHOTO.filter,
+    brt:Math.round(PHOTO.brt),con:Math.round(PHOTO.con),sat:Math.round(PHOTO.sat),
+    vig:Math.round(PHOTO.vig),stamp:!!PHOTO.stamp,tod:Number(PHOTO.tod.toFixed(3))
+  };
+  PHOTO.preset='slot'+idx;
+  photoWriteSlots();
+  photoSyncUI();
+  if(typeof showToast==='function')showToast('📸 Saved to Slot '+(idx+1));
+  return true;
+}
+function photoClearSlot(idx){
+  if(idx<0||idx>2)return false;
+  if(!PHOTO.slotsLoaded)photoLoadSlots();
+  PHOTO.slots[idx]=null;
+  if(PHOTO.preset==='slot'+idx)PHOTO.preset='custom';
+  photoWriteSlots();
+  photoSyncUI();
+  if(typeof showToast==='function')showToast('Cleared Slot '+(idx+1));
+  return true;
+}
+function photoApplyPreset(id,quiet){
+  if(!PHOTO.slotsLoaded)photoLoadSlots();
+  let p=PHOTO_PRESETS[id]||null;
+  if(!p&&/^slot[0-2]$/.test(String(id)))p=PHOTO.slots[+String(id).slice(4)];
+  if(!p)return false;
+  PHOTO.preset=id;
+  PHOTO.fov=clamp(p.fov,25,110);
+  PHOTO.roll=clamp(p.roll,-30,30);
+  PHOTO.crop=p.crop||'full';
+  PHOTO.grid=p.grid||'off';
+  PHOTO.filter=p.filter||'none';
+  PHOTO.brt=clamp(p.brt,70,140);
+  PHOTO.con=clamp(p.con,70,150);
+  PHOTO.sat=clamp(p.sat,0,180);
+  PHOTO.vig=clamp(p.vig,0,80);
+  PHOTO.stamp=!!p.stamp;
+  if(PHOTO.applyTod&&p.tod!==null&&p.tod!==undefined){
+    PHOTO.tod=clamp(p.tod,0,1);
+    if(typeof timeOfDay!=='undefined'){
+      const base=PHOTO.save?Math.floor(PHOTO.save.tod):Math.floor(timeOfDay);
+      timeOfDay=base+PHOTO.tod;
+      PHOTO.skyDirty=true;
+    }
+  }
+  PHOTO.dirty=true;
+  photoApplyPreview();
+  photoRenderOnce();
+  if(!quiet&&typeof showToast==='function')showToast('📸 Preset: '+p.label);
+  return true;
+}
+function photoCyclePreset(dir){
+  if(!PHOTO.slotsLoaded)photoLoadSlots();
+  const list=PHOTO_PRESET_KEYS.slice();
+  for(let i=0;i<3;i++)if(PHOTO.slots[i])list.push('slot'+i);
+  const cur=list.indexOf(PHOTO.preset);
+  const next=list[(cur<0?(dir>0?0:list.length-1):(cur+dir+list.length)%list.length)];
+  photoApplyPreset(next);
+}
 const PHOTO_FILTERS={
   none:'',
   warm:'sepia(0.18) saturate(1.16) hue-rotate(-8deg)',
@@ -105,7 +191,7 @@ function photoApplyPreview(){
   const ui=$('photo_ui');
   if(ui&&ui.style)ui.style.display=(photoOpen&&PHOTO.ui)?'flex':'none';
   const hint=$('photo_hint');
-  if(hint)hint.textContent=PHOTO.ui?'WASD/Space/Shift Move · Drag Look · Scroll FOV · H Hide UI · Esc Exit':'UI hidden · Press H to show · F2/Esc Exit';
+  if(hint)hint.textContent=PHOTO.ui?'WASD/Space/Shift Move · Drag Look · Scroll FOV · [ / ] Presets · H Hide UI · Esc Exit':'UI hidden · [ / ] Presets · H Show UI · F2/Esc Exit';
   photoSyncUI();
 }
 function photoSyncUI(){
@@ -120,10 +206,23 @@ function photoSyncUI(){
   sv('ph_sat',Math.round(PHOTO.sat),'%');
   sv('ph_vig',Math.round(PHOTO.vig),'%');
   const seg=(id,attr,val)=>{const b=$(id);if(b&&typeof b.querySelectorAll==='function')for(const el of b.querySelectorAll('['+attr+']')){const on=String(el.getAttribute(attr))===String(val);el.classList.toggle('on',on);el.setAttribute('aria-pressed',on?'true':'false');}};
+  seg('ph_presets','data-pre',PHOTO.preset);
   seg('ph_crop','data-crop',PHOTO.crop);
   seg('ph_grid','data-grid',PHOTO.grid);
   seg('ph_filter','data-flt',PHOTO.filter);
   seg('ph_scale','data-sc',PHOTO.scale);
+  const pt=$('ph_ptod');if(pt)pt.textContent='Preset Time: '+(PHOTO.applyTod?'On':'Off');
+  for(let i=0;i<3;i++){
+    const lb=$('ph_sl'+i);
+    if(lb){
+      const filled=!!PHOTO.slots[i];
+      lb.textContent='Slot '+(i+1)+(filled?' ★':' (empty)');
+      if(lb.classList&&typeof lb.classList.toggle==='function'){
+        lb.classList.toggle('on',PHOTO.preset==='slot'+i);
+        lb.classList.toggle('empty',!filled);
+      }
+    }
+  }
   const pb=$('ph_body');if(pb)pb.textContent='Player Body: '+(PHOTO.hidePlayer?'Hidden':'Shown');
   const st=$('ph_stamp');if(st)st.textContent='Stamp: '+(PHOTO.stamp?'On':'Off');
 }
@@ -165,6 +264,7 @@ function openPhoto(){
   PHOTO.ui=true;
   PHOTO.drag=false;
   PHOTO.keys={};
+  if(!PHOTO.slotsLoaded)photoLoadSlots();
   PHOTO.skyDirty=false;
   PHOTO.dirty=true;
   paused=true;
@@ -223,6 +323,11 @@ function photoKey(e){
   }
   if(k==='KeyH'&&!e.repeat){
     PHOTO.ui=!PHOTO.ui;photoApplyPreview();
+    if(e.preventDefault)e.preventDefault();
+    return true;
+  }
+  if((k==='BracketLeft'||k==='BracketRight')&&!e.repeat){
+    photoCyclePreset(k==='BracketRight'?1:-1);
     if(e.preventDefault)e.preventDefault();
     return true;
   }
@@ -337,10 +442,17 @@ function photoExport(fmt){
     if(typeof pMesh!=='undefined'&&pMesh)pMesh.visible=!PHOTO.hidePlayer;
     photoSyncUI();photoRenderOnce();
   });
-  on('ph_stamp',()=>{PHOTO.stamp=!PHOTO.stamp;photoSyncUI();});
+  on('ph_stamp',()=>{PHOTO.preset='custom';PHOTO.stamp=!PHOTO.stamp;photoSyncUI();});
+  on('ph_ptod',()=>{PHOTO.applyTod=!PHOTO.applyTod;photoSyncUI();if(typeof playS==='function')playS('click');});
+  for(let i=0;i<3;i++){
+    const idx=i;
+    on('ph_sl'+idx,()=>{if(!photoApplyPreset('slot'+idx)&&typeof showToast==='function')showToast('Slot '+(idx+1)+' is empty — click Save first');else if(typeof playS==='function')playS('click');});
+    on('ph_sv'+idx,()=>{photoSaveSlot(idx);if(typeof playS==='function')playS('click');});
+    on('ph_cl'+idx,()=>{photoClearSlot(idx);if(typeof playS==='function')playS('click');});
+  }
   const bindSl=(id,fn)=>{const el=$(id);if(el&&el.addEventListener)el.addEventListener('input',e=>{fn(+e.target.value);photoApplyPreview();});};
-  bindSl('ph_fov',v=>{PHOTO.fov=clamp(v,25,110);PHOTO.dirty=true;photoRenderOnce();});
-  bindSl('ph_roll',v=>{PHOTO.roll=clamp(v,-30,30);PHOTO.dirty=true;photoRenderOnce();});
+  bindSl('ph_fov',v=>{PHOTO.preset='custom';PHOTO.fov=clamp(v,25,110);PHOTO.dirty=true;photoRenderOnce();});
+  bindSl('ph_roll',v=>{PHOTO.preset='custom';PHOTO.roll=clamp(v,-30,30);PHOTO.dirty=true;photoRenderOnce();});
   bindSl('ph_spd',v=>{PHOTO.spd=clamp(v,0.5,3);});
   bindSl('ph_tod',v=>{
     PHOTO.tod=clamp(v/1000,0,1);
@@ -349,14 +461,15 @@ function photoExport(fmt){
       timeOfDay=base+PHOTO.tod;PHOTO.skyDirty=true;photoRenderOnce();
     }
   });
-  bindSl('ph_brt',v=>{PHOTO.brt=clamp(v,70,140);});
-  bindSl('ph_con',v=>{PHOTO.con=clamp(v,70,150);});
-  bindSl('ph_sat',v=>{PHOTO.sat=clamp(v,0,180);});
-  bindSl('ph_vig',v=>{PHOTO.vig=clamp(v,0,80);});
+  bindSl('ph_brt',v=>{PHOTO.preset='custom';PHOTO.brt=clamp(v,70,140);});
+  bindSl('ph_con',v=>{PHOTO.preset='custom';PHOTO.con=clamp(v,70,150);});
+  bindSl('ph_sat',v=>{PHOTO.preset='custom';PHOTO.sat=clamp(v,0,180);});
+  bindSl('ph_vig',v=>{PHOTO.preset='custom';PHOTO.vig=clamp(v,0,80);});
   const bindSeg=(id,attr,fn)=>{const b=$(id);if(b&&typeof b.querySelectorAll==='function')for(const el of b.querySelectorAll('['+attr+']')){el.onclick=()=>{fn(el.getAttribute(attr));photoApplyPreview();if(typeof playS==='function')playS('click');};}};
-  bindSeg('ph_crop','data-crop',v=>{PHOTO.crop=v;});
-  bindSeg('ph_grid','data-grid',v=>{PHOTO.grid=v;});
-  bindSeg('ph_filter','data-flt',v=>{PHOTO.filter=v;});
+  bindSeg('ph_presets','data-pre',v=>{photoApplyPreset(v,true);});
+  bindSeg('ph_crop','data-crop',v=>{PHOTO.preset='custom';PHOTO.crop=v;});
+  bindSeg('ph_grid','data-grid',v=>{PHOTO.preset='custom';PHOTO.grid=v;});
+  bindSeg('ph_filter','data-flt',v=>{PHOTO.preset='custom';PHOTO.filter=v;});
   bindSeg('ph_scale','data-sc',v=>{PHOTO.scale=+v===2?2:1;});
   const ov=$('photo_ovl');
   if(ov&&ov.addEventListener){
