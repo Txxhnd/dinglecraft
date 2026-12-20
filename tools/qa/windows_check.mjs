@@ -118,8 +118,8 @@ await shot('og_world');
 
 const S=await C.ev(`const ok=await saveToStorage('wincheck',true);return {ok,list:await listWorlds()};`);
 check('the world saves',S.ok!==false&&Array.isArray(S.list)&&S.list.includes('wincheck'),S);
-await C.open(URL_);await C.ev(HELP);
-const R=await C.ev(`const list=await listWorlds();if(!(list||[]).includes('wincheck'))return {list};await loadWorldByName('wincheck');__wc.stp(60);
+await C.reload();await C.ev(HELP);
+const R=await C.ev(`const list=await listWorlds();if(!(list||[]).includes('wincheck'))return {list,keys:Object.keys(localStorage),saved:!!localStorage.getItem('vx_vxw:wincheck'),available:storageOK()};await loadWorldByName('wincheck');__wc.stp(60);
   return {list,playing,pic:__wc.pic()};`);
 check('the save survives a page reload (file:// storage) and loads again',(R.list||[]).includes('wincheck')&&R.playing===true&&real(R.pic),R);
 await shot('reloaded_world');
