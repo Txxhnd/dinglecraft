@@ -3,10 +3,13 @@
    frozen core suite keep working, but players never see it. PATCH_LOG still feeds CHANGELOG.md (scripts/changelog.mjs)
    and the release tooling. Data-driven off GAME_VERSION so it can't drift from the shipped build. */
 const PATCH_LOG=[
- {v:GAME_VERSION,label:RELEASE_LABEL,title:'Dependency updates',lines:[
-    'Updated the optional art-tool dependencies to Pillow 13.0.0, numpy 2.5.5 and scipy 1.18.1.',
-    'Updated GitHub Actions checkout, Node setup and artifact upload workflows to their current v7 releases.',
-    'The shipped game remains byte-identical; repacking art with the newer toolchain is treated as a new version.',
+ {v:GAME_VERSION,label:RELEASE_LABEL,title:'OG-Only, Laptop Optimization & Advanced Photo Mode',lines:[
+    'OG-only edition: removed the Hyperreal texture pack and embedded art to shrink the offline HTML bundle to ~5.1 MB.',
+    'Performance & leaks: optimized chunk generation, meshing, instanced clouds, cave scratch buffers, idle/paused/hidden render skipping, 30 fps title panorama cap, HUD ring dirty check, cloud matrix throttling, early torch-light exit, and distant mob LOD.',
+    'Laptop preset: auto-selects a cool/quiet Laptop preset (RD 5, 75% res, MSAA Off, Fast water/clouds, Weather Off, AO Classic, 2 torch lights, 45 FPS cap, 5 ms chunk budget) on first launch for integrated/low-power GPUs.',
+    'Advanced Photo Mode (F2 / Pause): replaced background H.264/PCM replays with a zero-overhead studio featuring free-cam flight, Dutch roll, FOV zoom, time-of-day preview, player body toggle, aspect crop, composition grids, 2D-canvas color grading, coordinate stamp, and 1x/2x PNG, WebP, or clipboard export.',
+    'UI, controls & saves: modernized main menu (removed r/DanDingle subreddit button), tabbed Settings (Graphics, Controls, Audio, Access & HUD), 14 rebindable keys, gamepad & touch improvements, accessibility modes, performance HUD, rotating save backups, checksum repair, undo delete, and drag-and-drop import.',
+    'Offline AI & architecture: diagonal A* pathfinding, stuck watchdog, cluster resource scanning, smarter combat/building, persistent local bot memory, offline dialogue variety, JSDoc-typed ES modules (src/esm/*.mjs), real Three.js r128 regression suite, and compat build script.',
   ]},
  {v:'7.0',label:'Release 1.1',title:'Offline mode',lines:[
     'AI players are now fully offline: their built-in autopilot needs no server, API key, account or internet connection.',
