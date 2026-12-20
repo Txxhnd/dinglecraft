@@ -228,6 +228,8 @@ function redrawModal(){
     $('flame').style.height=(be.burnMax>0?be.burn/be.burnMax*100:0)+'%';
     $('cookbar').style.width=clamp(be.cook/SMELT_TIME*100,0,100)+'%';
   }
+  const rb=$('rbook');
+  if(rb&&rb.style&&rb.style.display!=='none'&&typeof refreshRecipeBook==='function')refreshRecipeBook();
 }
 function gridRow(parent,n){
   const d=document.createElement('div');d.className='grow';
@@ -276,11 +278,32 @@ function openModal(kind,bek){
     top.appendChild(gwrap);
     top.appendChild(arrowEl());
     mkSlot(top,()=>calcCraft(MODAL.grid,gw,MODAL.rset),()=>{},'result');
+    const cacts=document.createElement('div');cacts.className='mcacts';
+    const clb=document.createElement('button');clb.className='mc-btn small';clb.textContent='Clear';
+    clb.title='Return items in the crafting grid back to your inventory';
+    clb.onclick=()=>{
+      if(!MODAL.grid)return;
+      for(let i=0;i<MODAL.grid.length;i++){
+        const st=MODAL.grid[i];
+        if(st){if(invAddTo(P.inv,st)>0)spawnDrop(P.x,P.y+1,P.z,st,0,2,0);MODAL.grid[i]=null;}
+      }
+      redrawModal();redrawHotbar();
+    };
+    cacts.appendChild(clb);
+    if(kind==='craft'||kind==='inv'||MODAL.rset!==RECIPES){
+      const rb=document.createElement('button');rb.className='mc-btn small';rb.textContent='📖 Recipes';
+      rb.onclick=()=>{
+        const rl=$('rbook')||$('rlist');
+        if(!rl||!rl.style)return;
+        const show=rl.style.display==='none';
+        rl.style.display=show?'block':'none';
+        if(show&&typeof refreshRecipeBook==='function')refreshRecipeBook();
+      };
+      cacts.appendChild(rb);
+    }
+    top.appendChild(cacts);
     body.appendChild(top);
-    if(kind==='craft'||MODAL.rset!==RECIPES){
-      const rb=document.createElement('button');rb.className='mc-btn small';rb.textContent='Recipes';
-      rb.onclick=()=>{const rl=$('rlist');rl.style.display=rl.style.display==='none'?'block':'none';};
-      top.appendChild(rb);
+    if(kind==='craft'||kind==='inv'||MODAL.rset!==RECIPES){
       buildRecipeList(body,gw,MODAL.rset);
     }
     if(kind==='inv'){
@@ -356,7 +379,7 @@ function closeModal(skipLock){
   }
   if(DIM==='puppet'||(MODAL.be&&MODAL.be.t==='stash'))mpOnModalClose(MODAL.kind,MODAL.be,MODAL.bek);
   MODAL.kind=null;MODAL.slots=[];MODAL.grid=null;MODAL.be=null;
-  _hovSlot=null;_rDrag=false;_rDragSeen=null;invTipHide();
+  _hovSlot=null;_rDrag=false;_rDragSeen=null;_rRows=[];invTipHide();
   $('modal').style.display='none';
   redrawHotbar();
   if(!skipLock)tryLock();
@@ -375,9 +398,81 @@ function recipeIngs(r){
   }
   return m;
 }
+let _rQuery='',_rOnly=false,_rRows=[];
+function canCraftRecipe(r){
+  if(!P||!P.inv)return false;
+  const cells=[];
+  if(r.s){r.s.forEach(id=>cells.push([id]));}
+  else{
+    for(let rr=0;rr<r.p.length;rr++)for(let cc=0;cc<r.p[rr].length;cc++){
+      const ch=r.p[rr][cc];
+      if(ch===' ')continue;
+      const k=r.k[ch];
+      cells.push(typeof k==='string'?GROUPS[k]:[k]);
+    }
+  }
+  const used=new Map();
+  for(const opts of cells){
+    let got=null;
+    for(const o of opts){if(invCount(P.inv,o)-(used.get(o)||0)>0){got=o;break;}}
+    if(got==null)return false;
+    used.set(got,(used.get(got)||0)+1);
+  }
+  return true;
+}
+function refreshRecipeBook(){
+  if(!_rRows.length)return;
+  const q=_rQuery.trim().toLowerCase();
+  let shown=0,avail=0;
+  for(const item of _rRows){
+    const ok=canCraftRecipe(item.r);
+    if(ok)avail++;
+    const match=!q||item.name.includes(q);
+    const vis=match&&(!_rOnly||ok);
+    if(item.el.style)item.el.style.display=vis?'flex':'none';
+    if(item.el.classList&&typeof item.el.classList.toggle==='function'){
+      item.el.classList.toggle('can',ok);
+      item.el.classList.toggle('miss',!ok);
+    }
+    if(item.badge){
+      item.badge.textContent=ok?'✓':'';
+    }
+    if(item.ings)for(const ig of item.ings){
+      const have=P&&P.inv?invCount(P.inv,ig.id):0;
+      if(ig.wrap.classList&&typeof ig.wrap.classList.toggle==='function'){
+        ig.wrap.classList.toggle('ok',have>=ig.n);
+        ig.wrap.classList.toggle('short',have<ig.n);
+      }
+      if(ig.ic)ig.ic.title=DEFS[ig.id].name+' ('+have+'/'+ig.n+')';
+    }
+    if(vis)shown++;
+  }
+  const ct=$('rcount');
+  if(ct)ct.textContent=avail+' craftable · '+shown+' shown';
+}
 function buildRecipeList(body,gw,list){
   if(list&&list!==RECIPES)return piBuildRecipeList(body,gw,list);
-  const rl=document.createElement('div');rl.id='rlist';rl.style.display='none';
+  _rRows=[];
+  const book=document.createElement('div');book.id='rbook';
+  if(book.style)book.style.display='none';
+  const bar=document.createElement('div');bar.className='rbar';
+  const sr=document.createElement('input');sr.id='rsearch';sr.className='mc-in rsearch';
+  sr.placeholder='Search recipes…';sr.value=_rQuery;
+  if(sr.addEventListener)sr.addEventListener('input',e=>{_rQuery=(e.target&&e.target.value)||'';refreshRecipeBook();});
+  bar.appendChild(sr);
+  const flt=document.createElement('button');flt.id='rcraftonly';flt.className='mc-btn small'+(_rOnly?' on':'');
+  flt.textContent='Craftable';
+  flt.title='Show only recipes you have ingredients for';
+  flt.onclick=()=>{
+    _rOnly=!_rOnly;
+    if(flt.classList&&typeof flt.classList.toggle==='function')flt.classList.toggle('on',_rOnly);
+    refreshRecipeBook();
+  };
+  bar.appendChild(flt);
+  book.appendChild(bar);
+  const ct=document.createElement('div');ct.id='rcount';ct.className='rcount';
+  book.appendChild(ct);
+  const rl=document.createElement('div');rl.id='rlist';
   for(const r of RECIPES){
     if(r.p&&(r.p.length>gw||r.p[0].length>gw))continue;
     const row=document.createElement('div');row.className='rrow';
@@ -385,22 +480,34 @@ function buildRecipeList(body,gw,list){
     const g=uiCv(oc,32,32,uiK());
     g.drawImage(getIcon(r.o),0,0,32,32);
     row.appendChild(oc);
-    const nm=document.createElement('span');
-    nm.textContent=DEFS[r.o].name+(r.n>1?' x'+r.n:'')+'  \u2190 ';
-    row.appendChild(nm);
+    const info=document.createElement('div');info.className='rinfo';
+    const nm=document.createElement('span');nm.className='rname';
+    const outName=DEFS[r.o].name;
+    nm.textContent=outName+(r.n>1?' ×'+r.n:'');
+    info.appendChild(nm);
+    const ings=[];
+    const igBox=document.createElement('div');igBox.className='rings';
     for(const [id,n] of recipeIngs(r)){
       const wrap=document.createElement('span');wrap.className='ring';
       const ic=document.createElement('canvas');ic.width=ic.height=24;
       uiCv(ic,24,24,uiK()).drawImage(getIcon(id),0,0,24,24);
-      ic.title=DEFS[id].name+' x'+n;
+      ic.title=DEFS[id].name+' ×'+n;
       wrap.appendChild(ic);
-      if(n>1){const ct=document.createElement('b');ct.className='rct';ct.textContent='\u00d7'+n;wrap.appendChild(ct);}
-      row.appendChild(wrap);
+      if(n>1){const ctEl=document.createElement('b');ctEl.className='rct';ctEl.textContent='×'+n;wrap.appendChild(ctEl);}
+      igBox.appendChild(wrap);
+      ings.push({id,n,wrap,ic});
     }
-    row.onclick=()=>{tryFill(r);redrawModal();};
+    info.appendChild(igBox);
+    row.appendChild(info);
+    const badge=document.createElement('span');badge.className='rbadge';
+    row.appendChild(badge);
+    row.onclick=()=>{tryFill(r);redrawModal();refreshRecipeBook();};
     rl.appendChild(row);
+    _rRows.push({r,el:row,name:outName.toLowerCase(),badge,ings});
   }
-  body.appendChild(rl);
+  book.appendChild(rl);
+  body.appendChild(book);
+  refreshRecipeBook();
 }
 function tryFill(r){
   if(!MODAL.grid)return;

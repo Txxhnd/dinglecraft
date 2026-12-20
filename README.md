@@ -46,8 +46,11 @@ and **Export / drag-and-drop Import (`.vxw.json`)**.
 **Controls & Settings** (accessible from both the main menu and pause menu):
 - **Keyboard & Mouse:** WASD move, Space jump, Shift sneak, Ctrl / double-tap W sprint, Left-click mine/attack,
   Right-click place/use, 1–9 / wheel hotbar, E inventory (hover tooltips, 1–9 hotbar swap, double-click stack collect,
-  right-click drag distribute), Q drop, F camera, F2 Photo Mode, T/Enter chat, Esc pause, F3 debug overlay. All 14 primary
-  actions can be rebound in **Settings → Controls**, with **Invert Y-Axis**, **Camera Smoothing**, and **Toggle Sneak**.
+  right-click drag distribute, 2×2 Recipe Book), Q drop, F camera, F2 Photo Mode, T/Enter chat, Esc pause, F3 debug overlay.
+  All 14 primary actions can be rebound in **Settings → Controls**, with **Invert Y-Axis**, **Camera Smoothing**, and
+  **Toggle Sneak**.
+- **Crafting & Recipe Book (`E` / Crafting Table):** Live recipe search, **`Craftable`** filter toggle, green/red
+  ingredient indicators with `have/need` tooltips, **`Clear`** grid button, highlighted result slot, and live counts.
 - **Touch & Gamepad:** Virtual joystick with auto-sprint, dedicated **MINE** / **USE** buttons, **Touch UI: Auto / On / Off**,
   and standard **Gamepad API** controller support.
 - **Graphics:** Quality presets (**Laptop / Fast / Balanced / Fancy / Custom** — `Laptop` is auto-selected on first launch
@@ -56,10 +59,13 @@ and **Export / drag-and-drop Import (`.vxw.json`)**.
   Occlusion (`Off / Classic / Strong`), Dynamic Torch Lights, Fog, Clouds, Weather Particles, Water Quality, Veg Sway,
   Shaders, FXAA, and Hardware MSAA (reload). Paused/hidden frames and idle title panorama updates are throttled/skipped to
   keep laptops cool and quiet.
-- **Advanced Photo Mode (`F2` / Pause → Photo Mode):** Zero background overhead when closed. Includes free-cam flight
-  (`WASD`, `Space`/`Shift`, drag look, scroll FOV), Dutch roll, non-destructive Time of Day preview, player body toggle,
-  aspect ratio crop (`Full`, `16:9`, `4:3`, `1:1`, `9:16`, `21:9`), composition grids, 2D-canvas color filter presets +
-  grading sliders, `H` hide UI, optional coordinate stamp, and `1×`/`2×` **Save PNG**, **Save WebP**, or **Copy**.
+- **Advanced Photo Mode (`F2` / Pause → Photo Mode):** Zero background overhead when closed. Centered, zero-scroll
+  4-tab bottom dock (**Presets / Camera / Framing / Grade**) with 8 DINGLECRAFT-tailored presets (`Default`, `Build`,
+  `Golden`, `Cinematic`, `Action`, `Portrait`, `Midnight`, `Postcard`), `[` / `]` quick-cycling, `Time: On/Off` lock,
+  3 persistent custom slots (`Slot 1–3`), free-cam flight (`WASD`, `Space`/`Shift`, drag look, scroll FOV), Dutch roll,
+  non-destructive Time of Day preview, player body toggle, aspect ratio crop (`Full`, `16:9`, `4:3`, `1:1`, `9:16`,
+  `21:9`), composition grids, 2D-canvas color filters + grading sliders, clickable **`👁 Preview` / `Show UI (H)`**
+  toggle, optional coordinate stamp, and pinned `1×`/`2×` **Save PNG**, **WebP**, or **Copy**.
   *(Background video replays and the `r/DanDingle` subreddit button were removed in this fork.)*
 - **Accessibility & HUD:** High-Contrast UI, Reduced Motion (auto-detects `prefers-reduced-motion`), Larger HUD Text,
   Crosshair Size, and an optional **Performance Monitor** (`Off / FPS / Detailed`).

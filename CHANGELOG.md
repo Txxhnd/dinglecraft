@@ -5,12 +5,17 @@ Every release's patch notes, newest first. This file is generated from
 A version appears once `npm run release` has recorded it in `tests/fixtures/shipped.json`.
 
 <!-- manual -->
-> **Game version 7.1 (2026-12-20, tag `v7.1`).** OG-only ~5.1 MB offline build (Hyperreal removed), performance & leak
-> optimizations, save backups/checksum recovery, reorganized pause menu (live world status header + grouped 2-column
-> actions), tabbed Settings (Graphics, Controls, Audio, Access & HUD), 14 rebindable keys, gamepad/touch/accessibility,
-> JSDoc-typed ES modules & regression suite, upgraded offline AI, auto-selected **Laptop** preset with
-> idle/paused/hidden render skipping, zero-overhead **Advanced Photo Mode (`F2`)** replacing background video replays,
-> and removal of the `r/DanDingle` subreddit button. See `PATCH_LOG` in `src/ui/p28_patch_notes.js` for the full entry.
+> **Game version 7.2 / Release 1.2 (2026-12-20).** Photo Mode centered zero-scroll 4-tab bottom dock, 8 built-in presets,
+> `[`/`]` cycling, `Time: On/Off` lock, 3 persistent custom slots, clickable `Preview` / `Show UI` toggle, and upgraded
+> Crafting & Recipe Book (live search, `Craftable` filter, ingredient cues, `Clear` grid, 2×2 inventory recipe book).
+>
+> **Game version 7.1 (2026-12-20, tag `v7.1`).** OG-only ~5.1 MB offline build (Hyperreal removed),
+> performance & leak optimizations, save backups/checksum recovery, reorganized pause menu (live world status header +
+> grouped 2-column actions), tabbed Settings (Graphics, Controls, Audio, Access & HUD), 14 rebindable keys,
+> gamepad/touch/accessibility, JSDoc-typed ES modules & regression suite, upgraded offline AI, auto-selected **Laptop**
+> preset with idle/paused/hidden render skipping, zero-overhead **Advanced Photo Mode (`F2`)** (centered 4-tab bottom
+> dock, 8 built-in presets, 3 custom slots, `[`/`]` cycling, clickable `Preview` / `Show UI` toggle) replacing background
+> video replays, and removal of the `r/DanDingle` subreddit button. See `PATCH_LOG` in `src/ui/p28_patch_notes.js`.
 >
 > **Release 1.0 (game versions 6.4 to 6.9).** The first public release, and the first one built in this repository. 6.4 was
 > the preview: Puppet Purgatory's new cast, the game's own names, models and textures in several other places (old worlds

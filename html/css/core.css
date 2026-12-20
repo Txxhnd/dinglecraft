@@ -87,6 +87,9 @@ select.mc-in{appearance:auto}
 .slot:hover{background:#a5a5a5}
 .slot.rslot{margin-left:6px}
 .mcraft{display:flex;align-items:center;gap:10px;margin-bottom:6px;flex-wrap:wrap}
+.mcacts{display:flex;flex-direction:column;gap:4px;margin-left:auto}
+.mcacts .mc-btn{width:auto;min-width:96px;margin:0;padding:6px 10px;font-size:13px}
+.slot.rslot{margin-left:6px;width:60px;height:60px;background:#7f9678;border-color:#2d4027 #d4f0cc #d4f0cc #2d4027}
 .marrow{font-size:30px;font-weight:bold;color:#5a5a5a}
 .fcol{display:flex;flex-direction:column;align-items:center}
 .flamebox{width:26px;height:26px;margin:4px 0;background:#6b6b6b;border:2px solid;
@@ -97,11 +100,27 @@ select.mc-in{appearance:auto}
 .palette{display:flex;flex-wrap:wrap;max-width:516px;max-height:clamp(116px,calc(100vh / var(--uiz) - 444px),248px);overflow-y:auto;
   background:#9d9d9d;border:2px solid;border-color:#373737 #fff #fff #373737;padding:3px;margin-bottom:6px}
 .tslot{background:#b06a6a}
-#rlist{max-height:clamp(120px,calc(34vh / var(--uiz)),220px)!important;overflow-y:auto;background:#b5b5b5;border:2px solid;
-  border-color:#373737 #fff #fff #373737;margin:6px 0;width:100%}
-.rrow{display:flex;align-items:center;gap:5px;padding:3px 6px;cursor:pointer;font-size:13px}
-.rrow:hover{background:#cdcdcd}
+#rbook{margin:6px 0;padding:6px;background:#9a9a9a;border:2px solid;border-color:#373737 #fff #fff #373737;width:100%;box-sizing:border-box}
+.rbar{display:flex;gap:6px;align-items:center;margin-bottom:4px}
+.rsearch{flex:1;margin:0;padding:5px 8px;font-size:13px;background:#f2f2ee;color:#1f1f1f}
+#rcraftonly{width:auto;margin:0;padding:5px 10px;font-size:12px;white-space:nowrap}
+#rcraftonly.on{background:linear-gradient(#5da83e,#3d7426);color:#fff}
+.rcount{font:bold 11px 'Courier New',monospace;color:#2b2b2b;margin:0 0 4px 2px}
+#rlist{max-height:clamp(120px,calc(32vh / var(--uiz)),216px)!important;overflow-y:auto;background:#b5b5b5;border:2px solid;
+  border-color:#373737 #fff #fff #373737;width:100%;box-sizing:border-box}
+.rrow{display:flex;align-items:center;gap:8px;padding:4px 7px;cursor:pointer;font-size:13px;border-bottom:1px solid rgba(0,0,0,.1)}
+.rrow:hover{background:#d4d4d4}
+.rrow.can{background:#cde6c2}
+.rrow.can:hover{background:#bce0ac}
+.rrow.miss{opacity:.76}
 .rrow canvas{flex:none}
+.rinfo{display:flex;align-items:center;gap:8px;flex:1;min-width:0;flex-wrap:wrap}
+.rname{font-weight:bold;color:#1d1d1d;min-width:110px}
+.rings{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.ring{position:relative;display:inline-flex;align-items:center;padding:1px;border-radius:2px;background:rgba(0,0,0,.12)}
+.ring.ok{outline:1px solid #3f8a28;background:rgba(82,168,52,.22)}
+.ring.short{outline:1px solid #a83c32;background:rgba(180,60,50,.18)}
+.rbadge{margin-left:auto;font-weight:bold;color:#2b7a1a;font-size:15px;min-width:16px;text-align:center}
 #cursor{position:fixed;left:0;top:0;z-index:60;pointer-events:none;display:none;transform:translate(-50%,-50%)}
 
 /* ---------- the title menu (Release 1.0, src/ui/p07g_title.js) ----------

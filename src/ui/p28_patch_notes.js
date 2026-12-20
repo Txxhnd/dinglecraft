@@ -3,11 +3,16 @@
    frozen core suite keep working, but players never see it. PATCH_LOG still feeds CHANGELOG.md (scripts/changelog.mjs)
    and the release tooling. Data-driven off GAME_VERSION so it can't drift from the shipped build. */
 const PATCH_LOG=[
- {v:GAME_VERSION,label:RELEASE_LABEL,title:'OG-Only, Laptop Optimization & Advanced Photo Mode',lines:[
+ {v:GAME_VERSION,label:RELEASE_LABEL,title:'Photo Mode Dock, Presets & Recipe Book',lines:[
+    'Photo Mode dock: redesigned Photo Mode into a centered, zero-scroll 4-tab bottom dock (Presets, Camera, Framing, Grade) with a clickable Preview / Show UI (H) toggle and pinned capture actions.',
+    'Photo Mode presets: added 8 DINGLECRAFT-tailored presets (Default, Build, Golden Hour, Cinematic, Action, Portrait, Midnight, Postcard), [ / ] quick-cycling, Time: On/Off lock, and 3 persistent custom slots.',
+    'Crafting & Recipe Book: added live recipe search, Craftable-only filter, green/red ingredient counts with have/need tooltips, Clear grid button, highlighted result slot, and 2x2 inventory Recipe Book access.',
+  ]},
+ {v:'7.1',label:'Release 1.1',title:'OG-Only, Laptop Optimization & Advanced Photo Mode',lines:[
     'OG-only edition: removed the Hyperreal texture pack and embedded art to shrink the offline HTML bundle to ~5.1 MB.',
     'Performance & leaks: optimized chunk generation, meshing, instanced clouds, cave scratch buffers, idle/paused/hidden render skipping, 30 fps title panorama cap, HUD ring dirty check, cloud matrix throttling, early torch-light exit, and distant mob LOD.',
     'Laptop preset: auto-selects a cool/quiet Laptop preset (RD 5, 75% res, MSAA Off, Fast water/clouds, Weather Off, AO Classic, 2 torch lights, 45 FPS cap, 5 ms chunk budget) on first launch for integrated/low-power GPUs.',
-    'Advanced Photo Mode (F2 / Pause): replaced background H.264/PCM replays with a zero-overhead studio featuring free-cam flight, Dutch roll, FOV zoom, time-of-day preview, player body toggle, aspect crop, composition grids, 2D-canvas color grading, coordinate stamp, and 1x/2x PNG, WebP, or clipboard export.',
+    'Advanced Photo Mode (F2 / Pause): replaced background H.264/PCM replays with a zero-overhead studio featuring a centered 4-tab bottom dock (Presets, Camera, Framing, Grade), 8 built-in DINGLECRAFT presets ([ / ] cycle), Time: On/Off lock, 3 persistent custom slots, free-cam flight, Dutch roll, FOV zoom, time-of-day preview, body toggle, aspect crop, composition grids, 2D-canvas color grading, Preview / Show UI (H) toggle, coordinate stamp, and pinned 1x/2x PNG, WebP, or clipboard export.',
     'UI, controls & saves: modernized main menu (removed r/DanDingle subreddit button), reorganized pause menu with live world status header and grouped 2-column actions, tabbed Settings (Graphics, Controls, Audio, Access & HUD), 14 rebindable keys, gamepad & touch improvements, accessibility modes, performance HUD, rotating save backups, checksum repair, undo delete, and drag-and-drop import.',
     'Offline AI & architecture: diagonal A* pathfinding, stuck watchdog, cluster resource scanning, smarter combat/building, persistent local bot memory, offline dialogue variety, JSDoc-typed ES modules (src/esm/*.mjs), real Three.js r128 regression suite, and compat build script.',
   ]},

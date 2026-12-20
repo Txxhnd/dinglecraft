@@ -132,6 +132,7 @@ function setupInput(){
       return;
     }
     if(typeof photoOpen!=='undefined'&&photoOpen&&typeof photoKey==='function'&&e.code!=='Escape'){photoKey(e);return;}
+    if(typeof document!=='undefined'&&document.activeElement&&document.activeElement.id==='rsearch'&&e.code!=='Escape')return;
     if(chatKey(e))return;
     if(crOn&&crKey(e))return;
     if(e.code==='Tab'){tabHeld=true;if(playing&&!paused&&!modalOpen())e.preventDefault();}   /* menus keep Tab for keyboard focus */

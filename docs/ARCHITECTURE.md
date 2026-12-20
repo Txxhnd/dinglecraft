@@ -310,9 +310,18 @@ In the core: atlas tiles (`crTiles`), meshing (`crMesh`), right-click and placem
 Advanced Photo Mode (`features/photomode.js`, replacing the removed `features/replay.js` H.264/PCM recorder and
 `html/dom/replay.html`): zero background overhead when `!photoOpen`. Opening via `F2` (rebindable via `KEYBINDS.photo`)
 or `#p_photo` pauses the simulation, saves player camera/FOV/`camMode`/`timeOfDay`/`pMesh.visible`/`paused`, mounts
-`#photo_ovl` (`html/dom/photomode.html`), and drives free-cam flight, Dutch roll, FOV zoom, non-destructive time-of-day
-preview, CSS composition grids, aspect-ratio crop (`photoCropRect`), and 2D-canvas-baked color grading / vignette /
-coordinate stamp for `1×`/`2×` PNG, WebP, or clipboard export. Closing restores the exact pre-photo state.
+`#photo_ovl` (`html/dom/photomode.html` — centered zero-scroll 4-tab bottom dock via `photoSetTab()`), and drives
+8 built-in presets (`PHOTO_PRESETS`, cycled with `[` / `]`), `PHOTO.applyTod` time-preview lock, 3 persistent custom
+slots (`localStorage` key `vx_photo_presets`), free-cam flight, Dutch roll, FOV zoom, non-destructive time-of-day
+preview, CSS composition grids, aspect-ratio crop (`photoCropRect`), clickable `Preview` / `#ph_show` (`H`) toggle,
+and 2D-canvas-baked color grading / vignette / coordinate stamp for pinned `1×`/`2×` PNG, WebP, or clipboard export.
+Closing restores the exact pre-photo state.
+
+Crafting & Recipe Book (`ui/p06d_modal_inventory.js`): `openModal()` provides both a `Clear` grid button and `📖 Recipes`
+on both `craft` (3×3) and `inv` (2×2) screens (`#rbook`), featuring live search (`#rsearch`, hotkey-guarded in
+`p06b_input.js`), a `Craftable` filter (`#rcraftonly`), `canCraftRecipe()` / `refreshRecipeBook()` live green/red
+ingredient indicators with `have/need` tooltips, and an enlarged green-tinted result slot. Non-overworld stations keep
+delegating to `piBuildRecipeList`.
 
 Laptop optimization & idle render skipping: `GFX_PRESETS.laptop` (`rd:5`, `res:0.75`, `shq:0`, `ao:1`, `tlit:2`,
 `fog:1`, `cld:1`, `wth:0`, `wat:0`, `veg:false`, `sh:false`, `aa:0`, `fps:45`, `msaa:0`) is auto-selected on first launch
