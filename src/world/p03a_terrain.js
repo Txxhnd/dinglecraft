@@ -75,11 +75,15 @@ function treeAt(x,z){
   const th=4+((h2(x,z,SEED+555)*3)|0);
   return {h:ci.h,th,type};
 }
-/* coarse 3D cave field per chunk, trilinear-sampled per block (reused scratch arrays) */
+/* coarse 3D cave field per chunk, trilinear-sampled per block (lazy reused scratch arrays) */
 const _CF_NX=5,_CF_NY=(WH>>2)+1,_CF_NZ=5;
-const _cf1=new Float32Array(_CF_NX*_CF_NY*_CF_NZ),_cf2=new Float32Array(_CF_NX*_CF_NY*_CF_NZ);
-const _cfOut={f1:_cf1,f2:_cf2,NX:_CF_NX,NY:_CF_NY,NZ:_CF_NZ};
+let _cf1=null,_cf2=null,_cfOut=null;
 function genCaveField(x0,z0){
+  if(!_cf1){
+    const sz=_CF_NX*_CF_NY*_CF_NZ;
+    _cf1=new Float32Array(sz);_cf2=new Float32Array(sz);
+    _cfOut={f1:_cf1,f2:_cf2,NX:_CF_NX,NY:_CF_NY,NZ:_CF_NZ};
+  }
   let i=0;
   for(let gx=0;gx<_CF_NX;gx++)for(let gy=0;gy<_CF_NY;gy++)for(let gz=0;gz<_CF_NZ;gz++,i++){
     const x=(x0+gx*4)*.075,y=(gy*4)*.075,z=(z0+gz*4)*.075;

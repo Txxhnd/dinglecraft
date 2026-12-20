@@ -10,7 +10,11 @@ function grFromCreate(){
 }
 function wireMenus(){
   $('t_new').onclick=()=>{const bots=!!($('t_bots')&&$('t_bots').checked);
-    startNewWorld($('t_name').value,$('t_seed').value,$('t_mode').value,bots);grFromCreate();};
+    const nm=$('t_name').value,sd=$('t_seed').value,md=$('t_mode').value;
+    if(typeof prepareSpawnAsync==='function'&&uiLive())prepareSpawnAsync('Creating world…',()=>{
+      resetWorld();SEED=hashSeed(sd);timeOfDay=0.3;P=newPlayer(findSpawn());P.mode=md==='c'?'c':'s';WORLD.name=(nm||'world').trim()||'world';
+    },()=>{enterGame();if(bots){GR.bots=true;agJoinAll(false);}grFromCreate();});
+    else{startNewWorld(nm,sd,md,bots);grFromCreate();}};
   $('t_import').onclick=()=>$('fileIn').click();
   $('fileIn').addEventListener('change',e=>{
     if(e.target.files[0])importWorldFile(e.target.files[0]);

@@ -29,7 +29,9 @@ function camoTex(){
   _camoTex.magFilter=THREE.NearestFilter;_camoTex.minFilter=THREE.NearestFilter;
   return _camoTex;
 }
+let _creepFaceCv=null;
 function creepFaceCv(){     /* the keg's face: two round white eyes and a stitched grin */
+  if(_creepFaceCv)return _creepFaceCv;
   const cv=document.createElement('canvas');cv.width=16;cv.height=16;
   const c=cv.getContext('2d');
   c.drawImage(camoCanvas(),0,0,16,16,0,0,16,16);
@@ -38,9 +40,22 @@ function creepFaceCv(){     /* the keg's face: two round white eyes and a stitch
     e(ex+1,3,2,1,'#f4f1e6');e(ex,4,4,2,'#f4f1e6');e(ex+1,6,2,1,'#f4f1e6');e(ex+1,4,2,2,'#101010');}            /* round eyes */
   e(4,11,8,1,'#2a1608');e(3,10,1,1,'#2a1608');e(12,10,1,1,'#2a1608');e(2,9,1,1,'#2a1608');e(13,9,1,1,'#2a1608'); /* the grin */
   for(const sx of [4,7,10])e(sx,10,1,3,'#e0cc9a');                                                              /* its stitches */
-  return cv;
+  return (_creepFaceCv=cv);
 }
-let _kegHaz=null,_kegTre=null;
+let _kegHaz=null,_kegTre=null,_kegHazTex=null;
+const _camoGeo={};
+const _camoFaceTex=new WeakMap();
+function _getCamoGeo(w,h,d){
+  const k=w+'_'+h+'_'+d;
+  let g=_camoGeo[k];if(!g){g=new THREE.BoxGeometry(w,h,d);_camoGeo[k]=g;}
+  return g;
+}
+function kegHazardTex(){
+  if(_kegHazTex)return _kegHazTex;
+  const hz=new THREE.CanvasTexture(kegHazardCv());hz.magFilter=THREE.NearestFilter;hz.minFilter=THREE.NearestFilter;
+  if(hz.repeat&&hz.repeat.set){hz.wrapS=THREE.RepeatWrapping;hz.repeat.set(4,1);}
+  return (_kegHazTex=hz);
+}
 function kegHazardCv(){if(_kegHaz)return _kegHaz;      /* the armed keg's band: yellow and black hazard stripes */
   const cv=document.createElement('canvas');cv.width=16;cv.height=16;const c=cv.getContext('2d');
   c.fillStyle='#f2c81e';c.fillRect(0,0,16,16);c.fillStyle='#141414';
@@ -53,11 +68,15 @@ function kegTrefoilCv(){if(_kegTre)return _kegTre;     /* ...and a radiation tre
     if(r<1.6||(r>2.6&&r<7&&a<Math.PI/3))c.fillRect(x,y,1,1);}
   return (_kegTre=cv);}
 function camoBox(w,h,d,faceCv,col){
-  const g=new THREE.BoxGeometry(w,h,d);
+  const g=_getCamoGeo(w,h,d);
   const cm=col!=null?new THREE.MeshLambertMaterial({color:col}):new THREE.MeshLambertMaterial({map:camoTex()});
   if(!faceCv)return new THREE.Mesh(g,cm);
-  const tx=new THREE.CanvasTexture(faceCv);
-  tx.magFilter=THREE.NearestFilter;tx.minFilter=THREE.NearestFilter;
+  let tx=_camoFaceTex.get(faceCv);
+  if(!tx){
+    tx=new THREE.CanvasTexture(faceCv);
+    tx.magFilter=THREE.NearestFilter;tx.minFilter=THREE.NearestFilter;
+    _camoFaceTex.set(faceCv,tx);
+  }
   const fm=new THREE.MeshLambertMaterial({map:tx});
   return new THREE.Mesh(g,[cm,cm,cm,cm,fm,cm]); /* face on +z, like everyone else */
 }
@@ -80,9 +99,7 @@ function mkCreepMesh(mt){
     if(!thin&&k>0.05)continue;
     const hp=reg(camoBox(bw+k,0.07,bd+k,null,0x3a3a40));hp.position.y=y;G.add(hp);}
   if(!thin){                                                         /* the armed keg: a hazard band and a trefoil */
-    const hz=new THREE.CanvasTexture(kegHazardCv());hz.magFilter=THREE.NearestFilter;hz.minFilter=THREE.NearestFilter;
-    if(hz.repeat&&hz.repeat.set){hz.wrapS=THREE.RepeatWrapping;hz.repeat.set(4,1);}
-    const band=reg(new THREE.Mesh(new THREE.BoxGeometry(bw+0.07,0.14,bd+0.07),new THREE.MeshLambertMaterial({map:hz})));band.position.y=legH+bh;G.add(band);
+    const band=reg(new THREE.Mesh(_getCamoGeo(bw+0.07,0.14,bd+0.07),new THREE.MeshLambertMaterial({map:kegHazardTex()})));band.position.y=legH+bh;G.add(band);
     const tre=reg(camoBox(0.3,0.3,0.02,kegTrefoilCv()));tre.position.set(0,legH+bh*0.42,bd/2+0.011);G.add(tre);}
   const fuse=reg(camoBox(0.05,0.2,0.05,null,0x3a2a1a));fuse.position.set(0.08,top+0.1,-0.04);G.add(fuse);
   const spark=reg(camoBox(0.08,0.08,0.08,null,0xc8641e));spark.position.set(0.08,top+0.22,-0.04);G.add(spark);   /* flares with the fuse strobe */

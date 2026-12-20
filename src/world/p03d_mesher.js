@@ -102,7 +102,8 @@ function growTBuf(b){
   np.set(b.p);nn.set(b.n);nu.set(b.u);nco.set(b.c);nix.set(b.ix);
   b.p=np;b.n=nn;b.u=nu;b.c=nco;b.ix=nix;b.cap=nc;
 }
-const _tOp=makeTBuf(4096),_tWat=makeTBuf(1024);
+let _tOp=null,_tWat=null;
+function ensureTBuf(){if(!_tOp){_tOp=makeTBuf(4096);_tWat=makeTBuf(1024);}}
 function addQuadT(b,x,y,z,F,uvr,b0,b1,b2,b3,lower){
   if((b.vc>>2)>=b.cap)growTBuf(b);
   const s=b.vc,p3=s*3,u2=s*2,i6=(s>>2)*6;
@@ -135,6 +136,7 @@ function meshChunk(ch){
   const chS=chunks.get(ckey(cx,cz+1)),blS=chS?chS.bl:null;
   const chW=chunks.get(ckey(cx-1,cz)),blW=chW?chW.bl:null;
   const chE=chunks.get(ckey(cx+1,cz)),blE=chE?chE.bl:null;
+  ensureTBuf();
   _tOp.vc=0;_tWat.vc=0;
   const opJ=newBuf(),cutJ=newBuf();
   cutJ.vg=[];

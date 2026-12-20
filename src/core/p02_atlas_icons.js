@@ -245,9 +245,15 @@ function buildAtlas(){
   atlasTex.magFilter=THREE.NearestFilter;
   atlasTex.minFilter=THREE.NearestFilter;
   atlasTex.generateMipmaps=false;
+  TILE_FNS.length=0; /* release 226 tile-painter closures after atlas bake */
 }
-function tileUV(i){const tx=i%ATLAS,ty=(i/ATLAS)|0,e=.5/ATPX;
-  return[tx/ATLAS+e,1-(ty+1)/ATLAS+e,(tx+1)/ATLAS-e,1-ty/ATLAS-e];}
+const _tileUV=[];
+function tileUV(i){
+  let u=_tileUV[i];
+  if(u)return u;
+  const tx=i%ATLAS,ty=(i/ATLAS)|0,e=.5/ATPX;
+  return (_tileUV[i]=[tx/ATLAS+e,1-(ty+1)/ATLAS+e,(tx+1)/ATLAS-e,1-ty/ATLAS-e]);
+}
 
 /* ----- inventory icons (isometric block render / flat item) ----- */
 const ICONS={};
@@ -271,12 +277,18 @@ function drawIso(g,id,s){
   face(d._t.side,.25, k*.866, k*.5,  0,      k,    lx, ly);
   face(d._t.side,.45, k*.866,-k*.5,  0,      k,    cx, y0+S);
 }
+let _ipCv=null,_ipG=null;
 function getIcon(id){
   if(ICONS[id])return ICONS[id];
   const cv=document.createElement('canvas');cv.width=cv.height=48;
   const g=cv.getContext('2d');g.imageSmoothingEnabled=false;
   const d=DEFS[id];
-  if(d.ipaint){const c16=document.createElement('canvas');c16.width=c16.height=16;d.ipaint(c16.getContext('2d'),mulberry32(((id*2654435761)^0x5bd1e995)>>>0));g.drawImage(c16,0,0,16,16,4,4,40,40);}
+  if(d.ipaint){
+    if(!_ipCv){_ipCv=document.createElement('canvas');_ipCv.width=_ipCv.height=16;_ipG=_ipCv.getContext('2d');}
+    _ipG.clearRect(0,0,16,16);
+    d.ipaint(_ipG,mulberry32(((id*2654435761)^0x5bd1e995)>>>0));
+    g.drawImage(_ipCv,0,0,16,16,4,4,40,40);
+  }
   else if(d.item){const ti=Tl[d.icon];
     g.drawImage(atlasCanvas,(ti%ATLAS)*16,((ti/ATLAS)|0)*16,16,16,4,4,40,40);}
   else if(d.cross){const ti=d._t.side;

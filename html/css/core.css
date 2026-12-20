@@ -109,7 +109,17 @@ select.mc-in{appearance:auto}
 #title{z-index:40;display:flex;justify-content:center;overflow:hidden;
   background:linear-gradient(180deg,#2f63b8 0%,#6fa6e6 34%,#a9cdef 52%,#f3d6a4 64%,#f1b989 72%,transparent 72.1%) top/100% 100% no-repeat,
     linear-gradient(180deg,#5d9a3f 0,#4c8434 12px,#7a5a3a 12px,#5a3f2a 100%) bottom/100% 28% no-repeat,#5a3f2a}
-#tbgc{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:auto}
+#tbgc{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:auto;opacity:0;transition:opacity .35s ease}
+#title.tbg-ready #tbgc{opacity:1}
+.tbg-load{position:absolute;right:14px;bottom:14px;z-index:2;padding:5px 10px;background:rgba(24,18,12,.72);
+  border:2px solid #5c4632;color:#f3e6c8;font:bold 12px 'Courier New',monospace;letter-spacing:.5px;pointer-events:none}
+#loading{z-index:55;display:none;align-items:center;justify-content:center;
+  background:radial-gradient(ellipse 75% 70% at 50% 45%,rgba(28,22,16,.78) 0%,rgba(12,10,8,.94) 100%)}
+.load-box{width:min(420px,calc(100% - 28px));text-align:center;padding:22px 24px 20px}
+.load-box h2{margin:0 0 14px;font-size:20px;letter-spacing:.3px}
+#load_bar{width:100%;height:20px;background:#1e1a16;border:3px solid;border-color:#12100d #777 #777 #12100d;overflow:hidden;position:relative}
+#load_fill{height:100%;width:0%;background:linear-gradient(180deg,#86d65e 0%,#56a837 55%,#3e8224 100%);transition:width .09s linear}
+.load-meta{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font:bold 13px 'Courier New',monospace;color:#3f3f3f}
 #tshade{position:absolute;inset:0;pointer-events:none;
   background:radial-gradient(ellipse 70% 60% at 50% 46%,rgba(0,0,0,0) 0%,rgba(0,0,0,.08) 55%,rgba(0,0,0,.42) 100%),
     linear-gradient(180deg,rgba(0,0,0,.18) 0%,rgba(0,0,0,0) 26%,rgba(0,0,0,0) 52%,rgba(0,0,0,.42) 100%)}
@@ -169,10 +179,29 @@ select.mc-in{appearance:auto}
 #tname input{margin-bottom:6px}
 #t_worlds{margin:4px 0 0;max-height:min(calc(46vh / var(--uiz)),340px);overflow-y:auto}
 #title .mlabel{font-size:14px}
-.wrow{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.28);color:#fff;
+.wrow{display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.28);color:#fff;
   padding:6px 8px;margin:4px 0;font-size:15px}
-.wrow span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.wrow .mc-btn.small{padding:7px 12px;font-size:14px}
+.wrow .wmeta{flex:1;min-width:0;display:flex;flex-direction:column}
+.wrow .wmeta span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wrow .wmeta small{font-size:11px;color:#d6d0c4;opacity:.88;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wrow .mc-btn.small{padding:7px 10px;font-size:13px;flex:none}
+.stmeter{margin:4px 0 8px}
+.stmeta{display:flex;justify-content:space-between;font:bold 11px 'Courier New',monospace;color:#3f3f3f;margin-bottom:3px}
+.stbar{width:100%;height:8px;background:#221e1a;border:2px solid;border-color:#15120f #777 #777 #15120f;overflow:hidden}
+#t_st_fill{height:100%;width:0%;background:#56a837;transition:width .2s ease}
+#t_st_fill.warn{background:#d99a26}
+#t_st_fill.crit{background:#c83e32}
+.undobar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 6px;padding:6px 9px;
+  background:rgba(195,120,25,.18);border-left:4px solid #b56c18;font-size:13px;color:#2f2114}
+.undobar .mc-btn.small{padding:5px 10px;font-size:12px;margin:0;flex:none}
+#trec_list{max-height:min(calc(40vh / var(--uiz)),280px);overflow-y:auto;margin:6px 0}
+#title .panel.tview#trec{width:min(540px,100%);max-width:min(540px,100%)}
+#title .panel.tview#tdel{width:min(440px,100%);max-width:min(440px,100%)}
+#tdel_name{text-align:center;font-size:18px;font-weight:bold;color:#2a1d12;margin:6px 0}
+#title.tdrop{outline:4px dashed #86d65e;outline-offset:-10px}
+.badge-ok{color:#86d65e;font-weight:bold}
+.badge-bad{color:#ff7b6b;font-weight:bold}
+#trec .trow,#tdel .trow{margin-top:10px}
 @media (prefers-reduced-motion:reduce){#tlogo{animation:none}.mc-btn{transition:none}}
 @media (max-height:520px){#tstage{gap:8px;padding:8px 10px}#tlogo{width:min(100%,520px)}
   #tmain{gap:6px}#tmain .mc-btn{padding:9px 12px;font-size:16px}#tmain .trow .mc-btn{padding:8px 6px;font-size:14px}}

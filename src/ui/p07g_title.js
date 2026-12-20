@@ -12,7 +12,7 @@
 /* behind it stays.                                                      */
 /* ===================================================================== */
 const TM={view:'main',booted:false,live:false,disarm:null,ready:false};
-function tmEls(){return {main:$('tmain'),new:$('tnew'),load:$('tload'),gr:$('tgr'),name:$('tname'),cred:$('tcred')};}
+function tmEls(){return {main:$('tmain'),new:$('tnew'),load:$('tload'),gr:$('tgr'),rec:$('trec'),del:$('tdel'),name:$('tname'),cred:$('tcred')};}
 function tmVisible(el){return !!el&&!el.hidden&&(typeof el.getClientRects!=='function'||el.getClientRects().length>0);}
 /* the focusable controls of the active view, in order */
 function tmItems(){
@@ -31,6 +31,8 @@ function tmShow(view,focusId){
   else if(view==='load')tmFocus(tmItems()[0]);
   else if(view==='name')tmFocus($('t_pname'));
   else if(view==='gr')tmFocus(tmItems()[0]);
+  else if(view==='rec')tmFocus($('trec_back'));
+  else if(view==='del')tmFocus($('tdel_cancel'));
   else if(view==='cred')tmFocus($('t_back_cred'));
   else tmFocus($(focusId||(from==='new'?'t_go_new':from==='load'?'t_go_load':from==='cred'?'t_credits':'')));
 }
@@ -49,7 +51,7 @@ function tmKey(e){
     if(typeof patchOpen!=='undefined'&&patchOpen){e.preventDefault();closePatch();tmFocus($('t_patch'));return;}
     if(typeof helpOpen!=='undefined'&&helpOpen)return;   /* Help & Controls has no escape (a feature since 2.11) */
     if(TM.view==='name')return;                              /* the first-launch name has to be answered */
-    if(TM.view!=='main'){e.preventDefault();tmShow(TM.view==='gr'?'load':'main');}
+    if(TM.view!=='main'){e.preventDefault();tmShow((TM.view==='gr'||TM.view==='rec'||TM.view==='del')?'load':'main');}
     return;
   }
   if((typeof helpOpen!=='undefined'&&helpOpen)||(typeof patchOpen!=='undefined'&&patchOpen))return;
@@ -98,20 +100,86 @@ async function tgrSave(){
   const g=Object.assign(GR_DEF(),TGR.save.gr||{});
   for(const inp of $('tgr_list').querySelectorAll('input[data-k]'))g[inp.getAttribute('data-k')]=!!inp.checked;
   TGR.save.gr=g;
-  try{await window.storage.set('vxw:'+TGR.name,JSON.stringify(TGR.save));showToast('Game rules saved for "'+TGR.name+'"');}
+  try{
+    const raw=JSON.stringify(TGR.save);
+    await window.storage.set('vxw:'+TGR.name,raw);
+    const meta=(await getSaveMeta(TGR.name))||{};
+    meta.ts=Date.now();meta.bytes=raw.length*2;meta.csum=_saveCsum(raw);
+    await setSaveMeta(TGR.name,meta);
+    showToast('Game rules saved for "'+TGR.name+'"');
+  }
   catch(e){showToast('Could not save the game rules');}
   TGR.save=null;tmShow('load');
 }
-/* deleting a saved world takes two clicks (the X turns into "Delete?" for three seconds) */
-function tmWorldClick(e){
-  const b=e.target&&e.target.closest?e.target.closest('button.danger'):null;
-  if(!b)return;
-  if(b.classList.contains('armed'))return;
-  e.preventDefault();e.stopPropagation();
-  for(const o of $('t_worlds').querySelectorAll('button.armed')){o.classList.remove('armed');o.textContent='X';}
-  b.classList.add('armed');b.textContent='Delete?';b.title='Click again to delete this world for good';
-  clearTimeout(TM.disarm);TM.disarm=setTimeout(()=>{if(b.classList.contains('armed')){b.classList.remove('armed');b.textContent='X';}},3000);
+/* ----- backups & recovery view (#trec) and delete confirmation view (#tdel) ----- */
+const TREC={name:null,raw:null,parsed:null},TDEL={name:null};
+async function trecOpen(name,raw,parsed,vr){
+  TREC.name=name;TREC.raw=raw||null;TREC.parsed=parsed||null;
+  const w=$('trec_world');if(w)w.textContent='World: '+name;
+  const wn=$('trec_warn');
+  if(wn){
+    if(vr&&!vr.ok){wn.hidden=false;wn.textContent='Primary save issue: '+(vr.errors.join('; ')||'corrupted save');}
+    else{wn.hidden=true;wn.textContent='';}
+  }
+  const rep=$('trec_repair'),exp=$('trec_export');
+  if(rep)rep.hidden=!(vr&&!vr.ok&&parsed&&typeof parsed==='object'&&parsed.player);
+  if(exp){
+    exp.hidden=false;
+    exp.onclick=async()=>{
+      let txt=TREC.raw;
+      if(!txt){try{const r=await window.storage.get('vxw:'+name);txt=r&&r.value;}catch(e){}}
+      if(txt)exportRawSave(name,txt);else showToast('No raw save found');
+    };
+  }
+  if(rep)rep.onclick=()=>{
+    if(!TREC.parsed)return;
+    const {save,fixes}=repairSave(TREC.parsed);
+    prepareSpawnAsync('Repairing world…',()=>{applySave(save);WORLD.name=name;},()=>{
+      enterGame();saveToStorage(name,true);
+      showToast('Repaired: '+(fixes.length?fixes[0]:'minor issues fixed'));
+    });
+  };
+  const box=$('trec_list');
+  if(box){
+    box.innerHTML='<div class="mlabel">Checking backups…</div>';
+    const baks=await listBackups(name);
+    box.innerHTML='';
+    if(!baks.length){
+      box.innerHTML='<div class="mlabel">No rotating backups saved yet for this world. Backups are created automatically each time you save.</div>';
+    }else{
+      for(const b of baks){
+        const row=document.createElement('div');row.className='wrow';
+        const wm=document.createElement('div');wm.className='wmeta';
+        const sp=document.createElement('span');
+        sp.textContent='Slot #'+(b.slot+1)+' — '+new Date(b.ts).toLocaleString();
+        const sm=document.createElement('small');
+        sm.innerHTML=(b.mode==='c'?'Creative':'Survival')+' · '+fmtBytes(b.bytes)+' · '+(b.ok?'<span class="badge-ok">Healthy</span>':'<span class="badge-bad">Damaged</span>');
+        wm.appendChild(sp);wm.appendChild(sm);row.appendChild(wm);
+        const rb=document.createElement('button');rb.className='mc-btn small'+(b.ok?' tgo':'');rb.textContent='Restore';
+        rb.onclick=async()=>{
+          try{
+            const d=await restoreBackup(name,b.slot);
+            prepareSpawnAsync('Restoring backup…',()=>{applySave(d);WORLD.name=name;},()=>{enterGame();showToast('Restored backup slot #'+(b.slot+1));});
+          }catch(e){showToast('Could not restore backup');}
+        };
+        row.appendChild(rb);box.appendChild(row);
+      }
+    }
+  }
+  tmShow('rec');
 }
+function tdelOpen(name,meta){
+  TDEL.name=name;
+  const nm=$('tdel_name');if(nm)nm.textContent='"'+name+'"';
+  const info=$('tdel_info');
+  if(info){
+    const extra=meta&&meta.bytes?' ('+fmtBytes(meta.bytes)+(Array.isArray(meta.bak)&&meta.bak.length?', '+meta.bak.length+' backup(s)':'')+')':'';
+    info.textContent='This will delete this world'+extra+' and its rotating backups from browser storage. You can undo right after deleting while on this screen.';
+  }
+  tmShow('del');
+}
+/* legacy click helper retained harmlessly (deletion now uses #tdel confirmation) */
+function tmWorldClick(){}
 function tmBoot(){
   if(TM.booted)return;
   TM.booted=true;TM.live=uiLive();
@@ -129,6 +197,13 @@ function tmBoot(){
   tmMode(($('t_mode')||{}).value==='c'?'c':'s');
   on('tgr_back',()=>{tmShow('load');playS('click');});
   on('tgr_save',()=>{tgrSave();playS('click');});
+  on('trec_back',()=>{tmShow('load');playS('click');});
+  on('tdel_cancel',()=>{TDEL.name=null;tmShow('load');playS('click');});
+  on('tdel_confirm',async()=>{
+    const n=TDEL.name;TDEL.name=null;playS('click');
+    if(n){await deleteWorldData(n);showToast('Deleted "'+n+'" — click Undo to restore');}
+    tmShow('load');refreshWorldList();
+  });
   on('t_pname_ok',()=>{const i=$('t_pname');if(pnSet(i&&i.value)){tmShow('main');playS('click');if(typeof rpIntro==='function')rpIntro();}
     else if(i){if(pnClean(i.value))showToast('Pick another name: 2 or more letters, and not an AI player\u2019s name');i.focus();}});
   tmShow('main');
@@ -143,9 +218,13 @@ function tmBoot(){
   {const gl=$('t_go_load');if(gl&&gl.addEventListener)gl.addEventListener('contextmenu',e=>{e.preventDefault();tmShow('load');});}
   document.addEventListener('keydown',tmKey);
   const W=$('t_worlds');
-  if(W){W.addEventListener('click',tmWorldClick,true);
-    W.addEventListener('contextmenu',e=>{const row=e.target&&e.target.closest?e.target.closest('.wrow'):null;if(!row)return;e.preventDefault();const sp=row.querySelector('span');if(sp)tgrOpen(sp.textContent);});}
+  if(W){W.addEventListener('contextmenu',e=>{const row=e.target&&e.target.closest?e.target.closest('.wrow'):null;if(!row)return;e.preventDefault();const sp=row.querySelector('.wmeta span');if(sp)tgrOpen(sp.textContent);});}
   const T=$('title');let up=tmTitleUp();
+  if(T&&T.addEventListener){
+    T.addEventListener('dragover',e=>{if(e.dataTransfer&&Array.from(e.dataTransfer.types||[]).includes('Files')){e.preventDefault();T.classList.add('tdrop');}});
+    T.addEventListener('dragleave',()=>T.classList.remove('tdrop'));
+    T.addEventListener('drop',e=>{e.preventDefault();T.classList.remove('tdrop');const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(f)importWorldFile(f);});
+  }
   try{new MutationObserver(()=>{const now=tmTitleUp();if(now===up)return;up=now;
     if(now){tmShow('main');tbgStart();tmusStart();}else{try{if(T.contains(document.activeElement))document.activeElement.blur();}catch(e){}tbgStop();tmusStop();}
   }).observe(T,{attributes:true,attributeFilter:['style']});}catch(e){}
@@ -162,18 +241,56 @@ function tmBoot(){
 /* as #tpano. Its own renderer and scene: it never touches the player's world, the game renderer or saves.        */
 /* ===================================================================== */
 const TBG={on:false,r:null,sc:null,cam:null,cv:null,raf:0,t:0,last:0,res:1,still:false,n:0,acc:0,phase:0,free:[],yaw0:0,pitch:0,spin:150,rs:null};
-function tbgPano(){const el=$('tpano');if(!el)return null;try{const P=JSON.parse(el.textContent);return P&&P.faces&&P.faces.length===6?P:null;}catch(e){return null;}}
+let _tbgPanoCache=null,_tbgBlobUrls=null;
+function _dataUriToBlobUrl(uri){
+  try{
+    if(typeof atob!=='function'||typeof Blob!=='function'||typeof URL==='undefined'||!URL.createObjectURL)return uri;
+    const c=uri.indexOf(',');if(c<0)return uri;
+    const mime=(/^data:([^;]+)/.exec(uri.slice(0,c))||[])[1]||'image/webp';
+    const bin=atob(uri.slice(c+1)),u8=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+    return URL.createObjectURL(new Blob([u8],{type:mime}));
+  }catch(e){return uri;}
+}
+function tbgPano(){
+  if(_tbgPanoCache)return _tbgPanoCache;
+  const el=$('tpano');if(!el)return null;
+  try{
+    const P=JSON.parse(el.textContent);
+    if(!P||!P.faces||P.faces.length!==6)return null;
+    /* Convert 1.85 MB inline base64 strings into compact off-heap Blob URLs and drop the DOM JSON text */
+    _tbgBlobUrls=P.faces.map(_dataUriToBlobUrl);
+    P.faces=_tbgBlobUrls;
+    el.textContent='';
+    _tbgPanoCache=P;
+    return P;
+  }catch(e){return null;}
+}
 /* [yaw, pitch] of each captured face, in the game camera's YXZ order: front, right, back, left, up, down */
 const TBG_FACES=[[0,0],[-Math.PI/2,0],[Math.PI,0],[Math.PI/2,0],[0,Math.PI/2],[0,-Math.PI/2]];
 function tbgBuild(){
   const P=tbgPano();if(!P)throw new Error('no panorama');
   const sc=new THREE.Scene();sc.background=new THREE.Color(0x7fa6d8);
   const geo=new THREE.PlaneGeometry(2,2);TBG.free.push(geo);
+  const T=$('title'),lp=$('tbg_load');
+  if(T&&T.classList)T.classList.remove('tbg-ready');
+  let loaded=0;
+  if(lp){lp.hidden=false;lp.textContent='Loading panorama\u2026 0/6';}
   TBG_FACES.forEach(([yaw,pitch],i)=>{
     const img=new Image(),tex=new THREE.Texture(img);
     tex.minFilter=THREE.LinearMipmapLinearFilter;tex.magFilter=THREE.LinearFilter;tex.generateMipmaps=true;tex.anisotropy=8;
     tex.wrapS=tex.wrapT=THREE.ClampToEdgeWrapping;TBG.free.push(tex);
-    img.onload=()=>{tex.needsUpdate=true;if(TBG.on&&(TBG.still||!TBG.raf))tbgDraw(TBG.t);};
+    img.onload=()=>{
+      tex.needsUpdate=true;
+      loaded++;
+      if(lp){
+        if(loaded>=6)lp.hidden=true;
+        else lp.textContent='Loading panorama\u2026 '+loaded+'/6';
+      }
+      if(loaded>=6&&T&&T.classList)T.classList.add('tbg-ready');
+      if(TBG.on&&(TBG.still||!TBG.raf))tbgDraw(TBG.t);
+    };
+    img.onerror=()=>{loaded++;if(loaded>=6&&lp)lp.hidden=true;};
     img.src=P.faces[i];
     const m=new THREE.MeshBasicMaterial({map:tex,depthTest:false,depthWrite:false,fog:false,toneMapped:false});TBG.free.push(m);
     const mesh=new THREE.Mesh(geo,m);mesh.position.set(0,0,-1);
@@ -256,5 +373,6 @@ function tbgStop(){
   TBG.free=[];TBG.sc=null;TBG.cam=null;
   try{TBG.r.dispose();TBG.r.forceContextLoss();}catch(e){}
   TBG.r=null;
-  const T=$('title');if(T)T.classList.remove('tbg-live');
+  const T=$('title');if(T){T.classList.remove('tbg-live');T.classList.remove('tbg-ready');}
+  const lp=$('tbg_load');if(lp)lp.hidden=true;
 }

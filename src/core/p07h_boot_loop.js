@@ -37,6 +37,14 @@ function boot(){
   $('title').style.display='flex';
   refreshWorldList();
   mgBoot();
+  if(typeof document!=='undefined'&&document.addEventListener){
+    const flushSave=()=>{if(playing&&P&&!paused)saveToStorage(WORLD.name,true);};
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)flushSave();});
+    if(typeof addEventListener==='function'){
+      addEventListener('pagehide',flushSave);
+      addEventListener('beforeunload',flushSave);
+    }
+  }
   setInterval(musicTick,300);
   requestAnimationFrame(frame);
 }
