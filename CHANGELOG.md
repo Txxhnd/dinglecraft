@@ -5,12 +5,12 @@ Every release's patch notes, newest first. This file is generated from
 A version appears once `npm run release` has recorded it in `tests/fixtures/shipped.json`.
 
 <!-- manual -->
-> **Game version 7.1 (unreleased fork changes).** OG-only ~5.1 MB offline build (Hyperreal removed), performance & leak
-> optimizations, save backups/checksum recovery, tabbed Settings (Graphics, Controls, Audio, Access & HUD), 14 rebindable
-> keys, gamepad/touch/accessibility, JSDoc-typed ES modules & regression suite, upgraded offline AI, auto-selected
-> **Laptop** preset with idle/paused/hidden render skipping, zero-overhead **Advanced Photo Mode (`F2`)** replacing
-> background video replays, and removal of the `r/DanDingle` subreddit button. See `PATCH_LOG` in
-> `src/ui/p28_patch_notes.js` for the full entry.
+> **Game version 7.1 (2026-12-20, tag `v7.1`).** OG-only ~5.1 MB offline build (Hyperreal removed), performance & leak
+> optimizations, save backups/checksum recovery, reorganized pause menu (live world status header + grouped 2-column
+> actions), tabbed Settings (Graphics, Controls, Audio, Access & HUD), 14 rebindable keys, gamepad/touch/accessibility,
+> JSDoc-typed ES modules & regression suite, upgraded offline AI, auto-selected **Laptop** preset with
+> idle/paused/hidden render skipping, zero-overhead **Advanced Photo Mode (`F2`)** replacing background video replays,
+> and removal of the `r/DanDingle` subreddit button. See `PATCH_LOG` in `src/ui/p28_patch_notes.js` for the full entry.
 >
 > **Release 1.0 (game versions 6.4 to 6.9).** The first public release, and the first one built in this repository. 6.4 was
 > the preview: Puppet Purgatory's new cast, the game's own names, models and textures in several other places (old worlds
