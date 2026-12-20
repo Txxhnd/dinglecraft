@@ -124,8 +124,14 @@ const DC_LOOP=typeof DC_RT!=='undefined'?DC_RT.createFrameLoop({
   render:renderFrame,
   onError:(phase,err)=>DC_RT.errors.report(phase,err,{silent:true})
 }):null;
+let _fpsLast=0;
 function frame(t){
   requestAnimationFrame(frame);
+  if(typeof GFX!=='undefined'&&GFX.fps>0&&t>0&&_fpsLast>0){
+    const minMs=1000/GFX.fps;
+    if(t-_fpsLast<minMs-0.5)return;
+  }
+  _fpsLast=t;
   if(DC_LOOP){DC_LOOP.tick(t,GAMESPD);return;}
   const dt=Math.min(0.05,Math.max(0,t-lastT)/1000||0.016)*GAMESPD;lastT=t;
   stepSimulation(dt);

@@ -1,6 +1,60 @@
 /* PART 32 — settings panel (tabbed: Graphics, Controls, Audio, Access & HUD) */
 let setOpen=false,_setTab='gfx';
 const A11Y={hc:false,rm:false,bt:false,xh:1};
+const GFX={preset:'balanced',shq:0,ao:2,tlit:6,brt:1.0,fog:2,cld:2,wth:2,wat:1,fps:0,aa:1};
+const GFX_PRESETS={
+  fast:{rd:5,res:0.75,shq:0,ao:1,tlit:2,fog:1,cld:1,wth:0,wat:0,veg:false,sh:false,aa:0},
+  balanced:{rd:8,res:1.0,shq:0,ao:2,tlit:6,fog:2,cld:2,wth:2,wat:1,veg:false,sh:false,aa:1},
+  fancy:{rd:10,res:1.0,shq:2,ao:2,tlit:6,fog:2,cld:2,wth:2,wat:1,veg:true,sh:true,aa:1}
+};
+function applyGfxSettings(opts){
+  opts=opts||{};
+  if(typeof matWat!=='undefined'&&matWat){
+    const tr=!!GFX.wat;
+    if(matWat.transparent!==tr){
+      matWat.transparent=tr;
+      matWat.opacity=tr?0.72:1.0;
+      matWat.depthWrite=!tr;
+      matWat.needsUpdate=true;
+    }
+  }
+  if(typeof SHD!=='undefined'&&SHD.mat&&SHD.mat.uniforms&&SHD.mat.uniforms.uAA){
+    SHD.mat.uniforms.uAA.value=GFX.aa?1.0:0.0;
+  }
+  if(opts.remeshAO&&typeof setAOMode==='function')setAOMode(GFX.ao);
+  else if(typeof AO_CURVES!=='undefined')AO_CURVE=AO_CURVES[clamp(GFX.ao|0,0,2)];
+  if(typeof applyShadows==='function')applyShadows(SHD.on||GFX.shq>0);
+  if(typeof cloudG!=='undefined'&&cloudG)cloudG.visible=(GFX.cld>0&&ugT<0.92);
+}
+function applyGfxPreset(name,skipSave){
+  const p=GFX_PRESETS[name];
+  if(!p){GFX.preset='custom';return;}
+  const prevAO=GFX.ao;
+  GFX.preset=name;
+  GFX.shq=p.shq;GFX.ao=p.ao;GFX.tlit=p.tlit;GFX.fog=p.fog;GFX.cld=p.cld;GFX.wth=p.wth;GFX.wat=p.wat;GFX.aa=p.aa;
+  if(typeof setRD==='function')setRD(p.rd,true);
+  if(typeof setResScale==='function')setResScale(p.res);
+  if(typeof setVegSway==='function')setVegSway(p.veg);
+  if(typeof setShaders==='function')setShaders(p.sh);
+  applyGfxSettings({remeshAO:prevAO!==GFX.ao});
+  syncSetUI();
+  if(!skipSave&&typeof saveSettings==='function')saveSettings();
+}
+function gfxLoadEstimate(){
+  let score=0;
+  score+=(RD>=16?4:(RD>=11?2:(RD>=7?1:0)));
+  score+=(RES_SCALE>=0.95?1:0);
+  score+=(GFX.shq>=3?3:(GFX.shq===2?2:(GFX.shq===1?1:0)));
+  score+=(SHD.on?2:0)+(vegSway?1:0)+(GFX.wth>=2?1:0)+(GFX.tlit>=6?1:0);
+  if(score>=7)return {cls:'heavy',txt:'Load: Heavy'};
+  if(score>=4)return {cls:'med',txt:'Load: Medium'};
+  return {cls:'light',txt:'Load: Light'};
+}
+function resetGfxDefaults(){
+  GFX.brt=1.0;GFX.fps=0;
+  applyGfxPreset('balanced');
+  showToast('Graphics settings reset to Balanced');
+}
 function applyA11y(){
   REDUCED_MOTION=!!A11Y.rm;
   if(typeof document==='undefined'||!document.body||!document.body.classList||typeof document.body.classList.toggle!=='function')return;
@@ -39,6 +93,8 @@ function syncSetUI(){
   t('p_music','World Music: '+(musicOn?'On':'Off'));
   t('p_bright','Fullbright: '+(fullbright?'On':'Off'));
   t('s_shaders','✨ Shaders: '+(SHD.on?'On':'Off'));
+  t('s_aa','FXAA: '+(GFX.aa?'On':'Off'));
+  t('s_wat','Water: '+(GFX.wat?'Translucent':'Fast'));
   t('s_vegsway','🌿 Veg Sway: '+(vegSway?'On':'Off'));
   t('s_lock','Mouse Capture: '+(usePLock?'On':'Off'));
   t('s_invy','Invert Y-Axis: '+(INVERT_Y?'On':'Off'));
@@ -56,12 +112,23 @@ function syncSetUI(){
   const sl=(id,v)=>{const r=$(id);if(r)r.value=v;const l=$(id+'v');if(l)l.textContent=v;};
   const pn=$('s_pname');if(pn&&document.activeElement!==pn)pn.value=PNAME;
   sl('s_res',Math.round(RES_SCALE*100));
+  sl('s_brt',Math.round(GFX.brt*100));
   sl('s_sens',Math.round(MSENS*100));
   sl('s_csmooth',Math.round(CAM_SMOOTH*100));
   sl('s_sfx',Math.round(SFXVOL*100));sl('s_mus',Math.round(MUSVOL*100));
   const seg=(id,attr,val)=>{const b=$(id);if(b&&typeof b.querySelectorAll==='function')for(const el of b.querySelectorAll('['+attr+']')){const on=String(el.getAttribute(attr))===String(val);el.classList.toggle('on',on);el.setAttribute('aria-pressed',on?'true':'false');}};
+  seg('s_preset','data-pre',GFX.preset);
+  seg('s_fps','data-fps',GFX.fps);
+  seg('s_shq','data-shq',GFX.shq);
+  seg('s_ao','data-ao',GFX.ao);
+  seg('s_tlit','data-tlit',GFX.tlit);
+  seg('s_fog','data-fog',GFX.fog);
+  seg('s_cld','data-cld',GFX.cld);
+  seg('s_wth','data-wth',GFX.wth);
   seg('s_perf','data-perf',PERF_MODE);
   seg('s_xhair','data-xh',A11Y.xh);
+  const ld=$('s_gfxload');
+  if(ld){const est=gfxLoadEstimate();ld.textContent=est.txt;ld.className='gfx-load '+est.cls;}
   syncKbUI();
   if(typeof grApplyUI==='function')grApplyUI();
   if(typeof rpSync==='function')rpSync();
@@ -78,14 +145,27 @@ function closeSet(noBack){_kbListen=null;setOpen=false;const el=$('settings');if
   const fv=$('s_fov');if(fv&&fv.addEventListener)fv.addEventListener('input',e=>{FOVB=clamp(+e.target.value|0,50,110);const l=$('s_fovv');if(l)l.textContent=FOVB;saveSettings();});
   const slide=(id,f)=>{const r=$(id);if(r&&r.addEventListener)r.addEventListener('input',e=>{const v=+e.target.value;f(v);const l=$(id+'v');if(l)l.textContent=v;saveSettings();});};
   {const pn=$('s_pname');if(pn&&pn.addEventListener)pn.addEventListener('change',()=>{if(!pnSet(pn.value)){if(pnClean(pn.value))showToast('Pick another name: 2 or more letters, and not an AI player\u2019s name');pn.value=PNAME;}});}
-  slide('s_res',v=>{setResScale(v/100);});
+  slide('s_res',v=>{GFX.preset='custom';setResScale(v/100);syncSetUI();});
+  slide('s_brt',v=>{GFX.brt=clamp(v/100,0.8,1.4);});
   slide('s_sens',v=>{MSENS=clamp(v/100,0.1,3);});
   slide('s_csmooth',v=>{CAM_SMOOTH=clamp(v/100,0,0.8);});
   slide('s_sfx',v=>{SFXVOL=clamp(v/100,0,1);acVol();});
   slide('s_mus',v=>{MUSVOL=clamp(v/100,0,1);acVol();});
-  const sh=$('s_shaders');if(sh)sh.onclick=()=>{setShaders(!SHD.on);syncSetUI();saveSettings();playS('click');
+  const bindSeg=(id,attr,fn)=>{const b=$(id);if(b&&typeof b.querySelectorAll==='function')for(const el of b.querySelectorAll('['+attr+']')){el.onclick=()=>{fn(el.getAttribute(attr));syncSetUI();saveSettings();playS('click');};}};
+  bindSeg('s_preset','data-pre',v=>{if(v!=='custom')applyGfxPreset(v,true);});
+  bindSeg('s_fps','data-fps',v=>{GFX.fps=+v|0;});
+  bindSeg('s_shq','data-shq',v=>{GFX.preset='custom';GFX.shq=clamp(+v|0,0,3);applyGfxSettings();});
+  bindSeg('s_ao','data-ao',v=>{GFX.preset='custom';GFX.ao=clamp(+v|0,0,2);applyGfxSettings({remeshAO:true});});
+  bindSeg('s_tlit','data-tlit',v=>{GFX.preset='custom';GFX.tlit=clamp(+v|0,0,6);});
+  bindSeg('s_fog','data-fog',v=>{GFX.preset='custom';GFX.fog=clamp(+v|0,0,2);});
+  bindSeg('s_cld','data-cld',v=>{GFX.preset='custom';GFX.cld=clamp(+v|0,0,2);applyGfxSettings();});
+  bindSeg('s_wth','data-wth',v=>{GFX.preset='custom';GFX.wth=clamp(+v|0,0,2);});
+  const aa=$('s_aa');if(aa)aa.onclick=()=>{GFX.preset='custom';GFX.aa=GFX.aa?0:1;applyGfxSettings();syncSetUI();saveSettings();playS('click');};
+  const wt=$('s_wat');if(wt)wt.onclick=()=>{GFX.preset='custom';GFX.wat=GFX.wat?0:1;applyGfxSettings();syncSetUI();saveSettings();playS('click');};
+  const grst=$('s_gfx_reset');if(grst)grst.onclick=()=>{resetGfxDefaults();playS('click');};
+  const sh=$('s_shaders');if(sh)sh.onclick=()=>{GFX.preset='custom';setShaders(!SHD.on);syncSetUI();saveSettings();playS('click');
     showToast(SHD.on?'✨ Fancy mode engaged':'Back to honest pixels');};
-  const vs=$('s_vegsway');if(vs)vs.onclick=()=>{setVegSway(!vegSway);syncSetUI();saveSettings();playS('click');
+  const vs=$('s_vegsway');if(vs)vs.onclick=()=>{GFX.preset='custom';setVegSway(!vegSway);syncSetUI();saveSettings();playS('click');
     showToast(vegSway?'🌿 Gentle breeze enabled':'Static classic foliage');};
   const lk=$('s_lock');if(lk)lk.onclick=()=>{setLock(!usePLock);syncSetUI();saveSettings();playS('click');
     showToast(usePLock?'Mouse captured while playing (the browser will show its ESC note)':'Free-range mouse: no capture, no browser banner');};

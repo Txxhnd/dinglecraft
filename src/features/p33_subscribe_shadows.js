@@ -96,21 +96,30 @@ function updateSubBtn(e,dt){
   e.mesh.position.set(e.x,e.y,e.z);
 }
 /* new meshes cast/receive shadows while fancy mode is on */
+function shadowMapRes(){
+  const lv=typeof GFX!=='undefined'&&GFX.shq>0?GFX.shq:(SHD.on?3:0);
+  return lv===1?512:(lv===2?1024:(lv>=3?2048:0));
+}
 function shadowify(o){
   if(TP.hr&&HRL.on){if(o&&o.traverse)hrShadowify(o);return;}
-  if(!SHD.on||!o||!o.traverse)return;
+  if(!shadowsOn()||!o||!o.traverse)return;
   o.traverse(q=>{if(q.isMesh&&!q.isSprite){q.castShadow=true;q.receiveShadow=true;}});
 }
 function applyShadows(on){
   if(TP.hr&&HRL.on){hrApplyShadows();return;}
+  const active=!!(on||(typeof GFX!=='undefined'&&GFX.shq>0));
   if(typeof renderer==='undefined'||!renderer||!renderer.shadowMap)return;
-  renderer.shadowMap.enabled=on;
+  renderer.shadowMap.enabled=active;
   renderer.shadowMap.type=(THREE.PCFSoftShadowMap!==undefined?THREE.PCFSoftShadowMap:2);
+  const res=shadowMapRes()||2048;
   if(sunL){
-    sunL.castShadow=on;
-    if(on&&sunL.shadow){
-      sunL.shadow.mapSize.width=2048;sunL.shadow.mapSize.height=2048;
-      const sr=clamp(RD*CH*0.55,36,72);
+    sunL.castShadow=active;
+    if(active&&sunL.shadow){
+      if(sunL.shadow.mapSize.width!==res){
+        sunL.shadow.mapSize.width=res;sunL.shadow.mapSize.height=res;
+        if(sunL.shadow.map){sunL.shadow.map.dispose();sunL.shadow.map=null;}
+      }
+      const sr=clamp(RD*CH*(res<=512?0.42:0.55),30,res<=512?48:72);
       const sc=sunL.shadow.camera;
       if(sc){sc.left=-sr;sc.right=sr;sc.top=sr;sc.bottom=-sr;sc.near=5;sc.far=340;
         sc.updateProjectionMatrix&&sc.updateProjectionMatrix();}

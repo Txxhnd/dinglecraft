@@ -129,7 +129,16 @@ function sliceTBuf(t){
   if(!v)return {p:[],n:[],u:[],c:[],ix:[],vc:0};
   return {p:t.p.slice(0,v*3),n:t.n.slice(0,v*3),u:t.u.slice(0,v*2),c:t.c.slice(0,v*3),ix:t.ix.slice(0,(v>>2)*6),vc:v};
 }
-const AO_CURVE=[0.42,0.64,0.82,1.0];
+const AO_CURVES=[[1,1,1,1],[0.55,0.72,0.86,1.0],[0.42,0.64,0.82,1.0]];
+let AO_CURVE=AO_CURVES[2];
+function setAOMode(mode){
+  const m=clamp(mode|0,0,2);
+  AO_CURVE=AO_CURVES[m];
+  if(typeof chunks!=='undefined'&&chunks){
+    for(const ch of chunks.values())ch.dirty=true;
+    _ucPending=true;
+  }
+}
 function meshChunk(ch){
   const bl=ch.bl,cx=ch.cx,cz=ch.cz,x0=cx*CH,z0=cz*CH;
   const chN=chunks.get(ckey(cx,cz-1)),blN=chN?chN.bl:null;

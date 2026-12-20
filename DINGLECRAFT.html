@@ -255,6 +255,10 @@ select.mc-in{appearance:auto}
 .stab-pane.on{display:block}
 .sfoot{margin-top:10px;padding-top:8px;border-top:2px solid rgba(0,0,0,.15);flex:none}
 .sfoot .mc-btn{margin:0}
+.ssec{margin:12px 0 6px;padding-bottom:3px;border-bottom:2px solid rgba(0,0,0,.14);font:bold 13px 'Courier New',monospace;letter-spacing:.6px;text-transform:uppercase;color:#3d2f20}
+.gfx-head{display:flex;align-items:center;justify-content:space-between;margin:0 0 4px}
+.gfx-load{padding:2px 8px;font:bold 11px 'Courier New',monospace;border:2px solid rgba(0,0,0,.35);color:#fff;text-shadow:1px 1px 0 rgba(0,0,0,.5)}
+.gfx-load.light{background:#488a30}.gfx-load.med{background:#c5841d}.gfx-load.heavy{background:#b53b2e}
 .kbgrid{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;margin:4px 0 8px}
 .kbrow{display:flex;align-items:center;justify-content:space-between;gap:6px;background:rgba(0,0,0,.07);padding:4px 7px;font-size:13px;color:#2a241e}
 .kbrow .mc-btn{margin:0;padding:4px 8px;font-size:12px;min-width:74px;width:auto}
@@ -806,6 +810,17 @@ body.touch #cross{display:none}
     </div>
     <div class="stab-body">
       <div class="stab-pane on" data-spane="gfx">
+        <div class="gfx-head">
+          <div class="mlabel" style="margin:0">Quality Preset</div>
+          <span id="s_gfxload" class="gfx-load light">Load: Light</span>
+        </div>
+        <div id="s_preset" class="seg" role="group" aria-label="Graphics Preset">
+          <button class="mc-btn" data-pre="fast">Fast</button>
+          <button class="mc-btn on" data-pre="balanced">Balanced</button>
+          <button class="mc-btn" data-pre="fancy">Fancy</button>
+          <button class="mc-btn" data-pre="custom">Custom</button>
+        </div>
+        <div class="ssec">Display</div>
         <div class="mlabel">UI Scale <span id="s_uiinfo" class="sinfo"></span></div>
         <div id="s_ui" class="seg" role="group" aria-label="UI Scale"><button class="mc-btn" data-ui="auto">Auto</button><button class="mc-btn" data-ui="0.75">75%</button><button class="mc-btn" data-ui="1">100%</button><button class="mc-btn" data-ui="1.25">125%</button><button class="mc-btn" data-ui="1.5">150%</button><button class="mc-btn" data-ui="2">200%</button></div>
         <div class="mlabel">Resolution scale: <span id="s_resv">100</span>% <span class="sinfo">(lower = faster GPU)</span></div>
@@ -814,12 +829,37 @@ body.touch #cross{display:none}
         <input id="p_rd" class="range" type="range" min="2" max="32" step="1" value="8">
         <div class="mlabel">Field of view: <span id="s_fovv">75</span>°</div>
         <input id="s_fov" class="range" type="range" min="50" max="110" step="1" value="75">
+        <div class="mlabel">Brightness: <span id="s_brtv">100</span>%</div>
+        <input id="s_brt" class="range" type="range" min="80" max="140" step="5" value="100">
+        <div class="mlabel">Frame rate cap</div>
+        <div id="s_fps" class="seg" role="group" aria-label="Frame Rate Cap"><button class="mc-btn on" data-fps="0">Unlimited</button><button class="mc-btn" data-fps="60">60 FPS</button><button class="mc-btn" data-fps="30">30 FPS</button></div>
+
+        <div class="ssec">Lighting &amp; Shadows</div>
+        <div class="mlabel">Shadow quality</div>
+        <div id="s_shq" class="seg" role="group" aria-label="Shadow Quality"><button class="mc-btn on" data-shq="0">Off</button><button class="mc-btn" data-shq="1">Low</button><button class="mc-btn" data-shq="2">Medium</button><button class="mc-btn" data-shq="3">High</button></div>
+        <div class="mlabel">Ambient occlusion</div>
+        <div id="s_ao" class="seg" role="group" aria-label="Ambient Occlusion"><button class="mc-btn" data-ao="0">Off</button><button class="mc-btn" data-ao="1">Classic</button><button class="mc-btn on" data-ao="2">Strong</button></div>
+        <div class="mlabel">Dynamic torch lights</div>
+        <div id="s_tlit" class="seg" role="group" aria-label="Dynamic Torch Lights"><button class="mc-btn" data-tlit="0">Off</button><button class="mc-btn" data-tlit="2">Low (2)</button><button class="mc-btn on" data-tlit="6">High (6)</button></div>
+
+        <div class="ssec">Environment</div>
+        <div class="mlabel">Fog</div>
+        <div id="s_fog" class="seg" role="group" aria-label="Fog"><button class="mc-btn" data-fog="0">Off</button><button class="mc-btn" data-fog="1">Normal</button><button class="mc-btn on" data-fog="2">Atmospheric</button></div>
+        <div class="mlabel">Clouds</div>
+        <div id="s_cld" class="seg" role="group" aria-label="Clouds"><button class="mc-btn" data-cld="0">Off</button><button class="mc-btn" data-cld="1">Fast</button><button class="mc-btn on" data-cld="2">Fancy 3D</button></div>
+        <div class="mlabel">Weather particles</div>
+        <div id="s_wth" class="seg" role="group" aria-label="Weather Particles"><button class="mc-btn" data-wth="0">Off</button><button class="mc-btn" data-wth="1">Reduced</button><button class="mc-btn on" data-wth="2">Full</button></div>
+
+        <div class="ssec">Post-Processing &amp; Toggles</div>
         <div class="sgrid">
           <button id="s_shaders" class="mc-btn">✨ Shaders: Off</button>
+          <button id="s_aa" class="mc-btn">FXAA: On</button>
+          <button id="s_wat" class="mc-btn">Water: Translucent</button>
           <button id="s_vegsway" class="mc-btn">🌿 Veg Sway: Off</button>
           <button id="p_bright" class="mc-btn">Fullbright: Off</button>
           <button id="s_replay" class="mc-btn" title="Keeps the last 30 seconds of play ready: press F8 to save it as an MP4">🎬 Replays: On</button>
         </div>
+        <button id="s_gfx_reset" class="mc-btn small" style="margin-top:6px">Reset Graphics Defaults</button>
       </div>
       <div class="stab-pane" data-spane="ctrl">
         <div class="mlabel">Mouse sensitivity: <span id="s_sensv">100</span>%</div>
@@ -2605,7 +2645,16 @@ function sliceTBuf(t){
   if(!v)return {p:[],n:[],u:[],c:[],ix:[],vc:0};
   return {p:t.p.slice(0,v*3),n:t.n.slice(0,v*3),u:t.u.slice(0,v*2),c:t.c.slice(0,v*3),ix:t.ix.slice(0,(v>>2)*6),vc:v};
 }
-const AO_CURVE=[0.42,0.64,0.82,1.0];
+const AO_CURVES=[[1,1,1,1],[0.55,0.72,0.86,1.0],[0.42,0.64,0.82,1.0]];
+let AO_CURVE=AO_CURVES[2];
+function setAOMode(mode){
+  const m=clamp(mode|0,0,2);
+  AO_CURVE=AO_CURVES[m];
+  if(typeof chunks!=='undefined'&&chunks){
+    for(const ch of chunks.values())ch.dirty=true;
+    _ucPending=true;
+  }
+}
 function meshChunk(ch){
   const bl=ch.bl,cx=ch.cx,cz=ch.cz,x0=cx*CH,z0=cz*CH;
   const chN=chunks.get(ckey(cx,cz-1)),blN=chN?chN.bl:null;
@@ -5901,10 +5950,13 @@ function updateWeather(dt,biome,inOver){
     else if(cyc>0.35){kind=1;targetAmt=clamp((cyc-0.35)*1.6,0,0.55);}
   }
   const vis=inOver?(1-ugT):1;
-  _wthAmt=lerp(_wthAmt,targetAmt*vis,1-Math.exp(-dt*1.2));
+  const wthMode=typeof GFX!=='undefined'?GFX.wth:2;
+  _wthAmt=lerp(_wthAmt,wthMode>0?targetAmt*vis:0,1-Math.exp(-dt*1.2));
   const mat=_wthPts.material;
-  if(_wthAmt<0.02){_wthPts.visible=false;return;}
+  if(wthMode===0||_wthAmt<0.02){_wthPts.visible=false;return;}
   _wthPts.visible=true;
+  const activeN=wthMode===1?120:_wthVel.length;
+  if(_wthPts.geometry&&typeof _wthPts.geometry.setDrawRange==='function')_wthPts.geometry.setDrawRange(0,activeN);
   if(kind!==_wthKind){
     _wthKind=kind;
     if(kind===1){if(mat.color&&mat.color.setHex)mat.color.setHex(0xb8d4f4);mat.size=2.0;}
@@ -5915,7 +5967,7 @@ function updateWeather(dt,biome,inOver){
   const spd=kind===1?22:(kind===2?2.8:1.1);
   const drift=kind===2?Math.sin(_wthT*0.7)*1.1:(kind===3?0.6:0.3);
   const px=camera.position.x,py=camera.position.y,pz=camera.position.z;
-  const N=_wthVel.length,pos=_wthPos,vel=_wthVel;
+  const N=activeN,pos=_wthPos,vel=_wthVel;
   for(let i=0;i<N;i++){
     const i3=i*3;
     let x=pos[i3]+drift*dt*vel[i];
@@ -5982,7 +6034,9 @@ function setupSky(){
 }
 const DAYC=[125,198,240],NIGHTC=[10,14,34],DAWNC=[255,168,108],DUSKC=[255,126,74],TWILIGHTC=[38,44,86];
 function _tickClouds(dt){
-  if(!cloudG||!cloudG.visible)return;
+  const cm=typeof GFX!=='undefined'?GFX.cld:2;
+  if(!cloudG||!cloudG.visible||cm===0)return;
+  const sy=cm===1?0.25:1;
   if(_cloudInst&&_cloudData){
     for(let i=0;i<_cloudData.length;i++){
       const c=_cloudData[i];
@@ -5992,7 +6046,7 @@ function _tickClouds(dt){
       if(c.z-P.z>230)c.z-=460;
       if(P.z-c.z>230)c.z+=460;
       _cloudDummy.position.set(c.x,c.y,c.z);
-      _cloudDummy.scale.set(c.w,1,c.d);
+      _cloudDummy.scale.set(c.w,sy,c.d);
       _cloudDummy.updateMatrix();
       _cloudInst.setMatrixAt(i,_cloudDummy.matrix);
     }
@@ -6000,9 +6054,10 @@ function _tickClouds(dt){
   }else{
     for(const c of cloudG.children){
       c.position.x+=dt*1.6;
+      if(c.scale)c.scale.y=sy;
       if(c.position.x-P.x>230)c.position.x-=460;
       if(P.x-c.position.x>230)c.position.x+=460;
-      if(c.position.z-P.z>230)c.position.z-=460;
+      if(c.z-P.z>230)c.position.z-=460;
       if(P.z-c.position.z>230)c.position.z+=460;
     }
   }
@@ -6050,7 +6105,8 @@ function updateSky(dt){
   }
   if(sunSpr)sunSpr.visible=true;
   if(moonSpr)moonSpr.visible=true;
-  if(cloudG)cloudG.visible=ugT<0.92;
+  const cldMode=typeof GFX!=='undefined'?GFX.cld:2;
+  if(cloudG)cloudG.visible=(cldMode>0&&ugT<0.92);
   /* how underground is the camera? caves keep constant light, sun stays out */
   const ci=colInfo(Math.floor(P.x),Math.floor(P.z));
   const under=(P.y+1.4)<(ci.h-1.5)?1:0;
@@ -6073,9 +6129,16 @@ function updateSky(dt){
   if(rainDim>0){const gr=lerp(r*0.72,145,0.22);r=lerp(r,gr,rainDim);g=lerp(g,gr*1.03,rainDim);b=lerp(b,gr*1.08,rainDim);}
   scene.background.setRGB(r/255,g/255,b/255);
   scene.fog.color.copy(scene.background);
-  const mist=(golden*0.09)+(rainDim*0.14);
-  scene.fog.near=RD*CH*clamp(0.42-mist,0.2,0.5);
-  scene.fog.far=RD*CH*clamp(0.96-rainDim*0.12,0.65,1.02);
+  const fogMode=typeof GFX!=='undefined'?GFX.fog:2;
+  if(fogMode===0){
+    scene.fog.near=9999;scene.fog.far=99999;
+  }else if(fogMode===1){
+    scene.fog.near=RD*CH*0.5;scene.fog.far=RD*CH*1.0;
+  }else{
+    const mist=(golden*0.09)+(rainDim*0.14);
+    scene.fog.near=RD*CH*clamp(0.42-mist,0.2,0.5);
+    scene.fog.far=RD*CH*clamp(0.96-rainDim*0.12,0.65,1.02);
+  }
   /* cloud tinting: warm peach at golden hour, cool silver at night */
   if(cloudMat&&cloudMat.color){
     let cr=lerp(0.42,1,df),cg=lerp(0.46,1,df),cb=lerp(0.62,1,df);
@@ -6096,13 +6159,14 @@ function updateSky(dt){
     sunL.color&&sunL.color.setRGB&&sunL.color.setRGB(1,1,1);
     sunL.intensity=0.3;
   }else{
-    const sAmb=lerp(0.44,0.72,df)*(1-rainDim*0.2);
-    ambL.intensity=lerp(sAmb,0.38,ugT);
+    const brt=typeof GFX!=='undefined'?GFX.brt:1;
+    const sAmb=lerp(0.44,0.72,df)*(1-rainDim*0.2)*brt;
+    ambL.intensity=lerp(sAmb,0.38*brt,ugT);
     let ar=lerp(0.74,1,df),ag=lerp(0.80,0.99,df),ab=lerp(0.98,0.98,df);
     ar=lerp(ar,1.0,golden*0.35);ag=lerp(ag,0.82,golden*0.35);ab=lerp(ab,0.68,golden*0.35);
     ambL.color&&ambL.color.setRGB&&ambL.color.setRGB(lerp(ar,0.9,ugT),lerp(ag,0.9,ugT),lerp(ab,0.94,ugT));
     /* smooth sunlight -> moonlight directional handoff */
-    const sunPow=lerp(0.24,0.66,df)*(1-rainDim*0.32);
+    const sunPow=lerp(0.24,0.66,df)*(1-rainDim*0.32)*brt;
     sunL.intensity=lerp(sunPow,0.05,ugT);
     if(sunL.color&&sunL.color.setRGB){
       let sr2=lerp(0.66,1.0,df),sg2=lerp(0.76,0.98,df),sb2=lerp(1.0,0.92,df);
@@ -6115,9 +6179,10 @@ function updateSky(dt){
   /* when sun dips below horizon, directional light smoothly tracks the moon for readable nights */
   const useMoon=df<0.25;
   const lx=useMoon?-sx:sx,ly=useMoon?-sy:sy;
-  if(SHD.on){
+  if(shadowsOn()){
     sunL.castShadow=ugT<0.92;
-    const sr=clamp(RD*CH*0.55,36,72),tex=(sr*2)/2048;
+    const shRes=typeof shadowMapRes==='function'?shadowMapRes():2048;
+    const sr=clamp(RD*CH*0.55,36,72),tex=(sr*2)/shRes;
     const tx=Math.floor(P.x/tex)*tex,tz=Math.floor(P.z/tex)*tex,ty=Math.floor(P.y);
     sunL.position.set(tx+lx*120,Math.max(ty+ly*120,ty+24),tz+36);
     if(sunL.target){sunL.target.position.set(tx,ty,tz);
@@ -6158,10 +6223,12 @@ function updateTorchLights(){
     near.sort((q,w)=>q[0]-w[0]);
     _tCache=near;
   }
+  const maxTL=typeof GFX!=='undefined'?Math.min(TLIGHTS.length,GFX.tlit|0):TLIGHTS.length;
+  if(maxTL<=0){for(let i=0;i<TLIGHTS.length;i++)TLIGHTS[i].intensity=0;return;}
   const st=typeof heldStack==='function'?heldStack():null;
   const holdingTorch=st&&st.id===B.TORCH;
   let slot=0;
-  if(holdingTorch&&TLIGHTS.length){
+  if(holdingTorch&&maxTL>0){
     const fl=1.0+Math.sin(_tClock*7.1)*0.06+Math.sin(_tClock*13.3)*0.04;
     TLIGHTS[0].position.set(P.x,P.y+1.2,P.z);
     TLIGHTS[0].intensity=0.85*fl;
@@ -6169,7 +6236,7 @@ function updateTorchLights(){
   }
   for(let i=slot;i<TLIGHTS.length;i++){
     const ni=i-slot;
-    if(ni<_tCache.length){
+    if(i<maxTL&&ni<_tCache.length){
       const e=_tCache[ni];
       const seed=(e[1]*3.7+e[2]*1.9+e[3]*5.3);
       const fl=1.18+Math.sin(_tClock*7.3+seed)*0.08+Math.sin(_tClock*13.7+seed*1.7)*0.05;
@@ -7563,8 +7630,14 @@ const DC_LOOP=typeof DC_RT!=='undefined'?DC_RT.createFrameLoop({
   render:renderFrame,
   onError:(phase,err)=>DC_RT.errors.report(phase,err,{silent:true})
 }):null;
+let _fpsLast=0;
 function frame(t){
   requestAnimationFrame(frame);
+  if(typeof GFX!=='undefined'&&GFX.fps>0&&t>0&&_fpsLast>0){
+    const minMs=1000/GFX.fps;
+    if(t-_fpsLast<minMs-0.5)return;
+  }
+  _fpsLast=t;
   if(DC_LOOP){DC_LOOP.tick(t,GAMESPD);return;}
   const dt=Math.min(0.05,Math.max(0,t-lastT)/1000||0.016)*GAMESPD;lastT=t;
   stepSimulation(dt);
@@ -12523,7 +12596,8 @@ function saveSettings(){
     rd:RD,snd:soundOn?1:0,mus:musicOn?1:0,fb:fullbright?1:0,sh:SHD.on?1:0,veg:vegSway?1:0,plk:usePLock?1:0,
     tp:TP.id,tq:TP.q,ui:UIS.pref,fov:FOVB,ms:MSENS,sv:SFXVOL,mv:MUSVOL,pn:PNAME_SET?PNAME:undefined,
     res:RES_SCALE,invy:INVERT_Y?1:0,csmooth:CAM_SMOOTH,tsnk:TOGGLE_SNEAK?1:0,tch:TOUCH_MODE,kb:KEYBINDS,
-    perf:PERF_MODE,hc:A11Y.hc?1:0,rm:A11Y.rm?1:0,bt:A11Y.bt?1:0,xh:A11Y.xh
+    perf:PERF_MODE,hc:A11Y.hc?1:0,rm:A11Y.rm?1:0,bt:A11Y.bt?1:0,xh:A11Y.xh,
+    gfx:{preset:GFX.preset,shq:GFX.shq,ao:GFX.ao,tlit:GFX.tlit,brt:GFX.brt,fog:GFX.fog,cld:GFX.cld,wth:GFX.wth,wat:GFX.wat,fps:GFX.fps,aa:GFX.aa}
   }));}catch(err){}
 }
 async function loadSettings(){
@@ -12553,6 +12627,21 @@ async function loadSettings(){
       if(s.rm!==undefined)A11Y.rm=!!s.rm;
       if(s.bt!==undefined)A11Y.bt=!!s.bt;
       if(s.xh!==undefined)A11Y.xh=clamp(+s.xh,0.6,2);
+      if(s.gfx&&typeof s.gfx==='object'&&typeof GFX!=='undefined'){
+        const g=s.gfx;
+        if(typeof g.preset==='string')GFX.preset=g.preset;
+        if(g.shq!==undefined)GFX.shq=clamp(g.shq|0,0,3);
+        if(g.ao!==undefined)GFX.ao=clamp(g.ao|0,0,2);
+        if(g.tlit!==undefined)GFX.tlit=clamp(g.tlit|0,0,6);
+        if(g.brt!==undefined)GFX.brt=clamp(+g.brt,0.8,1.4);
+        if(g.fog!==undefined)GFX.fog=clamp(g.fog|0,0,2);
+        if(g.cld!==undefined)GFX.cld=clamp(g.cld|0,0,2);
+        if(g.wth!==undefined)GFX.wth=clamp(g.wth|0,0,2);
+        if(g.wat!==undefined)GFX.wat=g.wat?1:0;
+        if(g.fps!==undefined)GFX.fps=(g.fps===30||g.fps===60)?g.fps:0;
+        if(g.aa!==undefined)GFX.aa=g.aa?1:0;
+        if(typeof applyGfxSettings==='function')applyGfxSettings();
+      }
       if(typeof applyA11y==='function')applyA11y();
       if(s.pn&&pnValid(pnClean(s.pn))){PNAME=pnClean(s.pn);PNAME_SET=true;const fw=$('t_foot_who');if(fw)fw.textContent='Player: '+PNAME;}
       if(s.sv!==undefined)SFXVOL=clamp(+s.sv,0,1);
@@ -12975,25 +13064,27 @@ function initShaders(){
   SHD.cam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
   SHD.scn=new THREE.Scene();
   SHD.mat=new THREE.ShaderMaterial({
-    uniforms:{tD:{value:SHD.rt.texture},uR:{value:new THREE.Vector2(w,h)}},
+    uniforms:{tD:{value:SHD.rt.texture},uR:{value:new THREE.Vector2(w,h)},uAA:{value:(typeof GFX!=='undefined'&&!GFX.aa)?0:1}},
     vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
     fragmentShader:
-      'varying vec2 vUv;uniform sampler2D tD;uniform vec2 uR;\n'+
+      'varying vec2 vUv;uniform sampler2D tD;uniform vec2 uR;uniform float uAA;\n'+
       'void main(){\n'+
       ' vec2 uv=vUv;vec2 cc=uv-0.5;float r2=dot(cc,cc);\n'+
       ' vec2 texel=1.0/uR;\n'+
       ' vec3 col=texture2D(tD,uv).rgb;\n'+
-      ' vec3 cN=texture2D(tD,uv+vec2(0.,texel.y)).rgb;\n'+
-      ' vec3 cS=texture2D(tD,uv-vec2(0.,texel.y)).rgb;\n'+
-      ' vec3 cE=texture2D(tD,uv+vec2(texel.x,0.)).rgb;\n'+
-      ' vec3 cW=texture2D(tD,uv-vec2(texel.x,0.)).rgb;\n'+
       ' vec3 lumW=vec3(0.299,0.587,0.114);\n'+
-      ' float lM=dot(col,lumW),lN=dot(cN,lumW),lS=dot(cS,lumW),lE=dot(cE,lumW),lW=dot(cW,lumW);\n'+
-      ' float lMin=min(lM,min(min(lN,lS),min(lE,lW)));\n'+
-      ' float lMax=max(lM,max(max(lN,lS),max(lE,lW)));\n'+
-      ' if(lMax-lMin>max(0.06,lMax*0.16)){\n'+
-      '  vec3 aa=(col*2.0+cN+cS+cE+cW)/6.0;\n'+
-      '  col=mix(col,aa,0.65);\n'+
+      ' if(uAA>0.5){\n'+
+      '  vec3 cN=texture2D(tD,uv+vec2(0.,texel.y)).rgb;\n'+
+      '  vec3 cS=texture2D(tD,uv-vec2(0.,texel.y)).rgb;\n'+
+      '  vec3 cE=texture2D(tD,uv+vec2(texel.x,0.)).rgb;\n'+
+      '  vec3 cW=texture2D(tD,uv-vec2(texel.x,0.)).rgb;\n'+
+      '  float lM=dot(col,lumW),lN=dot(cN,lumW),lS=dot(cS,lumW),lE=dot(cE,lumW),lW=dot(cW,lumW);\n'+
+      '  float lMin=min(lM,min(min(lN,lS),min(lE,lW)));\n'+
+      '  float lMax=max(lM,max(max(lN,lS),max(lE,lW)));\n'+
+      '  if(lMax-lMin>max(0.06,lMax*0.16)){\n'+
+      '   vec3 aa=(col*2.0+cN+cS+cE+cW)/6.0;\n'+
+      '   col=mix(col,aa,0.65);\n'+
+      '  }\n'+
       ' }\n'+
       ' vec2 px=1.6/uR;vec3 blur=vec3(0.);\n'+
       ' blur+=texture2D(tD,uv+vec2(px.x,px.y)).rgb;blur+=texture2D(tD,uv-vec2(px.x,px.y)).rgb;\n'+
@@ -13017,6 +13108,60 @@ function setLock(v){
 /* PART 32 — settings panel (tabbed: Graphics, Controls, Audio, Access & HUD) */
 let setOpen=false,_setTab='gfx';
 const A11Y={hc:false,rm:false,bt:false,xh:1};
+const GFX={preset:'balanced',shq:0,ao:2,tlit:6,brt:1.0,fog:2,cld:2,wth:2,wat:1,fps:0,aa:1};
+const GFX_PRESETS={
+  fast:{rd:5,res:0.75,shq:0,ao:1,tlit:2,fog:1,cld:1,wth:0,wat:0,veg:false,sh:false,aa:0},
+  balanced:{rd:8,res:1.0,shq:0,ao:2,tlit:6,fog:2,cld:2,wth:2,wat:1,veg:false,sh:false,aa:1},
+  fancy:{rd:10,res:1.0,shq:2,ao:2,tlit:6,fog:2,cld:2,wth:2,wat:1,veg:true,sh:true,aa:1}
+};
+function applyGfxSettings(opts){
+  opts=opts||{};
+  if(typeof matWat!=='undefined'&&matWat){
+    const tr=!!GFX.wat;
+    if(matWat.transparent!==tr){
+      matWat.transparent=tr;
+      matWat.opacity=tr?0.72:1.0;
+      matWat.depthWrite=!tr;
+      matWat.needsUpdate=true;
+    }
+  }
+  if(typeof SHD!=='undefined'&&SHD.mat&&SHD.mat.uniforms&&SHD.mat.uniforms.uAA){
+    SHD.mat.uniforms.uAA.value=GFX.aa?1.0:0.0;
+  }
+  if(opts.remeshAO&&typeof setAOMode==='function')setAOMode(GFX.ao);
+  else if(typeof AO_CURVES!=='undefined')AO_CURVE=AO_CURVES[clamp(GFX.ao|0,0,2)];
+  if(typeof applyShadows==='function')applyShadows(SHD.on||GFX.shq>0);
+  if(typeof cloudG!=='undefined'&&cloudG)cloudG.visible=(GFX.cld>0&&ugT<0.92);
+}
+function applyGfxPreset(name,skipSave){
+  const p=GFX_PRESETS[name];
+  if(!p){GFX.preset='custom';return;}
+  const prevAO=GFX.ao;
+  GFX.preset=name;
+  GFX.shq=p.shq;GFX.ao=p.ao;GFX.tlit=p.tlit;GFX.fog=p.fog;GFX.cld=p.cld;GFX.wth=p.wth;GFX.wat=p.wat;GFX.aa=p.aa;
+  if(typeof setRD==='function')setRD(p.rd,true);
+  if(typeof setResScale==='function')setResScale(p.res);
+  if(typeof setVegSway==='function')setVegSway(p.veg);
+  if(typeof setShaders==='function')setShaders(p.sh);
+  applyGfxSettings({remeshAO:prevAO!==GFX.ao});
+  syncSetUI();
+  if(!skipSave&&typeof saveSettings==='function')saveSettings();
+}
+function gfxLoadEstimate(){
+  let score=0;
+  score+=(RD>=16?4:(RD>=11?2:(RD>=7?1:0)));
+  score+=(RES_SCALE>=0.95?1:0);
+  score+=(GFX.shq>=3?3:(GFX.shq===2?2:(GFX.shq===1?1:0)));
+  score+=(SHD.on?2:0)+(vegSway?1:0)+(GFX.wth>=2?1:0)+(GFX.tlit>=6?1:0);
+  if(score>=7)return {cls:'heavy',txt:'Load: Heavy'};
+  if(score>=4)return {cls:'med',txt:'Load: Medium'};
+  return {cls:'light',txt:'Load: Light'};
+}
+function resetGfxDefaults(){
+  GFX.brt=1.0;GFX.fps=0;
+  applyGfxPreset('balanced');
+  showToast('Graphics settings reset to Balanced');
+}
 function applyA11y(){
   REDUCED_MOTION=!!A11Y.rm;
   if(typeof document==='undefined'||!document.body||!document.body.classList||typeof document.body.classList.toggle!=='function')return;
@@ -13055,6 +13200,8 @@ function syncSetUI(){
   t('p_music','World Music: '+(musicOn?'On':'Off'));
   t('p_bright','Fullbright: '+(fullbright?'On':'Off'));
   t('s_shaders','✨ Shaders: '+(SHD.on?'On':'Off'));
+  t('s_aa','FXAA: '+(GFX.aa?'On':'Off'));
+  t('s_wat','Water: '+(GFX.wat?'Translucent':'Fast'));
   t('s_vegsway','🌿 Veg Sway: '+(vegSway?'On':'Off'));
   t('s_lock','Mouse Capture: '+(usePLock?'On':'Off'));
   t('s_invy','Invert Y-Axis: '+(INVERT_Y?'On':'Off'));
@@ -13072,12 +13219,23 @@ function syncSetUI(){
   const sl=(id,v)=>{const r=$(id);if(r)r.value=v;const l=$(id+'v');if(l)l.textContent=v;};
   const pn=$('s_pname');if(pn&&document.activeElement!==pn)pn.value=PNAME;
   sl('s_res',Math.round(RES_SCALE*100));
+  sl('s_brt',Math.round(GFX.brt*100));
   sl('s_sens',Math.round(MSENS*100));
   sl('s_csmooth',Math.round(CAM_SMOOTH*100));
   sl('s_sfx',Math.round(SFXVOL*100));sl('s_mus',Math.round(MUSVOL*100));
   const seg=(id,attr,val)=>{const b=$(id);if(b&&typeof b.querySelectorAll==='function')for(const el of b.querySelectorAll('['+attr+']')){const on=String(el.getAttribute(attr))===String(val);el.classList.toggle('on',on);el.setAttribute('aria-pressed',on?'true':'false');}};
+  seg('s_preset','data-pre',GFX.preset);
+  seg('s_fps','data-fps',GFX.fps);
+  seg('s_shq','data-shq',GFX.shq);
+  seg('s_ao','data-ao',GFX.ao);
+  seg('s_tlit','data-tlit',GFX.tlit);
+  seg('s_fog','data-fog',GFX.fog);
+  seg('s_cld','data-cld',GFX.cld);
+  seg('s_wth','data-wth',GFX.wth);
   seg('s_perf','data-perf',PERF_MODE);
   seg('s_xhair','data-xh',A11Y.xh);
+  const ld=$('s_gfxload');
+  if(ld){const est=gfxLoadEstimate();ld.textContent=est.txt;ld.className='gfx-load '+est.cls;}
   syncKbUI();
   if(typeof grApplyUI==='function')grApplyUI();
   if(typeof rpSync==='function')rpSync();
@@ -13094,14 +13252,27 @@ function closeSet(noBack){_kbListen=null;setOpen=false;const el=$('settings');if
   const fv=$('s_fov');if(fv&&fv.addEventListener)fv.addEventListener('input',e=>{FOVB=clamp(+e.target.value|0,50,110);const l=$('s_fovv');if(l)l.textContent=FOVB;saveSettings();});
   const slide=(id,f)=>{const r=$(id);if(r&&r.addEventListener)r.addEventListener('input',e=>{const v=+e.target.value;f(v);const l=$(id+'v');if(l)l.textContent=v;saveSettings();});};
   {const pn=$('s_pname');if(pn&&pn.addEventListener)pn.addEventListener('change',()=>{if(!pnSet(pn.value)){if(pnClean(pn.value))showToast('Pick another name: 2 or more letters, and not an AI player\u2019s name');pn.value=PNAME;}});}
-  slide('s_res',v=>{setResScale(v/100);});
+  slide('s_res',v=>{GFX.preset='custom';setResScale(v/100);syncSetUI();});
+  slide('s_brt',v=>{GFX.brt=clamp(v/100,0.8,1.4);});
   slide('s_sens',v=>{MSENS=clamp(v/100,0.1,3);});
   slide('s_csmooth',v=>{CAM_SMOOTH=clamp(v/100,0,0.8);});
   slide('s_sfx',v=>{SFXVOL=clamp(v/100,0,1);acVol();});
   slide('s_mus',v=>{MUSVOL=clamp(v/100,0,1);acVol();});
-  const sh=$('s_shaders');if(sh)sh.onclick=()=>{setShaders(!SHD.on);syncSetUI();saveSettings();playS('click');
+  const bindSeg=(id,attr,fn)=>{const b=$(id);if(b&&typeof b.querySelectorAll==='function')for(const el of b.querySelectorAll('['+attr+']')){el.onclick=()=>{fn(el.getAttribute(attr));syncSetUI();saveSettings();playS('click');};}};
+  bindSeg('s_preset','data-pre',v=>{if(v!=='custom')applyGfxPreset(v,true);});
+  bindSeg('s_fps','data-fps',v=>{GFX.fps=+v|0;});
+  bindSeg('s_shq','data-shq',v=>{GFX.preset='custom';GFX.shq=clamp(+v|0,0,3);applyGfxSettings();});
+  bindSeg('s_ao','data-ao',v=>{GFX.preset='custom';GFX.ao=clamp(+v|0,0,2);applyGfxSettings({remeshAO:true});});
+  bindSeg('s_tlit','data-tlit',v=>{GFX.preset='custom';GFX.tlit=clamp(+v|0,0,6);});
+  bindSeg('s_fog','data-fog',v=>{GFX.preset='custom';GFX.fog=clamp(+v|0,0,2);});
+  bindSeg('s_cld','data-cld',v=>{GFX.preset='custom';GFX.cld=clamp(+v|0,0,2);applyGfxSettings();});
+  bindSeg('s_wth','data-wth',v=>{GFX.preset='custom';GFX.wth=clamp(+v|0,0,2);});
+  const aa=$('s_aa');if(aa)aa.onclick=()=>{GFX.preset='custom';GFX.aa=GFX.aa?0:1;applyGfxSettings();syncSetUI();saveSettings();playS('click');};
+  const wt=$('s_wat');if(wt)wt.onclick=()=>{GFX.preset='custom';GFX.wat=GFX.wat?0:1;applyGfxSettings();syncSetUI();saveSettings();playS('click');};
+  const grst=$('s_gfx_reset');if(grst)grst.onclick=()=>{resetGfxDefaults();playS('click');};
+  const sh=$('s_shaders');if(sh)sh.onclick=()=>{GFX.preset='custom';setShaders(!SHD.on);syncSetUI();saveSettings();playS('click');
     showToast(SHD.on?'✨ Fancy mode engaged':'Back to honest pixels');};
-  const vs=$('s_vegsway');if(vs)vs.onclick=()=>{setVegSway(!vegSway);syncSetUI();saveSettings();playS('click');
+  const vs=$('s_vegsway');if(vs)vs.onclick=()=>{GFX.preset='custom';setVegSway(!vegSway);syncSetUI();saveSettings();playS('click');
     showToast(vegSway?'🌿 Gentle breeze enabled':'Static classic foliage');};
   const lk=$('s_lock');if(lk)lk.onclick=()=>{setLock(!usePLock);syncSetUI();saveSettings();playS('click');
     showToast(usePLock?'Mouse captured while playing (the browser will show its ESC note)':'Free-range mouse: no capture, no browser banner');};
@@ -13219,21 +13390,30 @@ function updateSubBtn(e,dt){
   e.mesh.position.set(e.x,e.y,e.z);
 }
 /* new meshes cast/receive shadows while fancy mode is on */
+function shadowMapRes(){
+  const lv=typeof GFX!=='undefined'&&GFX.shq>0?GFX.shq:(SHD.on?3:0);
+  return lv===1?512:(lv===2?1024:(lv>=3?2048:0));
+}
 function shadowify(o){
   if(TP.hr&&HRL.on){if(o&&o.traverse)hrShadowify(o);return;}
-  if(!SHD.on||!o||!o.traverse)return;
+  if(!shadowsOn()||!o||!o.traverse)return;
   o.traverse(q=>{if(q.isMesh&&!q.isSprite){q.castShadow=true;q.receiveShadow=true;}});
 }
 function applyShadows(on){
   if(TP.hr&&HRL.on){hrApplyShadows();return;}
+  const active=!!(on||(typeof GFX!=='undefined'&&GFX.shq>0));
   if(typeof renderer==='undefined'||!renderer||!renderer.shadowMap)return;
-  renderer.shadowMap.enabled=on;
+  renderer.shadowMap.enabled=active;
   renderer.shadowMap.type=(THREE.PCFSoftShadowMap!==undefined?THREE.PCFSoftShadowMap:2);
+  const res=shadowMapRes()||2048;
   if(sunL){
-    sunL.castShadow=on;
-    if(on&&sunL.shadow){
-      sunL.shadow.mapSize.width=2048;sunL.shadow.mapSize.height=2048;
-      const sr=clamp(RD*CH*0.55,36,72);
+    sunL.castShadow=active;
+    if(active&&sunL.shadow){
+      if(sunL.shadow.mapSize.width!==res){
+        sunL.shadow.mapSize.width=res;sunL.shadow.mapSize.height=res;
+        if(sunL.shadow.map){sunL.shadow.map.dispose();sunL.shadow.map=null;}
+      }
+      const sr=clamp(RD*CH*(res<=512?0.42:0.55),30,res<=512?48:72);
       const sc=sunL.shadow.camera;
       if(sc){sc.left=-sr;sc.right=sr;sc.top=sr;sc.bottom=-sr;sc.near=5;sc.far=340;
         sc.updateProjectionMatrix&&sc.updateProjectionMatrix();}
@@ -33900,7 +34080,7 @@ const TPEX={};
 const HRE={on:false,installed:false,broken:false,corpses:[]};
 const HRL={on:false};
 const HRW={on:false,cutDepth:null};
-function shadowsOn(){return SHD.on;}
+function shadowsOn(){return !!(SHD.on||(typeof GFX!=='undefined'&&GFX.shq>0));}
 function tpSyncUI(){}
 function tpFrame(){}
 function tpEmit(){}

@@ -44,6 +44,17 @@
     </div>
     <div class="stab-body">
       <div class="stab-pane on" data-spane="gfx">
+        <div class="gfx-head">
+          <div class="mlabel" style="margin:0">Quality Preset</div>
+          <span id="s_gfxload" class="gfx-load light">Load: Light</span>
+        </div>
+        <div id="s_preset" class="seg" role="group" aria-label="Graphics Preset">
+          <button class="mc-btn" data-pre="fast">Fast</button>
+          <button class="mc-btn on" data-pre="balanced">Balanced</button>
+          <button class="mc-btn" data-pre="fancy">Fancy</button>
+          <button class="mc-btn" data-pre="custom">Custom</button>
+        </div>
+        <div class="ssec">Display</div>
         <div class="mlabel">UI Scale <span id="s_uiinfo" class="sinfo"></span></div>
         <div id="s_ui" class="seg" role="group" aria-label="UI Scale"><button class="mc-btn" data-ui="auto">Auto</button><button class="mc-btn" data-ui="0.75">75%</button><button class="mc-btn" data-ui="1">100%</button><button class="mc-btn" data-ui="1.25">125%</button><button class="mc-btn" data-ui="1.5">150%</button><button class="mc-btn" data-ui="2">200%</button></div>
         <div class="mlabel">Resolution scale: <span id="s_resv">100</span>% <span class="sinfo">(lower = faster GPU)</span></div>
@@ -52,12 +63,37 @@
         <input id="p_rd" class="range" type="range" min="2" max="32" step="1" value="8">
         <div class="mlabel">Field of view: <span id="s_fovv">75</span>°</div>
         <input id="s_fov" class="range" type="range" min="50" max="110" step="1" value="75">
+        <div class="mlabel">Brightness: <span id="s_brtv">100</span>%</div>
+        <input id="s_brt" class="range" type="range" min="80" max="140" step="5" value="100">
+        <div class="mlabel">Frame rate cap</div>
+        <div id="s_fps" class="seg" role="group" aria-label="Frame Rate Cap"><button class="mc-btn on" data-fps="0">Unlimited</button><button class="mc-btn" data-fps="60">60 FPS</button><button class="mc-btn" data-fps="30">30 FPS</button></div>
+
+        <div class="ssec">Lighting &amp; Shadows</div>
+        <div class="mlabel">Shadow quality</div>
+        <div id="s_shq" class="seg" role="group" aria-label="Shadow Quality"><button class="mc-btn on" data-shq="0">Off</button><button class="mc-btn" data-shq="1">Low</button><button class="mc-btn" data-shq="2">Medium</button><button class="mc-btn" data-shq="3">High</button></div>
+        <div class="mlabel">Ambient occlusion</div>
+        <div id="s_ao" class="seg" role="group" aria-label="Ambient Occlusion"><button class="mc-btn" data-ao="0">Off</button><button class="mc-btn" data-ao="1">Classic</button><button class="mc-btn on" data-ao="2">Strong</button></div>
+        <div class="mlabel">Dynamic torch lights</div>
+        <div id="s_tlit" class="seg" role="group" aria-label="Dynamic Torch Lights"><button class="mc-btn" data-tlit="0">Off</button><button class="mc-btn" data-tlit="2">Low (2)</button><button class="mc-btn on" data-tlit="6">High (6)</button></div>
+
+        <div class="ssec">Environment</div>
+        <div class="mlabel">Fog</div>
+        <div id="s_fog" class="seg" role="group" aria-label="Fog"><button class="mc-btn" data-fog="0">Off</button><button class="mc-btn" data-fog="1">Normal</button><button class="mc-btn on" data-fog="2">Atmospheric</button></div>
+        <div class="mlabel">Clouds</div>
+        <div id="s_cld" class="seg" role="group" aria-label="Clouds"><button class="mc-btn" data-cld="0">Off</button><button class="mc-btn" data-cld="1">Fast</button><button class="mc-btn on" data-cld="2">Fancy 3D</button></div>
+        <div class="mlabel">Weather particles</div>
+        <div id="s_wth" class="seg" role="group" aria-label="Weather Particles"><button class="mc-btn" data-wth="0">Off</button><button class="mc-btn" data-wth="1">Reduced</button><button class="mc-btn on" data-wth="2">Full</button></div>
+
+        <div class="ssec">Post-Processing &amp; Toggles</div>
         <div class="sgrid">
           <button id="s_shaders" class="mc-btn">✨ Shaders: Off</button>
+          <button id="s_aa" class="mc-btn">FXAA: On</button>
+          <button id="s_wat" class="mc-btn">Water: Translucent</button>
           <button id="s_vegsway" class="mc-btn">🌿 Veg Sway: Off</button>
           <button id="p_bright" class="mc-btn">Fullbright: Off</button>
           <button id="s_replay" class="mc-btn" title="Keeps the last 30 seconds of play ready: press F8 to save it as an MP4">🎬 Replays: On</button>
         </div>
+        <button id="s_gfx_reset" class="mc-btn small" style="margin-top:6px">Reset Graphics Defaults</button>
       </div>
       <div class="stab-pane" data-spane="ctrl">
         <div class="mlabel">Mouse sensitivity: <span id="s_sensv">100</span>%</div>

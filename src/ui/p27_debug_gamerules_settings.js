@@ -144,7 +144,8 @@ function saveSettings(){
     rd:RD,snd:soundOn?1:0,mus:musicOn?1:0,fb:fullbright?1:0,sh:SHD.on?1:0,veg:vegSway?1:0,plk:usePLock?1:0,
     tp:TP.id,tq:TP.q,ui:UIS.pref,fov:FOVB,ms:MSENS,sv:SFXVOL,mv:MUSVOL,pn:PNAME_SET?PNAME:undefined,
     res:RES_SCALE,invy:INVERT_Y?1:0,csmooth:CAM_SMOOTH,tsnk:TOGGLE_SNEAK?1:0,tch:TOUCH_MODE,kb:KEYBINDS,
-    perf:PERF_MODE,hc:A11Y.hc?1:0,rm:A11Y.rm?1:0,bt:A11Y.bt?1:0,xh:A11Y.xh
+    perf:PERF_MODE,hc:A11Y.hc?1:0,rm:A11Y.rm?1:0,bt:A11Y.bt?1:0,xh:A11Y.xh,
+    gfx:{preset:GFX.preset,shq:GFX.shq,ao:GFX.ao,tlit:GFX.tlit,brt:GFX.brt,fog:GFX.fog,cld:GFX.cld,wth:GFX.wth,wat:GFX.wat,fps:GFX.fps,aa:GFX.aa}
   }));}catch(err){}
 }
 async function loadSettings(){
@@ -174,6 +175,21 @@ async function loadSettings(){
       if(s.rm!==undefined)A11Y.rm=!!s.rm;
       if(s.bt!==undefined)A11Y.bt=!!s.bt;
       if(s.xh!==undefined)A11Y.xh=clamp(+s.xh,0.6,2);
+      if(s.gfx&&typeof s.gfx==='object'&&typeof GFX!=='undefined'){
+        const g=s.gfx;
+        if(typeof g.preset==='string')GFX.preset=g.preset;
+        if(g.shq!==undefined)GFX.shq=clamp(g.shq|0,0,3);
+        if(g.ao!==undefined)GFX.ao=clamp(g.ao|0,0,2);
+        if(g.tlit!==undefined)GFX.tlit=clamp(g.tlit|0,0,6);
+        if(g.brt!==undefined)GFX.brt=clamp(+g.brt,0.8,1.4);
+        if(g.fog!==undefined)GFX.fog=clamp(g.fog|0,0,2);
+        if(g.cld!==undefined)GFX.cld=clamp(g.cld|0,0,2);
+        if(g.wth!==undefined)GFX.wth=clamp(g.wth|0,0,2);
+        if(g.wat!==undefined)GFX.wat=g.wat?1:0;
+        if(g.fps!==undefined)GFX.fps=(g.fps===30||g.fps===60)?g.fps:0;
+        if(g.aa!==undefined)GFX.aa=g.aa?1:0;
+        if(typeof applyGfxSettings==='function')applyGfxSettings();
+      }
       if(typeof applyA11y==='function')applyA11y();
       if(s.pn&&pnValid(pnClean(s.pn))){PNAME=pnClean(s.pn);PNAME_SET=true;const fw=$('t_foot_who');if(fw)fw.textContent='Player: '+PNAME;}
       if(s.sv!==undefined)SFXVOL=clamp(+s.sv,0,1);

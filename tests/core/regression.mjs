@@ -164,7 +164,7 @@ const StubRenderer = /** @type {any} */ (globalThis).THREE.WebGLRenderer;
 /** @type {any} */ (globalThis).THREE.WebGLRenderer = StubRenderer;
 
 const gameCode = fs.readFileSync(GAME_JS, 'utf8')
-  + '\nglobalThis.__reg={DC_RT,DC_LOOP,stepSimulation,renderFrame,chunks,entities,cloudG:()=>cloudG,toggleXray,xrayRefresh,saveToStorage,listWorlds,getSaveMeta,listBackups,restoreBackup,deleteWorldData,undoDeleteWorld,validateSave,repairSave,storageUsage,KEYBINDS,kbApply,kbReset,look,drainLook,setResScale,getRes:()=>RES_SCALE,uiCompute,A11Y,applyA11y,setPerf:v=>{PERF_MODE=v;},updatePerfHud,setInvY:v=>{INVERT_Y=v;},setSmooth:v=>{CAM_SMOOTH=v;},invCollectStack,MODAL,P:()=>P,B};\n';
+  + '\nglobalThis.__reg={DC_RT,DC_LOOP,stepSimulation,renderFrame,chunks,entities,cloudG:()=>cloudG,toggleXray,xrayRefresh,saveToStorage,listWorlds,getSaveMeta,listBackups,restoreBackup,deleteWorldData,undoDeleteWorld,validateSave,repairSave,storageUsage,KEYBINDS,kbApply,kbReset,look,drainLook,setResScale,getRes:()=>RES_SCALE,uiCompute,A11Y,applyA11y,GFX,applyGfxPreset,applyGfxSettings,shadowMapRes,gfxLoadEstimate,setPerf:v=>{PERF_MODE=v;},updatePerfHud,setInvY:v=>{INVERT_Y=v;},setSmooth:v=>{CAM_SMOOTH=v;},invCollectStack,MODAL,P:()=>P,B};\n';
 delete /** @type {any} */ (globalThis).__VOXTEST;
 (0, eval)(gameCode);
 
@@ -263,6 +263,31 @@ await test('ux: keybindings, invert-Y, camera smooth, scaling, a11y, perf HUD, a
   R.invCollectStack(held);
   assert.equal(held.count, 15);
   R.MODAL.slots = [];
+});
+
+await test('gfx: presets, shadow map tiers, AO remesh, fog/clouds/weather/water, and load estimator', () => {
+  R.applyGfxPreset('fast', true);
+  assert.equal(R.GFX.preset, 'fast');
+  assert.equal(R.getRes(), 0.75);
+  assert.equal(R.GFX.wth, 0);
+  assert.equal(R.GFX.wat, 0);
+  assert.equal(R.shadowMapRes(), 0);
+  assert.equal(R.gfxLoadEstimate().cls, 'light');
+
+  R.applyGfxPreset('fancy', true);
+  assert.equal(R.GFX.preset, 'fancy');
+  assert.equal(R.GFX.shq, 2);
+  assert.equal(R.shadowMapRes(), 1024);
+
+  // Changing AO marks chunks dirty and re-meshes cleanly with real r128 BufferAttributes
+  R.GFX.ao = 0;
+  R.applyGfxSettings({ remeshAO: true });
+  for (let i = 0; i < 6; i++) { R.stepSimulation(0.016); R.renderFrame(0.016); }
+  for (const ch of R.chunks.values()) {
+    if (!ch.meshes) continue;
+    for (const m of ch.meshes) assert.ok(m.geometry.getIndex().isBufferAttribute);
+  }
+  R.applyGfxPreset('balanced', true);
 });
 
 // =========================================================================

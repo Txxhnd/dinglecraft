@@ -3,7 +3,7 @@ const TPEX={};
 const HRE={on:false,installed:false,broken:false,corpses:[]};
 const HRL={on:false};
 const HRW={on:false,cutDepth:null};
-function shadowsOn(){return SHD.on;}
+function shadowsOn(){return !!(SHD.on||(typeof GFX!=='undefined'&&GFX.shq>0));}
 function tpSyncUI(){}
 function tpFrame(){}
 function tpEmit(){}
