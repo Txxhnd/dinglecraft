@@ -235,6 +235,17 @@ boot.run(async()=>{
    load(0,MPC.ARCH_Z[0]);if(gb(-70,70,MPC.ARCH_Z[0])!==B.PG_VELVET||gb(-70,71,MPC.ARCH_Z[0])!==0||gb(0,70,MPC.ARCH_Z[0])!==B.PG_VELVET)okk=false;
    ok('every border, wall, curtain and arch top is at y 70 (y 71-78 stay clear for the beacons)',okk);}
 
+  /* A solid 3x3x3 cube exposes 54 faces. Removing the center adds six. */
+  for(const start of [0,6,13]){
+    const ch={cx:10000,cz:10000,bl:new Uint8Array(16*80*16)};
+    const index=(x,y,z)=>((start+x)*80+20+y)*16+start+z;
+    for(let x=0;x<3;x++)for(let y=0;y<3;y++)for(let z=0;z<3;z++)ch.bl[index(x,y,z)]=B.STONE;
+    const solidMesh=T.meshChunk(ch).op;
+    ch.bl[index(1,1,1)]=B.AIR;
+    const hollow=T.meshChunk(ch).op;
+    ok('opaque face culling at local offset '+start,solidMesh.vc===54*4&&hollow.vc===60*4&&hollow.u.length===hollow.vc*2);
+  }
+
   /* ===== 11. gen / mesh budgets (40 chunks per biome, neighbours loaded; fail at 2x budget) ===== */
   {const sites={woods:[0,-110,3],kitchen:[10,-10,3],labs:[-45,110,3],palace:[45,100,3],swamp:[30,210,5.5],house:[0,-250,3],apron:[0,-185,3]},res=[];let okk=true;
    for(const [n,[x,z,mb]] of Object.entries(sites)){const cx0=Math.floor(x/16),cz0=Math.floor(z/16);

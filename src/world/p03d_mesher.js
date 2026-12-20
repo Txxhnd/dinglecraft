@@ -23,26 +23,20 @@ function buildFaces(){
       cc[t[0]]=s1[t[0]];cc[t[1]]=s2[t[1]];
       ao.push([s1,s2,cc]);
     }
-    return {n:d.n,verts,ao,sh:d.sh};
+    const offsets=ao.map(corner=>corner.map(delta=>bidx(...delta)));
+    return {n:d.n,verts,ao,sh:d.sh,offset:bidx(...d.n),offsets};
   });
 }
 const FACES=buildFaces();
-function faceVisible(id,nid){
-  const d=DEFS[id],nd=DEFS[nid];
-  if(id===nid&&d.cullSame)return false;
-  if(nd.opq)return false;
-  if(d.bucket==='wat'&&nid===B.WATER)return false;
-  return true;
-}
+
 function newBuf(){return {p:[],n:[],u:[],c:[],ix:[],vc:0};}
 function addQuad(b,x,y,z,F,uvr,br,lower){
   const u0=uvr[0],v0=uvr[1],u1=uvr[2],v1=uvr[3];
-  const uvs=[[u0,v0],[u1,v0],[u1,v1],[u0,v1]];
+  b.u.push(u0,v0,u1,v0,u1,v1,u0,v1);
   for(let i=0;i<4;i++){
     const V=F.verts[i];
     b.p.push(x+V[0],y+V[1]-(V[1]===1?lower:0),z+V[2]);
     b.n.push(F.n[0],F.n[1],F.n[2]);
-    b.u.push(uvs[i][0],uvs[i][1]);
     b.c.push(br[i],br[i],br[i]);
   }
   const s=b.vc;
@@ -71,6 +65,14 @@ function addCross(b,x,y,z,d){
 }
 function meshChunk(ch){
   const bl=ch.bl,x0=ch.cx*CH,z0=ch.cz*CH;
+  // Resolve flags once per block type instead of once per face and AO sample.
+  const opaque=new Uint8Array(256),special=new Uint8Array(256);
+  for(let i=0;i<256;i++){
+    const d=DEFS[i];if(!d)continue;
+    opaque[i]=d.opq?1:0;
+    special[i]=d.bed||d.crm||d.pcord||d.rail||d.railup||d.ramp||d.door||d.wt||d.cross?1:0;
+  }
+  const br=[0,0,0,0];
   const bufs={op:newBuf(),cut:newBuf(),wat:newBuf()};
   const gb=(x,y,z)=>{
     if(y<0)return B.BEDROCK;
@@ -79,36 +81,42 @@ function meshChunk(ch){
     return getBlock(x0+x,y,z0+z);
   };
   for(let lx=0;lx<CH;lx++)for(let lz=0;lz<CH;lz++)for(let y=0;y<WH;y++){
-    const id=bl[bidx(lx,y,lz)];
+    const index=bidx(lx,y,lz),id=bl[index];
     if(id===B.AIR)continue;
     const d=DEFS[id];
-    if(d.bed){addBed(bufs.cut,lx,y,lz);continue;}
-    if(d.crm&&crMesh(bufs,lx,y,lz,d,gb,ch))continue;
-    if(d.pcord){piCordMesh(bufs.cut,lx,y,lz,gb,d);continue;}
-    if(d.rail){addRail(bufs.cut,lx,y,lz,gb);continue;}
-    if(d.railup){addRailUp(bufs.cut,lx,y,lz,d);continue;}
-    if(d.ramp){addRamp(bufs.cut,lx,y,lz,d);continue;}
-    if(d.door){addDoor(bufs.cut,lx,y,lz,d);continue;}
-    if(d.wt){addWallTorch(bufs.cut,lx,y,lz,d);continue;}
-    if(d.cross){addCross(bufs.cut,lx,y,lz,d);continue;}
+    if(special[id]){
+      if(d.bed){addBed(bufs.cut,lx,y,lz);continue;}
+      if(d.crm&&crMesh(bufs,lx,y,lz,d,gb,ch))continue;
+      if(d.pcord){piCordMesh(bufs.cut,lx,y,lz,gb,d);continue;}
+      if(d.rail){addRail(bufs.cut,lx,y,lz,gb);continue;}
+      if(d.railup){addRailUp(bufs.cut,lx,y,lz,d);continue;}
+      if(d.ramp){addRamp(bufs.cut,lx,y,lz,d);continue;}
+      if(d.door){addDoor(bufs.cut,lx,y,lz,d);continue;}
+      if(d.wt){addWallTorch(bufs.cut,lx,y,lz,d);continue;}
+      if(d.cross){addCross(bufs.cut,lx,y,lz,d);continue;}
+    }
+    // Interior faces can look up the neighbor by its fixed offset in the block array.
+    const interior=lx>0&&lx<CH-1&&lz>0&&lz<CH-1&&y>0&&y<WH-1;
+    if(interior&&opaque[bl[index-1]]&&opaque[bl[index+1]]&&
+       opaque[bl[index-CH]]&&opaque[bl[index+CH]]&&
+       opaque[bl[index-CH*WH]]&&opaque[bl[index+CH*WH]])continue;
     for(let f=0;f<6;f++){
       const F=FACES[f];
-      const nid=gb(lx+F.n[0],y+F.n[1],lz+F.n[2]);
-      if(!faceVisible(id,nid))continue;
+      const nid=interior?bl[index+F.offset]:gb(lx+F.n[0],y+F.n[1],lz+F.n[2]);
+      if(opaque[nid]||(id===nid&&d.cullSame)||(d.bucket==='wat'&&nid===B.WATER))continue;
       const ti=f===0?d._t.top:(f===1?d._t.bot:d._t.side);
-      const br=[0,0,0,0];
       for(let v=0;v<4;v++){
         let ao=3;
         if(d.bucket==='op'){
-          const A=F.ao[v];
-          const s1=DEFS[gb(lx+A[0][0],y+A[0][1],lz+A[0][2])].opq?1:0;
-          const s2=DEFS[gb(lx+A[1][0],y+A[1][1],lz+A[1][2])].opq?1:0;
-          const cc=DEFS[gb(lx+A[2][0],y+A[2][1],lz+A[2][2])].opq?1:0;
-          ao=(s1&&s2)?0:3-(s1+s2+cc);
+          const A=F.ao[v],O=F.offsets[v];
+          const s1=opaque[interior?bl[index+O[0]]:gb(lx+A[0][0],y+A[0][1],lz+A[0][2])];
+          const s2=opaque[interior?bl[index+O[1]]:gb(lx+A[1][0],y+A[1][1],lz+A[1][2])];
+          if(s1&&s2)ao=0;
+          else ao=3-s1-s2-opaque[interior?bl[index+O[2]]:gb(lx+A[2][0],y+A[2][1],lz+A[2][2])];
         }
         br[v]=F.sh*(.45+.55*(ao/3));
       }
-      const lower=(id===B.WATER&&f===0&&gb(lx,y+1,lz)!==B.WATER)?.12:0;
+      const lower=(id===B.WATER&&f===0&&nid!==B.WATER)?.12:0;
       addQuad(bufs[d.bucket],lx,y,lz,F,tileUV(ti),br,lower);
     }
   }

@@ -5,6 +5,7 @@
 const PATCH_LOG=[
  {v:GAME_VERSION,label:RELEASE_LABEL,title:'Offline renderer compatibility',lines:[
     'The same offline file now runs OG graphics on WebGL 1 and supports Hyperreal on WebGL 2.',
+    'Reduced chunk meshing work by skipping enclosed blocks and caching neighbor offsets.',
     'When opening the game from disk, new world saves also use a local IndexedDB backup where available.',
   ]},
  {v:'7.2',label:'Release 1.2',title:'Three.js renderer upgrade',lines:[
