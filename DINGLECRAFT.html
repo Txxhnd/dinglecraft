@@ -352,41 +352,64 @@ body.photo-on #handname,body.photo-on #debug{display:none!important}
   linear-gradient(to right,transparent 49.85%,rgba(255,255,255,.55) 49.95%,rgba(255,255,255,.55) 50.1%,transparent 50.2%),
   linear-gradient(to bottom,transparent 49.85%,rgba(255,255,255,.55) 49.95%,rgba(255,255,255,.55) 50.1%,transparent 50.2%)}
 #photo_flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity 110ms ease-out;z-index:60}
-#photo_hint{position:fixed;left:14px;bottom:14px;z-index:56;pointer-events:none;padding:5px 10px;
-  background:rgba(12,12,16,.66);border:1px solid rgba(255,255,255,.22);color:#eee;
-  font:bold 11px 'Courier New',monospace;letter-spacing:.2px}
-.photo-drawer{position:fixed;right:12px;top:12px;bottom:12px;width:270px;z-index:57;cursor:default;
-  display:flex;flex-direction:column;background:rgba(18,16,14,.84);border:2px solid rgba(255,255,255,.24);
+#photo_hint{position:fixed;left:50%;transform:translateX(-50%);bottom:164px;z-index:56;pointer-events:none;padding:4px 10px;
+  background:rgba(12,12,16,.66);border:1px solid rgba(255,255,255,.2);color:#eee;
+  font:bold 11px 'Courier New',monospace;letter-spacing:.2px;white-space:nowrap}
+#photo_hint.ph-preview{left:12px;transform:none;bottom:12px}
+#ph_show{position:fixed;right:12px;top:12px;z-index:58;width:auto;margin:0;padding:6px 10px;font-size:11px;
+  background:rgba(18,16,14,.84);border-color:rgba(255,255,255,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.photo-dock{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;width:calc(100% - 24px);max-width:960px;z-index:57;cursor:default;
+  display:flex;flex-direction:column;background:rgba(18,16,14,.88);border:2px solid rgba(255,255,255,.24);
   color:#f2ede2;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
   font-family:'Courier New',monospace;box-shadow:0 8px 28px rgba(0,0,0,.55)}
-.ph-head{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 10px;
-  border-bottom:1px solid rgba(255,255,255,.16);font-weight:bold;font-size:13px;flex:none}
-.ph-hbtns{display:flex;gap:4px}
-.ph-hbtns .mc-btn{width:auto;margin:0;padding:4px 7px;font-size:11px}
-.ph-body{flex:1 1 auto;overflow-y:auto;padding:6px 10px 10px}
-.ph-sec{margin:10px 0 4px;font-size:11px;font-weight:bold;text-transform:uppercase;letter-spacing:.6px;
-  color:#ffdd80;border-bottom:1px solid rgba(255,255,255,.14);padding-bottom:2px}
-.ph-lbl{display:flex;justify-content:space-between;font-size:11px;color:#ddd;margin-top:4px}
-.ph-seg{display:flex;flex-wrap:wrap;gap:3px;margin:3px 0 4px}
-.ph-seg .mc-btn{flex:1 0 30%;width:auto;margin:0;padding:4px 5px;font-size:11px}
-.ph-seg.ph-seg2 .mc-btn{flex:1 0 46%}
+.ph-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;
+  border-bottom:1px solid rgba(255,255,255,.16);background:rgba(12,10,9,.65);flex:none}
+.ph-title{font-weight:bold;font-size:12px;white-space:nowrap}
+.ph-tabs{display:flex;gap:4px;flex:1;justify-content:center}
+.ph-tabs .mc-btn{width:auto;margin:0;padding:4px 12px;font-size:11px;min-width:74px}
+.ph-tabs .mc-btn.on{background:linear-gradient(#5da83e,#3d7426);color:#fff}
+.ph-hbtns{display:flex;gap:4px;flex:none}
+.ph-hbtns .mc-btn{width:auto;margin:0;padding:4px 8px;font-size:11px;white-space:nowrap}
+.ph-main{display:flex;align-items:stretch;gap:0;min-height:102px}
+.ph-body{flex:1 1 auto;min-width:0;padding:8px 12px 9px}
+.ph-pane{display:none;align-items:flex-start;gap:14px}
+.ph-pane.on{display:flex}
+.ph-col{flex:1 1 0;min-width:0}
+.ph-col-wide{flex:1.6 1 0}
+.ph-col-slots{flex:1.05 1 0;min-width:210px}
+.ph-col-togs{flex:0 0 124px;display:flex;flex-direction:column;gap:4px}
+.ph-col-togs .mc-btn{margin:0!important}
+.ph-lbl{display:flex;justify-content:space-between;font-size:11px;color:#ddd;margin:2px 0 4px;white-space:nowrap}
+.ph-seg{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 5px}
+.ph-seg .mc-btn{flex:0 1 auto;width:auto;min-width:68px;margin:0;padding:4px 10px;font-size:11px;white-space:nowrap}
+.ph-seg.ph-seg2 .mc-btn{min-width:74px}
+.ph-seg.ph-seg3 .mc-btn{min-width:68px}
+.ph-seg.ph-seg4 .mc-btn{min-width:82px}
 .ph-seg .mc-btn.on{background:linear-gradient(#5da83e,#3d7426);color:#fff}
-.ph-row{display:flex;gap:4px;margin:4px 0}
-.ph-row .mc-btn{flex:1;width:auto;margin:0;padding:5px 6px;font-size:11px}
-.photo-drawer .range{height:18px;margin:1px 0 3px}
-.photo-drawer .mc-btn.small{margin:3px 0;padding:5px 6px;font-size:11px}
-.ph-slots{display:flex;flex-direction:column;gap:3px;margin:3px 0 4px}
+.ph-row{display:flex;gap:4px;margin:0}
+.ph-row .mc-btn{flex:0 1 auto;width:auto;min-width:84px;margin:0;padding:4px 10px;font-size:11px;white-space:nowrap}
+.ph-foot .ph-seg .mc-btn,.ph-foot .ph-row .mc-btn{flex:1 1 0;min-width:0;padding:4px 6px}
+.photo-dock .range{height:16px;margin:0 0 6px}
+.photo-dock .mc-btn.small{margin:0;padding:4px 6px;font-size:11px}
+.ph-slots{display:flex;flex-direction:column;gap:3px;margin:0}
 .ph-slot{display:flex;gap:3px}
-.ph-slot .mc-btn{margin:0;padding:4px 5px;font-size:11px;width:auto}
+.ph-slot .mc-btn{margin:0;padding:3px 6px;font-size:11px;width:auto;white-space:nowrap}
 .ph-slot .ph-sl-load{flex:1;text-align:left}
 .ph-slot .ph-sl-load.empty{opacity:.68}
 .ph-slot .ph-sl-load.on{background:linear-gradient(#5da83e,#3d7426);color:#fff;opacity:1}
 .ph-slot .ph-sl-act{flex:none;min-width:26px}
 .ph-slot .ph-cl:hover{background:linear-gradient(#b05050,#7d2f2f);color:#fff}
-.ph-foot{flex:none;padding:7px 10px 9px;border-top:2px solid rgba(255,255,255,.18);background:rgba(12,10,9,.78)}
-.ph-foot .ph-seg{margin:0 0 5px}
-.ph-foot .ph-shot{width:100%;margin:0 0 4px;padding:8px 10px;font-size:13px;font-weight:bold}
+.ph-foot{flex:0 0 184px;display:flex;flex-direction:column;justify-content:center;gap:4px;
+  padding:7px 10px;border-left:2px solid rgba(255,255,255,.16);background:rgba(12,10,9,.7)}
+.ph-foot .ph-seg{margin:0}
+.ph-foot .ph-shot{width:100%;margin:0;padding:8px 10px;font-size:12px;font-weight:bold}
 .ph-foot .ph-row{margin:0}
+@media (max-width:860px){
+  .ph-main{flex-direction:column}
+  .ph-pane.on{flex-wrap:wrap;gap:8px}
+  .ph-foot{flex:none;border-left:none;border-top:2px solid rgba(255,255,255,.16)}
+  #photo_hint{display:none}
+}
 .ring{display:inline-flex;align-items:flex-end;margin-right:4px}
 .rct{font-size:11px;color:#ffd24a;margin-left:1px}
 #dis{position:absolute;top:8px;left:50%;transform:translateX(-50%);display:none;
@@ -1013,98 +1036,133 @@ body.photo-on #handname,body.photo-on #debug{display:none!important}
     <div id="photo_grid" class="pgrid-off"></div>
   </div>
   <div id="photo_flash"></div>
-  <div id="photo_hint">WASD/Space/Shift Move · Drag Look · Scroll FOV · [ / ] Presets · H Hide UI · Esc Exit</div>
-  <aside id="photo_ui" class="photo-drawer">
-    <div class="ph-head">
-      <span>📸 Photo Mode</span>
+  <div id="photo_hint">WASD/Space/Shift Move · Drag Look · Scroll FOV · [ / ] Presets · H Preview · Esc Exit</div>
+  <button id="ph_show" class="mc-btn small" style="display:none" title="Show Photo Mode UI (H)">👁 Show UI (H)</button>
+  <aside id="photo_ui" class="photo-dock" aria-label="Photo Mode Controls">
+    <div class="ph-bar">
+      <div class="ph-title">📸 Photo Mode</div>
+      <div id="ph_tabs" class="ph-tabs" role="tablist" aria-label="Photo Mode Sections">
+        <button class="mc-btn on" role="tab" data-phtab="presets" aria-selected="true">Presets</button>
+        <button class="mc-btn" role="tab" data-phtab="cam" aria-selected="false">Camera</button>
+        <button class="mc-btn" role="tab" data-phtab="frame" aria-selected="false">Framing</button>
+        <button class="mc-btn" role="tab" data-phtab="grade" aria-selected="false">Grade</button>
+      </div>
       <div class="ph-hbtns">
-        <button id="ph_hide" class="mc-btn small" title="Hide UI (H)">Hide (H)</button>
+        <button id="ph_hide" class="mc-btn small" title="Preview full view / Hide UI (H)">👁 Preview</button>
         <button id="ph_close" class="mc-btn small danger" title="Exit Photo Mode (Esc)">Close</button>
       </div>
     </div>
-    <div class="ph-body">
-      <div class="ph-sec">Presets</div>
-      <div id="ph_presets" class="ph-seg ph-seg2" role="group" aria-label="Photo Presets">
-        <button class="mc-btn on" data-pre="default">Default</button>
-        <button class="mc-btn" data-pre="build">Build</button>
-        <button class="mc-btn" data-pre="golden">Golden</button>
-        <button class="mc-btn" data-pre="cinematic">Cinematic</button>
-        <button class="mc-btn" data-pre="action">Action</button>
-        <button class="mc-btn" data-pre="portrait">Portrait</button>
-        <button class="mc-btn" data-pre="midnight">Midnight</button>
-        <button class="mc-btn" data-pre="postcard">Postcard</button>
-      </div>
-      <div class="ph-row">
-        <button id="ph_ptod" class="mc-btn small" title="When On, presets like Golden Hour and Midnight also preview their ideal time of day">Preset Time: On</button>
-        <button id="ph_reset" class="mc-btn small" title="Reset camera position, roll, and FOV">Reset Cam</button>
-      </div>
-      <div class="ph-lbl">Custom Slots <span style="opacity:.7">([ / ] cycle)</span></div>
-      <div id="ph_slots" class="ph-slots">
-        <div class="ph-slot"><button id="ph_sl0" class="mc-btn ph-sl-load empty">Slot 1 (empty)</button><button id="ph_sv0" class="mc-btn ph-sl-act">Save</button><button id="ph_cl0" class="mc-btn ph-sl-act ph-cl" title="Clear Slot 1">×</button></div>
-        <div class="ph-slot"><button id="ph_sl1" class="mc-btn ph-sl-load empty">Slot 2 (empty)</button><button id="ph_sv1" class="mc-btn ph-sl-act">Save</button><button id="ph_cl1" class="mc-btn ph-sl-act ph-cl" title="Clear Slot 2">×</button></div>
-        <div class="ph-slot"><button id="ph_sl2" class="mc-btn ph-sl-load empty">Slot 3 (empty)</button><button id="ph_sv2" class="mc-btn ph-sl-act">Save</button><button id="ph_cl2" class="mc-btn ph-sl-act ph-cl" title="Clear Slot 3">×</button></div>
+    <div class="ph-main">
+      <div class="ph-body">
+        <div class="ph-pane on" data-phpane="presets">
+          <div class="ph-col ph-col-wide">
+            <div class="ph-lbl">Built-in Presets <span style="opacity:.7">([ / ] cycle)</span></div>
+            <div id="ph_presets" class="ph-seg ph-seg4" role="group" aria-label="Photo Presets">
+              <button class="mc-btn on" data-pre="default">Default</button>
+              <button class="mc-btn" data-pre="build">Build</button>
+              <button class="mc-btn" data-pre="golden">Golden</button>
+              <button class="mc-btn" data-pre="cinematic">Cinematic</button>
+              <button class="mc-btn" data-pre="action">Action</button>
+              <button class="mc-btn" data-pre="portrait">Portrait</button>
+              <button class="mc-btn" data-pre="midnight">Midnight</button>
+              <button class="mc-btn" data-pre="postcard">Postcard</button>
+            </div>
+            <div class="ph-row">
+              <button id="ph_ptod" class="mc-btn small" title="When On, presets like Golden Hour and Midnight also preview their ideal time of day">Time: On</button>
+              <button id="ph_reset" class="mc-btn small" title="Reset camera position, roll, and FOV">Reset Cam</button>
+            </div>
+          </div>
+          <div class="ph-col ph-col-slots">
+            <div class="ph-lbl">Custom Slots</div>
+            <div id="ph_slots" class="ph-slots">
+              <div class="ph-slot"><button id="ph_sl0" class="mc-btn ph-sl-load empty">Slot 1 (empty)</button><button id="ph_sv0" class="mc-btn ph-sl-act">Save</button><button id="ph_cl0" class="mc-btn ph-sl-act ph-cl" title="Clear Slot 1">×</button></div>
+              <div class="ph-slot"><button id="ph_sl1" class="mc-btn ph-sl-load empty">Slot 2 (empty)</button><button id="ph_sv1" class="mc-btn ph-sl-act">Save</button><button id="ph_cl1" class="mc-btn ph-sl-act ph-cl" title="Clear Slot 2">×</button></div>
+              <div class="ph-slot"><button id="ph_sl2" class="mc-btn ph-sl-load empty">Slot 3 (empty)</button><button id="ph_sv2" class="mc-btn ph-sl-act">Save</button><button id="ph_cl2" class="mc-btn ph-sl-act ph-cl" title="Clear Slot 3">×</button></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ph-pane" data-phpane="cam">
+          <div class="ph-col">
+            <div class="ph-lbl">FOV <span id="ph_fovv">75°</span></div>
+            <input id="ph_fov" class="range" type="range" min="25" max="110" step="1" value="75">
+            <div class="ph-lbl">Dutch Roll <span id="ph_rollv">0°</span></div>
+            <input id="ph_roll" class="range" type="range" min="-30" max="30" step="1" value="0">
+          </div>
+          <div class="ph-col">
+            <div class="ph-lbl">Move Speed <span id="ph_spdv">1.0×</span></div>
+            <input id="ph_spd" class="range" type="range" min="0.5" max="3" step="0.1" value="1">
+            <div class="ph-lbl">Time Preview <span id="ph_todv">06:00</span></div>
+            <input id="ph_tod" class="range" type="range" min="0" max="1000" step="2" value="250">
+          </div>
+          <div class="ph-col ph-col-togs">
+            <div class="ph-lbl">Scene Options</div>
+            <button id="ph_body" class="mc-btn small">Body: On</button>
+            <button id="ph_stamp" class="mc-btn small">Stamp: Off</button>
+          </div>
+        </div>
+
+        <div class="ph-pane" data-phpane="frame">
+          <div class="ph-col ph-col-wide">
+            <div class="ph-lbl">Aspect Ratio Crop</div>
+            <div id="ph_crop" class="ph-seg ph-seg3" role="group" aria-label="Aspect Ratio">
+              <button class="mc-btn on" data-crop="full">Full</button>
+              <button class="mc-btn" data-crop="16:9">16:9</button>
+              <button class="mc-btn" data-crop="4:3">4:3</button>
+              <button class="mc-btn" data-crop="1:1">1:1</button>
+              <button class="mc-btn" data-crop="9:16">9:16</button>
+              <button class="mc-btn" data-crop="21:9">21:9</button>
+            </div>
+          </div>
+          <div class="ph-col">
+            <div class="ph-lbl">Composition Grid</div>
+            <div id="ph_grid" class="ph-seg ph-seg2" role="group" aria-label="Composition Grid">
+              <button class="mc-btn on" data-grid="off">Off</button>
+              <button class="mc-btn" data-grid="thirds">Thirds</button>
+              <button class="mc-btn" data-grid="golden">Golden</button>
+              <button class="mc-btn" data-grid="cross">Cross</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="ph-pane" data-phpane="grade">
+          <div class="ph-col ph-col-wide">
+            <div class="ph-lbl">Color Filter</div>
+            <div id="ph_filter" class="ph-seg ph-seg4" role="group" aria-label="Color Filter">
+              <button class="mc-btn on" data-flt="none">None</button>
+              <button class="mc-btn" data-flt="warm">Warm</button>
+              <button class="mc-btn" data-flt="cool">Cool</button>
+              <button class="mc-btn" data-flt="vintage">Vintage</button>
+              <button class="mc-btn" data-flt="noir">Noir</button>
+              <button class="mc-btn" data-flt="vivid">Vivid</button>
+              <button class="mc-btn" data-flt="sunset">Sunset</button>
+            </div>
+          </div>
+          <div class="ph-col">
+            <div class="ph-lbl">Exposure <span id="ph_brtv">100%</span></div>
+            <input id="ph_brt" class="range" type="range" min="70" max="140" step="2" value="100">
+            <div class="ph-lbl">Contrast <span id="ph_conv">100%</span></div>
+            <input id="ph_con" class="range" type="range" min="70" max="150" step="2" value="100">
+          </div>
+          <div class="ph-col">
+            <div class="ph-lbl">Saturation <span id="ph_satv">100%</span></div>
+            <input id="ph_sat" class="range" type="range" min="0" max="180" step="2" value="100">
+            <div class="ph-lbl">Vignette <span id="ph_vigv">0%</span></div>
+            <input id="ph_vig" class="range" type="range" min="0" max="80" step="2" value="0">
+          </div>
+        </div>
       </div>
 
-      <div class="ph-sec">Camera &amp; Scene</div>
-      <div class="ph-lbl">FOV <span id="ph_fovv">75°</span></div>
-      <input id="ph_fov" class="range" type="range" min="25" max="110" step="1" value="75">
-      <div class="ph-lbl">Dutch Roll <span id="ph_rollv">0°</span></div>
-      <input id="ph_roll" class="range" type="range" min="-30" max="30" step="1" value="0">
-      <div class="ph-lbl">Move Speed <span id="ph_spdv">1.0×</span></div>
-      <input id="ph_spd" class="range" type="range" min="0.5" max="3" step="0.1" value="1">
-      <div class="ph-lbl">Time Preview <span id="ph_todv">06:00</span></div>
-      <input id="ph_tod" class="range" type="range" min="0" max="1000" step="2" value="250">
-      <div class="ph-row">
-        <button id="ph_body" class="mc-btn small">Player Body: Shown</button>
-        <button id="ph_stamp" class="mc-btn small">Stamp: Off</button>
-      </div>
-
-      <div class="ph-sec">Framing</div>
-      <div class="ph-lbl">Aspect Crop</div>
-      <div id="ph_crop" class="ph-seg" role="group" aria-label="Aspect Ratio">
-        <button class="mc-btn on" data-crop="full">Full</button>
-        <button class="mc-btn" data-crop="16:9">16:9</button>
-        <button class="mc-btn" data-crop="4:3">4:3</button>
-        <button class="mc-btn" data-crop="1:1">1:1</button>
-        <button class="mc-btn" data-crop="9:16">9:16</button>
-        <button class="mc-btn" data-crop="21:9">21:9</button>
-      </div>
-      <div class="ph-lbl">Composition Grid</div>
-      <div id="ph_grid" class="ph-seg ph-seg2" role="group" aria-label="Composition Grid">
-        <button class="mc-btn on" data-grid="off">Off</button>
-        <button class="mc-btn" data-grid="thirds">Thirds</button>
-        <button class="mc-btn" data-grid="golden">Golden</button>
-        <button class="mc-btn" data-grid="cross">Cross</button>
-      </div>
-
-      <div class="ph-sec">Filter &amp; Grade</div>
-      <div id="ph_filter" class="ph-seg" role="group" aria-label="Color Filter">
-        <button class="mc-btn on" data-flt="none">None</button>
-        <button class="mc-btn" data-flt="warm">Warm</button>
-        <button class="mc-btn" data-flt="cool">Cool</button>
-        <button class="mc-btn" data-flt="vintage">Vintage</button>
-        <button class="mc-btn" data-flt="noir">Noir</button>
-        <button class="mc-btn" data-flt="vivid">Vivid</button>
-        <button class="mc-btn" data-flt="sunset">Sunset</button>
-      </div>
-      <div class="ph-lbl">Exposure <span id="ph_brtv">100%</span></div>
-      <input id="ph_brt" class="range" type="range" min="70" max="140" step="2" value="100">
-      <div class="ph-lbl">Contrast <span id="ph_conv">100%</span></div>
-      <input id="ph_con" class="range" type="range" min="70" max="150" step="2" value="100">
-      <div class="ph-lbl">Saturation <span id="ph_satv">100%</span></div>
-      <input id="ph_sat" class="range" type="range" min="0" max="180" step="2" value="100">
-      <div class="ph-lbl">Vignette <span id="ph_vigv">0%</span></div>
-      <input id="ph_vig" class="range" type="range" min="0" max="80" step="2" value="0">
-    </div>
-    <div class="ph-foot">
-      <div id="ph_scale" class="ph-seg ph-seg2" role="group" aria-label="Capture Resolution">
-        <button class="mc-btn on" data-sc="1">1× Native</button>
-        <button class="mc-btn" data-sc="2">2× Crisp</button>
-      </div>
-      <button id="ph_png" class="mc-btn tgo ph-shot">📸 Save PNG</button>
-      <div class="ph-row">
-        <button id="ph_webp" class="mc-btn small">Save WebP</button>
-        <button id="ph_copy" class="mc-btn small">Copy</button>
+      <div class="ph-foot">
+        <div id="ph_scale" class="ph-seg ph-seg2" role="group" aria-label="Capture Resolution">
+          <button class="mc-btn on" data-sc="1">1× Native</button>
+          <button class="mc-btn" data-sc="2">2× Crisp</button>
+        </div>
+        <button id="ph_png" class="mc-btn tgo ph-shot">📸 Save PNG</button>
+        <div class="ph-row">
+          <button id="ph_webp" class="mc-btn small">WebP</button>
+          <button id="ph_copy" class="mc-btn small">Copy</button>
+        </div>
       </div>
     </div>
   </aside>
@@ -15795,7 +15853,7 @@ const PHOTO={
   save:null,x:0,y:0,z:0,yaw:0,pitch:0,roll:0,fov:75,spd:1,
   tod:0.25,hidePlayer:false,crop:'full',grid:'off',filter:'none',
   brt:100,con:100,sat:100,vig:0,ui:true,stamp:false,scale:1,
-  preset:'default',applyTod:true,slots:[null,null,null],slotsLoaded:false,
+  preset:'default',applyTod:true,slots:[null,null,null],slotsLoaded:false,tab:'presets',
   drag:false,lx:0,ly:0,dirty:false,skyDirty:false,keys:{}
 };
 const PHOTO_PRESETS={
@@ -15957,6 +16015,18 @@ function photoTick(dt){
     photoRenderOnce();
   }
 }
+function photoSetTab(tab){
+  PHOTO.tab=tab||'presets';
+  const tabs=$('ph_tabs');
+  if(tabs&&typeof tabs.querySelectorAll==='function')for(const b of tabs.querySelectorAll('[data-phtab]')){
+    const on=b.getAttribute('data-phtab')===PHOTO.tab;
+    b.classList.toggle('on',on);b.setAttribute('aria-selected',on?'true':'false');
+  }
+  const ui=$('photo_ui');
+  if(ui&&typeof ui.querySelectorAll==='function')for(const p of ui.querySelectorAll('[data-phpane]')){
+    p.classList.toggle('on',p.getAttribute('data-phpane')===PHOTO.tab);
+  }
+}
 function photoApplyPreview(){
   const gl=$('gl');
   if(gl&&gl.style)gl.style.filter=photoOpen?photoCssFilter():'';
@@ -15981,8 +16051,14 @@ function photoApplyPreview(){
   }
   const ui=$('photo_ui');
   if(ui&&ui.style)ui.style.display=(photoOpen&&PHOTO.ui)?'flex':'none';
+  const sh=$('ph_show');
+  if(sh&&sh.style)sh.style.display=(photoOpen&&!PHOTO.ui)?'block':'none';
   const hint=$('photo_hint');
-  if(hint)hint.textContent=PHOTO.ui?'WASD/Space/Shift Move · Drag Look · Scroll FOV · [ / ] Presets · H Hide UI · Esc Exit':'UI hidden · [ / ] Presets · H Show UI · F2/Esc Exit';
+  if(hint){
+    hint.textContent=PHOTO.ui?'WASD/Space/Shift Move · Drag Look · Scroll FOV · [ / ] Presets · H Preview · Esc Exit':'Preview · [ / ] Presets · H Show UI · F2/Esc Exit';
+    if(hint.classList&&typeof hint.classList.toggle==='function')hint.classList.toggle('ph-preview',!PHOTO.ui);
+  }
+  photoSetTab(PHOTO.tab);
   photoSyncUI();
 }
 function photoSyncUI(){
@@ -16002,7 +16078,7 @@ function photoSyncUI(){
   seg('ph_grid','data-grid',PHOTO.grid);
   seg('ph_filter','data-flt',PHOTO.filter);
   seg('ph_scale','data-sc',PHOTO.scale);
-  const pt=$('ph_ptod');if(pt)pt.textContent='Preset Time: '+(PHOTO.applyTod?'On':'Off');
+  const pt=$('ph_ptod');if(pt)pt.textContent='Time: '+(PHOTO.applyTod?'On':'Off');
   for(let i=0;i<3;i++){
     const lb=$('ph_sl'+i);
     if(lb){
@@ -16014,7 +16090,7 @@ function photoSyncUI(){
       }
     }
   }
-  const pb=$('ph_body');if(pb)pb.textContent='Player Body: '+(PHOTO.hidePlayer?'Hidden':'Shown');
+  const pb=$('ph_body');if(pb)pb.textContent='Body: '+(PHOTO.hidePlayer?'Off':'On');
   const st=$('ph_stamp');if(st)st.textContent='Stamp: '+(PHOTO.stamp?'On':'Off');
 }
 function photoResetCam(){
@@ -16225,6 +16301,8 @@ function photoExport(fmt){
   on('ph_close',()=>{closePhoto();if(typeof playS==='function')playS('click');});
   on('ph_reset',()=>{photoResetCam();if(typeof playS==='function')playS('click');});
   on('ph_hide',()=>{PHOTO.ui=false;photoApplyPreview();});
+  on('ph_show',()=>{PHOTO.ui=true;photoApplyPreview();});
+  {const tabs=$('ph_tabs');if(tabs&&typeof tabs.querySelectorAll==='function')for(const tb of tabs.querySelectorAll('[data-phtab]')){tb.onclick=()=>{photoSetTab(tb.getAttribute('data-phtab'));if(typeof playS==='function')playS('click');};}}
   on('ph_png',()=>photoExport('png'));
   on('ph_webp',()=>photoExport('webp'));
   on('ph_copy',()=>photoExport('copy'));

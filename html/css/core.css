@@ -345,38 +345,61 @@ body.photo-on #handname,body.photo-on #debug{display:none!important}
   linear-gradient(to right,transparent 49.85%,rgba(255,255,255,.55) 49.95%,rgba(255,255,255,.55) 50.1%,transparent 50.2%),
   linear-gradient(to bottom,transparent 49.85%,rgba(255,255,255,.55) 49.95%,rgba(255,255,255,.55) 50.1%,transparent 50.2%)}
 #photo_flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity 110ms ease-out;z-index:60}
-#photo_hint{position:fixed;left:14px;bottom:14px;z-index:56;pointer-events:none;padding:5px 10px;
-  background:rgba(12,12,16,.66);border:1px solid rgba(255,255,255,.22);color:#eee;
-  font:bold 11px 'Courier New',monospace;letter-spacing:.2px}
-.photo-drawer{position:fixed;right:12px;top:12px;bottom:12px;width:270px;z-index:57;cursor:default;
-  display:flex;flex-direction:column;background:rgba(18,16,14,.84);border:2px solid rgba(255,255,255,.24);
+#photo_hint{position:fixed;left:50%;transform:translateX(-50%);bottom:164px;z-index:56;pointer-events:none;padding:4px 10px;
+  background:rgba(12,12,16,.66);border:1px solid rgba(255,255,255,.2);color:#eee;
+  font:bold 11px 'Courier New',monospace;letter-spacing:.2px;white-space:nowrap}
+#photo_hint.ph-preview{left:12px;transform:none;bottom:12px}
+#ph_show{position:fixed;right:12px;top:12px;z-index:58;width:auto;margin:0;padding:6px 10px;font-size:11px;
+  background:rgba(18,16,14,.84);border-color:rgba(255,255,255,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.photo-dock{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;width:calc(100% - 24px);max-width:960px;z-index:57;cursor:default;
+  display:flex;flex-direction:column;background:rgba(18,16,14,.88);border:2px solid rgba(255,255,255,.24);
   color:#f2ede2;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
   font-family:'Courier New',monospace;box-shadow:0 8px 28px rgba(0,0,0,.55)}
-.ph-head{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 10px;
-  border-bottom:1px solid rgba(255,255,255,.16);font-weight:bold;font-size:13px;flex:none}
-.ph-hbtns{display:flex;gap:4px}
-.ph-hbtns .mc-btn{width:auto;margin:0;padding:4px 7px;font-size:11px}
-.ph-body{flex:1 1 auto;overflow-y:auto;padding:6px 10px 10px}
-.ph-sec{margin:10px 0 4px;font-size:11px;font-weight:bold;text-transform:uppercase;letter-spacing:.6px;
-  color:#ffdd80;border-bottom:1px solid rgba(255,255,255,.14);padding-bottom:2px}
-.ph-lbl{display:flex;justify-content:space-between;font-size:11px;color:#ddd;margin-top:4px}
-.ph-seg{display:flex;flex-wrap:wrap;gap:3px;margin:3px 0 4px}
-.ph-seg .mc-btn{flex:1 0 30%;width:auto;margin:0;padding:4px 5px;font-size:11px}
-.ph-seg.ph-seg2 .mc-btn{flex:1 0 46%}
+.ph-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;
+  border-bottom:1px solid rgba(255,255,255,.16);background:rgba(12,10,9,.65);flex:none}
+.ph-title{font-weight:bold;font-size:12px;white-space:nowrap}
+.ph-tabs{display:flex;gap:4px;flex:1;justify-content:center}
+.ph-tabs .mc-btn{width:auto;margin:0;padding:4px 12px;font-size:11px;min-width:74px}
+.ph-tabs .mc-btn.on{background:linear-gradient(#5da83e,#3d7426);color:#fff}
+.ph-hbtns{display:flex;gap:4px;flex:none}
+.ph-hbtns .mc-btn{width:auto;margin:0;padding:4px 8px;font-size:11px;white-space:nowrap}
+.ph-main{display:flex;align-items:stretch;gap:0;min-height:102px}
+.ph-body{flex:1 1 auto;min-width:0;padding:8px 12px 9px}
+.ph-pane{display:none;align-items:flex-start;gap:14px}
+.ph-pane.on{display:flex}
+.ph-col{flex:1 1 0;min-width:0}
+.ph-col-wide{flex:1.6 1 0}
+.ph-col-slots{flex:1.05 1 0;min-width:210px}
+.ph-col-togs{flex:0 0 124px;display:flex;flex-direction:column;gap:4px}
+.ph-col-togs .mc-btn{margin:0!important}
+.ph-lbl{display:flex;justify-content:space-between;font-size:11px;color:#ddd;margin:2px 0 4px;white-space:nowrap}
+.ph-seg{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 5px}
+.ph-seg .mc-btn{flex:0 1 auto;width:auto;min-width:68px;margin:0;padding:4px 10px;font-size:11px;white-space:nowrap}
+.ph-seg.ph-seg2 .mc-btn{min-width:74px}
+.ph-seg.ph-seg3 .mc-btn{min-width:68px}
+.ph-seg.ph-seg4 .mc-btn{min-width:82px}
 .ph-seg .mc-btn.on{background:linear-gradient(#5da83e,#3d7426);color:#fff}
-.ph-row{display:flex;gap:4px;margin:4px 0}
-.ph-row .mc-btn{flex:1;width:auto;margin:0;padding:5px 6px;font-size:11px}
-.photo-drawer .range{height:18px;margin:1px 0 3px}
-.photo-drawer .mc-btn.small{margin:3px 0;padding:5px 6px;font-size:11px}
-.ph-slots{display:flex;flex-direction:column;gap:3px;margin:3px 0 4px}
+.ph-row{display:flex;gap:4px;margin:0}
+.ph-row .mc-btn{flex:0 1 auto;width:auto;min-width:84px;margin:0;padding:4px 10px;font-size:11px;white-space:nowrap}
+.ph-foot .ph-seg .mc-btn,.ph-foot .ph-row .mc-btn{flex:1 1 0;min-width:0;padding:4px 6px}
+.photo-dock .range{height:16px;margin:0 0 6px}
+.photo-dock .mc-btn.small{margin:0;padding:4px 6px;font-size:11px}
+.ph-slots{display:flex;flex-direction:column;gap:3px;margin:0}
 .ph-slot{display:flex;gap:3px}
-.ph-slot .mc-btn{margin:0;padding:4px 5px;font-size:11px;width:auto}
+.ph-slot .mc-btn{margin:0;padding:3px 6px;font-size:11px;width:auto;white-space:nowrap}
 .ph-slot .ph-sl-load{flex:1;text-align:left}
 .ph-slot .ph-sl-load.empty{opacity:.68}
 .ph-slot .ph-sl-load.on{background:linear-gradient(#5da83e,#3d7426);color:#fff;opacity:1}
 .ph-slot .ph-sl-act{flex:none;min-width:26px}
 .ph-slot .ph-cl:hover{background:linear-gradient(#b05050,#7d2f2f);color:#fff}
-.ph-foot{flex:none;padding:7px 10px 9px;border-top:2px solid rgba(255,255,255,.18);background:rgba(12,10,9,.78)}
-.ph-foot .ph-seg{margin:0 0 5px}
-.ph-foot .ph-shot{width:100%;margin:0 0 4px;padding:8px 10px;font-size:13px;font-weight:bold}
+.ph-foot{flex:0 0 184px;display:flex;flex-direction:column;justify-content:center;gap:4px;
+  padding:7px 10px;border-left:2px solid rgba(255,255,255,.16);background:rgba(12,10,9,.7)}
+.ph-foot .ph-seg{margin:0}
+.ph-foot .ph-shot{width:100%;margin:0;padding:8px 10px;font-size:12px;font-weight:bold}
 .ph-foot .ph-row{margin:0}
+@media (max-width:860px){
+  .ph-main{flex-direction:column}
+  .ph-pane.on{flex-wrap:wrap;gap:8px}
+  .ph-foot{flex:none;border-left:none;border-top:2px solid rgba(255,255,255,.16)}
+  #photo_hint{display:none}
+}
