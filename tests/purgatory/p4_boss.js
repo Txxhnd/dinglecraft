@@ -28,7 +28,7 @@ function inv(id){return V.invCount(V.P.inv,id);}
 function pin(e,st){e.st=st||'dazed';e.stT=0;e.dazeT=999;e.dazeMul=1;e.pinv=0;}
 
 boot.run(async()=>{
-  boot.world(V,'p4boss','1337',step);V.GR.mobSpawn=false;V.GR.bots=true;if(typeof V.agJoinAll==='function'){V.agJoinAll(false);step(10);}
+  boot.world(V,'p4boss','1337',step);V.GR.mobSpawn=false;V.GR.bots=true;V.GR.botPurg=false;if(typeof V.agJoinAll==='function'){V.agJoinAll(false);step(10);}
   const bot=['BunkerBrad','xx_lilcreepah_xx','honeybee_mc'].find(n=>{try{return !!(V.agByName&&V.agByName(n));}catch(e){return false;}})||null;
   const A=V.hnA();
   ok('the three arenas are laid out (12 plate groups, 4 stations, a 121-cell fuse line, 32 lily pads, the staircase)',Object.keys(A.groups).length===12&&A.st.length===4&&A.fuse.length>=110&&A.pads.length>=28&&V.hnTreadTop(0,121)===63);

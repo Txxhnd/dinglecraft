@@ -6,7 +6,7 @@
    player (third-person model, hat/armour/tool anchors, the first-person fist), LOD, tiers, figurines stay OG. */
 'use strict';
 const boot=require('../lib/hr_boot.js'),{ok}=boot;
-const V=boot({stubs:['C'],models:'fake'});
+const V=boot({seed:1337,stubs:['C'],models:'fake'});
 const {FAKE}=require('../lib/fake_models.js');
 const step=boot.stepper(500000);
 const S=boot.scene(),X=V.hrEnt,HRE=X.HRE;
