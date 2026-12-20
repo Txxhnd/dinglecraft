@@ -3,7 +3,12 @@
    frozen core suite keep working, but players never see it. PATCH_LOG still feeds CHANGELOG.md (scripts/changelog.mjs)
    and the release tooling. Data-driven off GAME_VERSION so it can't drift from the shipped build. */
 const PATCH_LOG=[
- {v:GAME_VERSION,label:RELEASE_LABEL,title:'Offline mode',lines:[
+ {v:GAME_VERSION,label:RELEASE_LABEL,title:'Dependency updates',lines:[
+    'Updated the optional art-tool dependencies to Pillow 13.0.0, numpy 2.5.5 and scipy 1.18.1.',
+    'Updated GitHub Actions checkout, Node setup and artifact upload workflows to their current v7 releases.',
+    'The shipped game remains byte-identical; repacking art with the newer toolchain is treated as a new version.',
+  ]},
+ {v:'7.0',label:'Release 1.1',title:'Offline mode',lines:[
     'AI players are now fully offline: their built-in autopilot needs no server, API key, account or internet connection.',
     'Removed the retired brain server, pairing flow, API-key setup, prompt package and related CI and QA wiring.',
     'The one-file game remains playable directly from disk, with local browser saves and local AI players.',
