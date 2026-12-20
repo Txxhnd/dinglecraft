@@ -60,12 +60,13 @@ boot.run(async()=>{
     ok('the patch sanitises NaN (a degenerate normal must never become a black bloom block)',/isnan\(normal\)/.test(src.fsN||'')||/isnan/.test(all+String(X.hrMgPatch)));
     ok('the triplanar patch projects from object-space varyings only (vMgP/vMgN from position/normal or their rest copies; never worldPosition)',
       /vMgP=mgOk\?mgRest:position/.test(src.vsB)&&/vMgN=mgOk\?mgRestN:normal/.test(src.vsB)&&all.indexOf('worldPosition')<0&&all.indexOf('modelMatrix')<0);
-    const fake={uniforms:{},vertexShader:'#include <common>\nvoid main(){\n#include <begin_vertex>\n}',fragmentShader:['#include <common>','void main(){',
-      '#include <clipping_planes_fragment>','#include <map_fragment>','#include <roughnessmap_fragment>','#include <normal_fragment_begin>','#include <normal_fragment_maps>',
-      '#include <emissivemap_fragment>','}'].join('\n')};
+    const three=require('../lib/real3.js').three();
+    const fake={...three.ShaderLib.standard,uniforms:{}};
     const m=X.hrMgMat('hide');let pe='';try{m.onBeforeCompile.call(m,fake);}catch(e){pe=e.message;}
     ok('the patch finds every r187 anchor it replaces and wires its per-material uniforms'+(pe?' ('+pe+')':''),!pe&&fake.fragmentShader.indexOf('#include <map_fragment>')<0&&
       fake.fragmentShader.indexOf('mgTri(')>0&&fake.vertexShader.indexOf('vMgP')>0&&fake.uniforms.uMgGrow===m.userData.mgU.uMgGrow&&fake.uniforms.uMgRim===m.userData.mgU.uMgRim);
+    ok('the normal fallback is defined before the map patch',three.ShaderChunk.normal_fragment_begin.includes('vec3 nonPerturbedNormal')&&
+      fake.fragmentShader.includes('normal=nonPerturbedNormal;')&&fake.fragmentShader.indexOf('#include <normal_fragment_begin>')<fake.fragmentShader.indexOf('normal=nonPerturbedNormal;'));
     ok('every patched material is hr-tagged and keys its own program (customProgramCacheKey per role)',m.userData.hr===1&&typeof m.customProgramCacheKey==='function'&&
       m.customProgramCacheKey()!==X.hrMgMat('flesh').customProgramCacheKey()&&m.customProgramCacheKey()===X.hrMgMat('hide').customProgramCacheKey());
     ok('the material set has the frozen o.mats roles (hide, flesh, horn, brow, enamel, eye, crust, bile) plus drool',

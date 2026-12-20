@@ -111,7 +111,7 @@ const HR_MG_FS_H=['#include <common>','varying vec3 vMgP;','varying vec3 vMgN;',
 const HR_MG_FS_START='#include <clipping_planes_fragment>\n\tvec3 mgN0=vMgN;float mgL=dot(mgN0,mgN0);vec3 mgNN=mgL>1e-10?mgN0*inversesqrt(mgL):vec3(0.0,1.0,0.0);\n\tvec3 mgw=mgW(mgNN);\n\tvec3 mgp=vMgP*uMgScale;\n\tfloat mgM=0.0;';
 /* NaN guard: a degenerate vertex normal (or a zero UV derivative in three's tangent-space path) yields one NaN pixel; under the
    Hyperreal bloom a single NaN spreads into black screen-space blocks. Sanitised after the normal maps and at the very end (WebGL2). */
-const HR_MG_FS_NAN='\n#if __VERSION__ >= 300\n\tif(any(isnan(normal))||dot(normal,normal)<1e-8)normal=geometryNormal;\n\tif(any(isnan(normal))||dot(normal,normal)<1e-8)normal=vec3(0.0,0.0,1.0);\n#endif';
+const HR_MG_FS_NAN='\n#if __VERSION__ >= 300\n\tif(any(isnan(normal))||dot(normal,normal)<1e-8)normal=nonPerturbedNormal;\n\tif(any(isnan(normal))||dot(normal,normal)<1e-8)normal=vec3(0.0,0.0,1.0);\n#endif';
 const HR_MG_FS_END='#include <dithering_fragment>\n#if __VERSION__ >= 300\n\tif(any(isnan(gl_FragColor))||any(isinf(gl_FragColor)))gl_FragColor=vec4(0.0,0.0,0.0,1.0);\n#endif';
 const HR_MG_FS_MAP=['#ifdef USE_MAP',
   '\tvec4 texelColor=uMgUV>0.5?texture2D(map,vMapUv):(uMgEye>0.5?texture2D(map,mgEyeUV()):mgTri(map,mgp,mgw));',
