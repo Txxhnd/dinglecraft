@@ -45,3 +45,6 @@ desktop.ini
 *~
 .idea/
 .vscode/
+# local review/audit HTML outputs
+creature-boss-review.html
+creature-boss-audit.html
