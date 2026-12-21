@@ -34,10 +34,12 @@ the rights those licences give you.
 DINGLECRAFT is an independent fan-made game. NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG
 OR MICROSOFT. Other names and trademarks belong to their owners.
 
-## 5. AI-generated art
+## 5. Procedural and generated art
 
-Some of the art was generated with AI tools for this project. AI-generated images may not carry copyright of their own in
-every country; where they do not, this licence covers them only as far as the law allows.
+This edition is OG-only with the Grand Cartoony Overhaul: its 16x16 textures and icons are generated procedurally in code,
+and its 3D models are built procedurally via Blender 3.6 scripts (`tools/blender/`). Earlier releases also contained
+AI-generated images; where any generated asset does not carry copyright of its own in a given country, this licence covers
+it only as far as the law allows.
 
 ## 6. Contributions
 
@@ -46,12 +48,13 @@ worldwide, royalty-free, irrevocable licence to use, change and distribute your 
 
 ## 7. AI players
 
-The optional AI players use your own Anthropic API key, and you pay for that API usage yourself. Never commit your key.
+The optional AI players run completely offline using the built-in autopilot. No API key, server, account, or internet
+connection is required.
 
 ## 8. No warranty
 
 DINGLECRAFT is provided "as is", without warranty of any kind. Dan Dingle is not liable for any damage arising from its
-use. That includes the AI players spending your API credits and Malgorath eating your world.
+use. That includes Malgorath eating your world.
 
 ## 9. Ending this licence
 
