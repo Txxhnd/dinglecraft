@@ -259,12 +259,17 @@ function openModal(kind,bek){
   MODAL.rset=DIM==='puppet'?piRecipeSet(kind):RECIPES;
   if(AG_ACTIVE&&kind==='chest'&&bek)agChestOpen(bek);
   document.exitPointerLock&&document.exitPointerLock();
-  const M=$('modal'),body=$('mbody');
+  const M=$('modal'),body=$('mbody'),panel=M&&M.querySelector?M.querySelector('.panel'):null;
   body.innerHTML='';
+  if(body.classList)body.classList.remove('has-rbook');
+  if(panel&&panel.classList)panel.classList.remove('rbook-open');
   $('mtitle').textContent={inv:'Inventory',craft:'Crafting Table',furnace:'Furnace',chest:'Chest',creative:'Creative',pcan:'The Bin',plab:'Lab Bench',ptrans:'Transmogrifier'}[kind];
   if(kind==='inv'||kind==='craft'||kind==='pcan'||kind==='plab'||kind==='ptrans'){
     const gw=kind==='inv'?2:3;
     MODAL.gw=gw;MODAL.grid=Array(gw*gw).fill(null);
+    const hasBook=kind==='craft'||kind==='inv'||MODAL.rset!==RECIPES;
+    const main=hasBook?document.createElement('div'):body;
+    if(hasBook){main.className='mmain';if(body.classList)body.classList.add('has-rbook');body.appendChild(main);}
     const top=document.createElement('div');top.className='mcraft';
     const gwrap=document.createElement('div');
     for(let r=0;r<gw;r++){
@@ -290,27 +295,25 @@ function openModal(kind,bek){
       redrawModal();redrawHotbar();
     };
     cacts.appendChild(clb);
-    if(kind==='craft'||kind==='inv'||MODAL.rset!==RECIPES){
+    if(hasBook){
       const rb=document.createElement('button');rb.className='mc-btn small';rb.textContent='📖 Recipes';
       rb.onclick=()=>{
         const rl=$('rbook')||$('rlist');
         if(!rl||!rl.style)return;
         const show=rl.style.display==='none';
         rl.style.display=show?'block':'none';
+        if(panel&&panel.classList)panel.classList.toggle('rbook-open',show);
         if(show&&typeof refreshRecipeBook==='function')refreshRecipeBook();
       };
       cacts.appendChild(rb);
     }
     top.appendChild(cacts);
-    body.appendChild(top);
-    if(kind==='craft'||kind==='inv'||MODAL.rset!==RECIPES){
-      buildRecipeList(body,gw,MODAL.rset);
-    }
+    main.appendChild(top);
     if(kind==='inv'){
       const lab=document.createElement('div');lab.className='mlabel';
       lab.textContent='Armor \u26e8 (helmet / chest / legs / boots):';
-      body.appendChild(lab);
-      const arow=gridRow(body);
+      main.appendChild(lab);
+      const arow=gridRow(main);
       for(let as=0;as<4;as++){
         const sl=mkSlot(arow,
           ((i)=>()=>P.armor[i]?{id:P.armor[i].id,count:1,...(P.armor[i].dur!=null?{dur:P.armor[i].dur}:{})}:null)(as),
@@ -320,7 +323,16 @@ function openModal(kind,bek){
         sl.armSlot=as;sl.home='armor';
       }
     }
-    addInvSlots(body);
+    addInvSlots(main);
+    if(hasBook){
+      buildRecipeList(body,gw,MODAL.rset);
+      const rl=$('rbook')||$('rlist');
+      if(rl&&rl.style){
+        rl.style.display='block';
+        if(panel&&panel.classList)panel.classList.add('rbook-open');
+        if(typeof refreshRecipeBook==='function')refreshRecipeBook();
+      }
+    }
   }else if(kind==='furnace'){
     MODAL.be=blockEnts.get(bek);
     const be=MODAL.be;

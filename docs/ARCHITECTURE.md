@@ -17,7 +17,7 @@ dinglecraft_v<VER>.html = head.html + game.js + hrassets.js + tail.html
 | part | built from | what it is |
 |---|---|---|
 | `head.html` | `html/` (19 pieces, `html/ORDER.txt`) + `assets/logo.png`, `assets/title/` (the menu panorama) and `assets/vendor/three.r128.min.js` | doctype, all CSS, every UI panel, the help screen, the title panorama as JSON, three.js r128 inlined, and an opening `<script>` |
-| `game.js` | `src/` (143 pieces, `src/ORDER.txt`) + bundled `src/esm/*.mjs` (6 ES modules via `scripts/lib/esm_bundle.mjs`) | the entire OG-only game + `DC_MOD`/`DC_RT` runtime container |
+| `game.js` | `src/` (157 pieces, `src/ORDER.txt`) + bundled `src/esm/*.mjs` (6 ES modules via `scripts/lib/esm_bundle.mjs`) | the entire game including `PART 58` (`src/visuals/`) + 175 packed Blender 3.6 models + `DC_MOD`/`DC_RT` runtime container |
 | `hrassets.js` | empty (0 bytes) | Hyperreal texture pack removed in this OG-only fork (kept as 0-byte placeholder for pipeline compatibility) |
 | `tail.html` | `html/tail.html` | `</script></body></html>` (26 bytes) |
 
@@ -45,6 +45,7 @@ The original game was written as numbered `PART`s, 1 to 52. Every big update sin
 src/esm/*.mjs                             ESM           JSDoc-typed runtime modules (errors, resources, entities, state, loop) inlined right after 'use strict'
 src/core, world, entities, ui, features   PARTs 1-52    the original sandbox, with separated stepSimulation/renderFrame loop
 src/ai_players/                           PART 53       offline AI players
+src/visuals/                              PART 58       Grand Cartoony Visual Overhaul + 175 packed Blender 3.6 models (`v0`..`v9`)
 src/malgorath/                            PART 57       the Malgorath Update (OG)
 src/creativity/                           PART 56       the Creativity Update
 src/purgatory/                            PART 55       Puppet Purgatory (OG)

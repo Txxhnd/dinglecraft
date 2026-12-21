@@ -241,6 +241,7 @@ function buildAtlas(){
       if(data[o+3]>40){r+=data[o];gg+=data[o+1];b+=data[o+2];n++;}}
     AVGCOL[id]=n?[r/n|0,gg/n|0,b/n|0]:[128,128,128];
   }
+  if(typeof voEnrichAtlas==='function')voEnrichAtlas(g);
   atlasTex=new THREE.CanvasTexture(atlasCanvas);
   atlasTex.magFilter=THREE.NearestFilter;
   atlasTex.minFilter=THREE.NearestFilter;
@@ -283,6 +284,9 @@ function getIcon(id){
   const cv=document.createElement('canvas');cv.width=cv.height=48;
   const g=cv.getContext('2d');g.imageSmoothingEnabled=false;
   const d=DEFS[id];
+  if(typeof voDraw3DItemIcon==='function'&&voDraw3DItemIcon(g,id)){ICONS[id]=cv;return cv;}
+  if(typeof voDrawSpecialBlockIcon==='function'&&voDrawSpecialBlockIcon(g,id)){ICONS[id]=cv;return cv;}
+  if(typeof voDrawHeroItemIcon==='function'&&voDrawHeroItemIcon(g,id)){ICONS[id]=cv;return cv;}
   if(d.ipaint){
     if(!_ipCv){_ipCv=document.createElement('canvas');_ipCv.width=_ipCv.height=16;_ipG=_ipCv.getContext('2d');}
     _ipG.clearRect(0,0,16,16);
@@ -312,6 +316,7 @@ function drawStackIn(g,st,x,y,sz){
     g.fillStyle='#15151a';g.fillRect(x+sz*0.55,y+sz*0.07,sz*0.36,sz*0.36);
     g.fillStyle=MOBT[st.mob.t].body;g.fillRect(x+sz*0.60,y+sz*0.12,sz*0.26,sz*0.26);
   }
+  if(st.ench&&typeof voGlintIcon==='function')voGlintIcon(g,sz);
   const d=DEFS[st.id];
   const maxDur=d.tool?d.tool.dur:(d.dur||0);
   if(maxDur&&st.dur!==undefined&&st.dur<maxDur){

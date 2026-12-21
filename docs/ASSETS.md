@@ -1,8 +1,10 @@
 # Assets (OG-Only Edition)
 
-This fork is **OG-only**: every 16 px block texture, mob face, and item icon is painted procedurally in code
-(`src/core/p02_atlas_icons.js`), keeping the single-file offline build around **~5.1 MB**. The Hyperreal texture pack
-(`assets/packed/` and `assets/pack-inputs/`) was removed.
+This fork is **OG-only with the v7.4 Grand Cartoony Overhaul**: every 16 px block texture, mob face, and item icon is painted
+procedurally in code (`src/core/p02_atlas_icons.js`, enriched by `src/visuals/v5_world_atlas.js` & `v3b_item_icons.js`), and
+**175 sculpted cartoony 3D models** (Blender 3.6.23, `91,088 tris`) are packed as Int16LE+Uint16LE base64 into
+`src/visuals/v7_blender_data.js` (editable source: `out/blender/dinglecraft_models.blend`, scripts: `tools/blender/`), keeping the
+single-file offline build around **~8.8 MB**. The legacy Hyperreal texture pack (`assets/packed/` and `assets/pack-inputs/`) was removed.
 
 ## What is in `assets/`
 

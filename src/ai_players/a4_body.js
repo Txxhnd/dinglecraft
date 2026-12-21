@@ -79,6 +79,8 @@ function agAnimate(a,e,dt){
   if(a.swing>0){a.swing=Math.max(0,a.swing-dt*3.2);M.aR.rotation.x=-1.6*Math.sin(a.swing*Math.PI);}
   else M.aR.rotation.x=sw*0.8;
   if(e.hurtT<0.2)for(const m of e.mats)m.emissive&&m.emissive.setRGB(0,0,0);
+  if(typeof voTickCharExtras==='function')voTickCharExtras(M,dt);
+  if(typeof voSyncArmorModel==='function'&&a.armor)voSyncArmorModel(M,a.armor);
   agSyncHeld(a,e);
 }
 function agSyncHeld(a,e){

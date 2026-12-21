@@ -5,10 +5,10 @@
 let SNL=null,SNL_ON=false;
 function spawnSnail(x,y,z){
   if(SNL&&!SNL.dead)return;
-  const g=new THREE.Group();
-  const m=new THREE.Mesh(wpnGeo('snail',-1),new THREE.MeshLambertMaterial({vertexColors:true}));
-  m.scale.set(1.6,1.6,1.6);
-  g.add(m);
+  let g;
+  if(typeof voSnailMesh==='function'){g=voSnailMesh();}
+  else{g=new THREE.Group();const m=new THREE.Mesh(wpnGeo('snail',-1),new THREE.MeshLambertMaterial({vertexColors:true}));m.scale.set(1.6,1.6,1.6);g.add(m);}
+  shadowify(g);
   scene.add(g);
   entities.push({t:'esnail',x,y,z,vx:0,vy:0,vz:0,hw:0.5,h:0.9,onGround:false,
     blkT:0,bob:0,mesh:g});
@@ -146,7 +146,7 @@ function updateSnail(e,dt){
       showToast('The Eternal Snail touched you. It was always going to.');
     }
   }
-  e.mesh.position.set(e.x,e.y+Math.sin(e.bob*2.2)*0.03,e.z);
-  e.mesh.rotation.y=Math.atan2(dirx,dirz)+Math.PI;
+  e.mesh.position.set(e.x,e.y+(e.onGround?0:Math.sin(e.bob*2.2)*0.03),e.z);
+  e.mesh.rotation.y=Math.atan2(dirx,dirz)+(typeof voSnailMesh==='function'?0:Math.PI);
 }
 

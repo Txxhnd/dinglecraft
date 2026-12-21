@@ -95,6 +95,22 @@ ai_players/a8_mind.js
 ai_players/a9_ui.js
 ai_players/mob_helpers.js
 
+# PART 58: Grand Cartoony Visual Overhaul
+visuals/v0_core.js
+visuals/v1_rig.js
+visuals/v2a_mobs_core.js
+visuals/v2b_mobs_boss.js
+visuals/v2c_mobs_polish.js
+visuals/v3_items.js
+visuals/v3b_item_icons.js
+visuals/v4_armor_veh.js
+visuals/v5_world_atlas.js
+visuals/v6_atmo_vfx.js
+visuals/v7_blender_data.js
+visuals/v7_blender_loader.js
+visuals/v8_showcase.js
+visuals/v9_boss_fx.js
+
 # PART 57: the Malgorath Update
 malgorath/m0_contract.js
 malgorath/m1_layout.js

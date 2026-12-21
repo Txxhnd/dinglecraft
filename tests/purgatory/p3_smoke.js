@@ -108,9 +108,18 @@ boot.run(async()=>{
     else if(mt==='pgpelican'){e=at(mt,0,8);}
     else if(mt==='pgdare'){e=at(mt,0,9);}
     else e=at(mt,1.5,2);
-    runUntil(()=>log().some(l=>l.mt===mt&&l.k==='hit'),mt==='pgdare'?260:200);
+    let tracked=false;
+    runUntil(()=>{
+      if(mt==='pgposs'&&e.plock>0&&e.pr&&e.pr.eyes.length===2){
+        tracked ||= e.pr.eyes.every(({p})=>p.geometry&&p.scale.x<0.95&&Math.hypot(p.position.x,p.position.y)>0.0001);
+      }
+      return log().some(l=>l.mt===mt&&l.k==='hit');
+    },mt==='pgdare'?260:200);
+    if(mt==='pgposs')ok('both Possessed Hollow pupils move and tighten before the hit',tracked);
     step(3);const tg=telegraphed(mt,min);
     ok(V.PM_NAMES[mt]+': every attack comes >= '+min+' s after its lock ('+tg.hits+' hits)',tg.hits>0&&tg.bad===0);
+    if(mt==='pgfrog')ok('the lower jaw opens down during the tongue strike',
+      e.pr.jaw.rotation.x>0 && e.pr.tongueG.visible && e.pr.tongueG.scale.z>1);
     PS().cueO='show';if(mt==='pgfrog')hold(null);}
   {heal();tp(SITE.x,SITE.z);wipe();const P=V.P;const e=at('pgposs',1.2,1.2);PS().cueO='blackout';
     runUntil(()=>P.hp<20,200);const ld=V.pmLastDmg();

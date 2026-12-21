@@ -74,15 +74,19 @@ function spawnDrop(x,y,z,st,vx,vy,vz){
   if(!st||st.count<=0)return;
   const tp3=toolIdParts(st.id);
   const wp3=(!tp3&&(gunIdParts(st.id)||st.id===IT.BOW||st.id===IT.SKATE||st.id===IT.SUBBTN||(DEFS[st.id]&&DEFS[st.id].gadget)))?1:0;
-  let sp;
-  if(tp3){sp=mkTool3D(st.id,0.42,true);}
-  else if(wp3&&st.id===IT.SUBBTN){sp=mkSubBtnMesh();sp.isT3D=true;sp.scale.set(0.6,0.6,0.6);}
-  else if(wp3){sp=mkWpn3D(st.id,0.5);}
-  else if(TP.hr&&HRW.on&&tpCubeDrop(st.id)){sp=new THREE.Mesh(mkCubeGeo(st.id,0.25),DEFS[st.id].bucket==='cut'?matCut:matOp);sp._hrCube=1;}
-  else{sp=new THREE.Sprite(iconTex(st.id));sp.scale.set(0.42,0.42,0.42);}
+  let sp,m3d=0;
+  if(typeof voSpawnDropMesh==='function'){const vd=voSpawnDropMesh(st);if(vd){sp=vd.sp;m3d=vd.m3d;}}
+  if(!sp){
+    if(tp3){sp=mkTool3D(st.id,0.42,true);}
+    else if(wp3&&st.id===IT.SUBBTN){sp=mkSubBtnMesh();sp.isT3D=true;sp.scale.set(0.6,0.6,0.6);}
+    else if(wp3){sp=mkWpn3D(st.id,0.5);}
+    else if(TP.hr&&HRW.on&&tpCubeDrop(st.id)){sp=new THREE.Mesh(mkCubeGeo(st.id,0.25),DEFS[st.id].bucket==='cut'?matCut:matOp);sp._hrCube=1;}
+    else{sp=new THREE.Sprite(iconTex(st.id));sp.scale.set(0.42,0.42,0.42);}
+    m3d=(tp3||wp3||sp._hrCube)?1:0;
+  }
   scene.add(sp);
   const drop={t:'drop',x,y,z,vx:vx||0,vy:vy||0,vz:vz||0,hw:0.12,h:0.24,
-    onGround:false,st:{id:st.id,count:st.count,dur:st.dur,...(st.mob?{mob:st.mob}:{}),...(st.ench?{ench:st.ench}:{})},age:0,mesh:sp,m3d:(tp3||wp3||sp._hrCube)?1:0,bob:Math.random()*6};
+    onGround:false,st:{id:st.id,count:st.count,dur:st.dur,...(st.mob?{mob:st.mob}:{}),...(st.ench?{ench:st.ench}:{})},age:0,mesh:sp,m3d,bob:Math.random()*6};
   if(typeof DC_RT!=='undefined')DC_RT.entities.register(entities,drop);else entities.push(drop);
 }
 function updateDrop(e,dt){
@@ -121,6 +125,6 @@ function updateDrop(e,dt){
     }
   }
   e.mesh.position.set(e.x,e.y+0.22+Math.sin(e.age*2.5+e.bob)*0.045,e.z);
-  if(e.m3d)e.mesh.rotation.y=e.age*1.5;
+  if(e.m3d||(e.mesh&&e.mesh._hrCube))e.mesh.rotation.y=e.age*1.5;
 }
 

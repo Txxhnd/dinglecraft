@@ -20,11 +20,7 @@ function tickHorror(dt){
     }else HRR.twin.rotation.y=Math.atan2(P.x-HRR.twin.position.x,P.z-HRR.twin.position.z);
   }else if(ugT>0.85&&Math.random()<dt*0.0011){
     /* your twin wears what you wear (the p11 third-person colours) */
-    const g=new THREE.Group();
-    const mat=c2=>new THREE.MeshLambertMaterial({color:c2});
-    const hd2=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.5,0.5),mat(0xe8b88f));hd2.position.y=1.62;g.add(hd2);
-    const bd2=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.72,0.27),mat(0xd9822b));bd2.position.y=1.0;g.add(bd2);
-    const lg2=new THREE.Mesh(new THREE.BoxGeometry(0.42,0.66,0.21),mat(0x34343a));lg2.position.y=0.33;g.add(lg2);
+    const g=typeof voTwinMesh==='function'?voTwinMesh():(()=>{const g2=new THREE.Group();const mat=c2=>new THREE.MeshLambertMaterial({color:c2});const hd2=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.5,0.5),mat(0xe8b88f));hd2.position.y=1.62;g2.add(hd2);const bd2=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.72,0.27),mat(0xd9822b));bd2.position.y=1.0;g2.add(bd2);const lg2=new THREE.Mesh(new THREE.BoxGeometry(0.42,0.66,0.21),mat(0x34343a));lg2.position.y=0.33;g2.add(lg2);return g2;})();
     const a=Math.random()*6.28;
     g.position.set(P.x+Math.sin(a)*14,P.y,P.z+Math.cos(a)*14);
     scene.add(g);

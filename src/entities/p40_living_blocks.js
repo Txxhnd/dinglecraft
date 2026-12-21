@@ -14,11 +14,13 @@ function blockComesAlive(x,y,z,id){
   const cube=e.mesh.getObjectByName&&e.mesh.getObjectByName('blkcube');
   if(cube&&cube.material&&cube.material.color&&AVGCOL[id]!==undefined&&cube.material.color.setHex)
     cube.material.color.setHex(AVGCOL[id]);
+  if(typeof voApplyBlocklingTex==='function')voApplyBlocklingTex(e,id);
   playS('squeak');
   showToast('The block does NOT want to be mined today.');
   return true;
 }
 function mkBlocklingMesh(G,mats){
+  if(typeof voBlocklingMesh==='function')return voBlocklingMesh(G,mats);
   const bodyMat=new THREE.MeshLambertMaterial({color:0x8a8a8a});
   mats.push(bodyMat);
   const cube=new THREE.Mesh(new THREE.BoxGeometry(0.8,0.8,0.8),bodyMat);

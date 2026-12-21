@@ -189,6 +189,7 @@ function tryFire(st,g,edge,aim){
   P.pitch=clamp(P.pitch+g.rec,-1.55,1.55);
   damageHeld(1);
   playS(g.snd);
+  if(typeof emitNoise==='function')emitNoise(P.x,P.y,P.z,28,true);
 }
 let bltGeo=null,bltMat=null;
 function spawnBullet(x,y,z,vx,vy,vz,dmg,grav){
@@ -287,6 +288,7 @@ function pickCar(ox,oy,oz,dx,dy,dz,max){
   return best?{e:best,t:bt}:null;
 }
 function mkCarMesh(){
+  if(typeof voCarMesh==='function')return voCarMesh();
   const G=new THREE.Group(),mats=[];
   const reg=o=>{(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>mats.push(m));return o;};
   const body=reg(new THREE.Mesh(new THREE.BoxGeometry(1.05,0.5,1.9),

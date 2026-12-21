@@ -58,6 +58,7 @@ function titanExtra(e,dt,pd,pdx,pdz){
   /* shockwave slam */
   if(e.slamT<=0&&pd<6.5){
     e.slamT=8;
+    if(typeof voShockwave==='function')voShockwave(e.x,e.y,e.z,6.5,0x46e2cf);
     for(let i=0;i<14;i++){
       const a=i/14*Math.PI*2;
       burstParticles(e.x+Math.sin(a)*3,e.y+0.3,e.z+Math.cos(a)*3,B.STONE,2,0.8);

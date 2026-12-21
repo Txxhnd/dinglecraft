@@ -39,9 +39,11 @@ function boot(){
     );
   };
   matWat=new THREE.MeshLambertMaterial({map:atlasTex,vertexColors:true,transparent:true,opacity:0.72,depthWrite:false});
+  if(typeof voEnhanceWaterMat==='function')voEnhanceWaterMat(matWat);
   TP.og={op:matOp,cut:matCut,wat:matWat};
   setupSky();setupTorchLights();
   buildHotbar();setupInput();wireMenus();
+  if(typeof voWireShowcaseBtn==='function')voWireShowcaseBtn();
   addEventListener('resize',()=>{
     _pausedRendered=false;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2)*RES_SCALE);
@@ -95,7 +97,7 @@ function stepSimulation(dt){
   updateDisaster(paused?0:dt);
   if(playing&&!paused)updateStocks(dt);
   trickFrame(paused?0:dt);
-  if(playing&&!paused){if(DIM==='over'){processVillages(dt);processParks(dt);processWD(dt);processCells(dt);tickTitans(dt);processRoosts(dt);tickMalg(dt);tickCompass(dt);}tickSpawners(dt);updateBossBar();updateXPHud();tickFlow(dt);updateArmorHud();tickDragons(dt);tickTrail(dt);tickBPass(dt);updateCut(dt);tickWin(dt);tickNuke(dt);tickMega(dt);tickTerr(dt);tickXray(dt);tickGadgets(dt);tickBig(dt);tickDisp(dt);tickLawns(dt);tickCine(dt);tickSnail(dt);tickScare(dt);tickHorror(dt);processNether(dt);processAether(dt);processPuppet(dt);tickPortal(dt);tickBots(dt);tickPCompass(dt);processCrea(dt);}
+  if(playing&&!paused){if(DIM==='over'){processVillages(dt);processParks(dt);processWD(dt);processCells(dt);tickTitans(dt);processRoosts(dt);tickMalg(dt);tickCompass(dt);}tickSpawners(dt);updateBossBar();updateXPHud();tickFlow(dt);tickLeafDecay(dt);updateArmorHud();tickDragons(dt);tickTrail(dt);tickBPass(dt);updateCut(dt);tickWin(dt);tickNuke(dt);tickMega(dt);tickTerr(dt);tickXray(dt);tickGadgets(dt);tickBig(dt);tickDisp(dt);tickLawns(dt);tickCine(dt);tickSnail(dt);tickScare(dt);tickHorror(dt);processNether(dt);processAether(dt);processPuppet(dt);tickPortal(dt);tickBots(dt);tickPCompass(dt);processCrea(dt);}
 }
 function renderFrame(dt){
   if(!playing||!P)return;
@@ -104,6 +106,7 @@ function renderFrame(dt){
     _pausedRendered=false;
     updateSky(dt);
     if(vegSway)_vegU.uVegT.value+=dt;
+    if(typeof voFrame==='function')voFrame(dt);
     updateTorchLights();
     if(TP.hr)tpFrame(dt);
     updateHand(dt);

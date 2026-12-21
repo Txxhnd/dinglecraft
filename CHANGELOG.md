@@ -21,6 +21,16 @@ A version appears once `npm run release` has recorded it in `tests/fixtures/ship
 
 <!-- generated from PATCH_LOG: do not edit below this line (up to the next manual block) -->
 
+## Release 1.4 — The Grand Cartoony Overhaul
+
+*Game version 7.4 (current build).*
+
+- **PART 58 Visual Overhaul (`src/visuals/`):** 3-band cel-wrap + Fresnel rim shading (`voToonify`), inverted-hull comic ink outlines, ground-anchored squash-and-stretch rigs, blinking 3D eyes, topple-and-poof deaths, animated comic enchant glint, enriched 16×16 atlas textures, ~8 Hz animated Water/Lava/Portals, `matWat` wave shader, gradient sky dome, balanced daylight lighting, Minecraft-style torch daylight behavior, pooled debris VFX, and shockwave rings.
+- **175 Sculpted Blender 3.6.23 Models (`91,088 tris`):** Int16LE+Uint16LE base64-packed into `src/visuals/v7_blender_data.js` (editable scene: `out/blender/dinglecraft_models.blend`), covering **all 10 Hero Bosses** (including the multi-round Art Critic **`8.8 / 10 PASS` Hero Malgorath** with craggy shoulders, upper-back Strata oak/cottage/casino, 6 molten eyes, split mandibles, coiled minecart rail horn, recessed ember ribcage furnace, and palm hand-eyes), all core/dimension/horror/Malgorath add mobs, Snake, Blockling running feet, all 22 Purgatory Cast mobs & NPCs, all 12 Purgatory boss stage props & adds, Dan 3P + all 3 AI bots, all 8 equipped armor sets, all 6 store hats, 4 vehicles (+ mini held items), 20 core tools, 14 core weapons (incl. `SUBBTN`), 10 dungeon gadgets, 30 Purgatory gear items, 24+ Purgatory craft drops, and the fishing bobber.
+- **Hero Boss FX (`v9_boss_fx.js`):** Glowing ground rings, orbiting rune crystals/embers, ambient sparks, and Phase-2 Rage (<50% HP) shockwaves across all 10 bosses.
+- **One-Click Visual Showcase World (`v8_showcase.js`):** Title button and `?showcase=1` museum plaza extended through Zone 7 (`z = -30..56`) displaying all 10 Hero Bosses, mobs, Purgatory Cast, stage props, bots, armor, hats, vehicles, gadgets, items, custom 3D blocks, animated water/lava, and portals.
+- **Polish:** Slimmed solid 3D torch post + amber flame cap (`v5_world_atlas.js`), simplified 1st-person player hand (`v3_items.js`), crisp 48×48 cartoony 2D item icons (`v3b_item_icons.js`), and `tests/visuals/vo_static.js` (**419 passed, 0 failed**).
+
 ## Release 1.3 — Zero-Scroll Recipe Book & Controls Polish
 
 *Game version 7.3, released 2026-12-20.*

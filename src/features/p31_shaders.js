@@ -32,12 +32,14 @@ function initShaders(){
       ' vec2 px=1.6/uR;vec3 blur=vec3(0.);\n'+
       ' blur+=texture2D(tD,uv+vec2(px.x,px.y)).rgb;blur+=texture2D(tD,uv-vec2(px.x,px.y)).rgb;\n'+
       ' blur+=texture2D(tD,uv+vec2(px.x,-px.y)).rgb;blur+=texture2D(tD,uv-vec2(px.x,-px.y)).rgb;\n'+
-      ' col+=max(blur*0.25-0.74,0.)*0.65;\n'+
+      ' col+=max(blur*0.25-0.72,0.)*0.7;\n'+
+      ' vec3 voAces=clamp((col*(2.51*col+0.03))/(col*(2.43*col+0.59)+0.14),0.0,1.0);\n'+
+      ' col=mix(col,voAces,0.55);\n'+
       ' float l=dot(col,lumW);\n'+
-      ' col=mix(vec3(l),col,1.12);\n'+
-      ' col=(col-0.5)*1.04+0.504;\n'+
-      ' col*=vec3(1.03,1.004,0.97);\n'+
-      ' col*=1.0-r2*0.28;\n'+
+      ' col=mix(vec3(l),col,1.18);\n'+
+      ' col=(col-0.5)*1.05+0.506;\n'+
+      ' col*=vec3(1.03,1.006,0.97);\n'+
+      ' col*=1.0-r2*0.26;\n'+
       ' gl_FragColor=vec4(col,1.0);}'
   });
   SHD.scn.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),SHD.mat));

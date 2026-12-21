@@ -5,7 +5,7 @@
 
 
 
-A fan-made, Minecraft-style voxel sandbox that ships as **one offline HTML file** (~5.1 MB, OG 16px voxel aesthetic).
+A fan-made, Minecraft-style voxel sandbox that ships as **one offline HTML file** (~8.8 MB, stylized cartoony 3D overhaul with 175 sculpted Blender 3.6 models and enriched 16px atlas textures).
 Punch trees, build a house, then find out the game also has a casino, a stock market, rideable dragons, a
 microtransaction store that sells "Remove Ads" (there are no ads), walking Nuke Kegs, a nuclear bomb you drop from a
 prop plane, three AI players with their own grudges, a trip to Puppet Purgatory, an easel and a record player, and a
@@ -23,7 +23,7 @@ is bundled inside that file, so it plays completely offline.
 
 ## Play it
 
-**Just want to play?** Download [`DINGLECRAFT.html`](DINGLECRAFT.html) (about 5.1 MB, OG-only, self-contained) and
+**Just want to play?** Download [`DINGLECRAFT.html`](DINGLECRAFT.html) (about 8.8 MB, self-contained, includes the full v7.4 Grand Cartoony Overhaul & 175 Blender 3.6 models) and
 double-click it. That is the whole game, on Windows, macOS or Linux. It works in Chrome, Edge, Firefox, and Safari with
 WebGL.
 
@@ -68,6 +68,9 @@ and **Export / drag-and-drop Import (`.vxw.json`)**.
   `21:9`), composition grids, 2D-canvas color filters + grading sliders, clickable **`👁 Preview` / `Show UI (H)`**
   toggle, optional coordinate stamp, and pinned `1×`/`2×` **Save PNG**, **WebP**, or **Copy**.
   *(Background video replays and the `r/DanDingle` subreddit button were removed in this fork.)*
+- **Visual Showcase World (`v7.4`):** Click **Visual Showcase (v7.4)** on the title screen (or open `DINGLECRAFT.html?showcase=1`)
+  to explore a sunlit museum plaza featuring all **10 Hero Bosses** (including the 8,568-tri Art Critic-approved **Malgorath**),
+  every mob, NPC, Purgatory stage prop, AI bot, equipped armor set, store hat, vehicle, dungeon gadget, and item.
 - **Accessibility & HUD:** High-Contrast UI, Reduced Motion (auto-detects `prefers-reduced-motion`), Larger HUD Text,
   Crosshair Size, and an optional **Performance Monitor** (`Off / FPS / Detailed`).
 

@@ -6,15 +6,15 @@ const MOBT={
           drop:{id:IT.BEEF,min:1,max:2}},
   sheep: {hp:8, hw:0.45,h:1.25,spd:0.85,quad:true, body:'#e9e9e9',legc:'#cbb89a',
           drop:{id:B.WOOL,min:1,max:1}},
-  zombie:{hp:20,hw:0.3, h:1.9, spd:1.0, hostile:true,burns:true,dmg:3,body:'#5d7a45',legc:'#4a3b2c',
+  zombie:{hp:20,hw:0.3, h:1.9, spd:1.0, hostile:true,burns:true,dmg:3,sight:16,fov:0.42,hear:4.5,mem:6,body:'#5d7a45',legc:'#4a3b2c',
           drop:{id:IT.FLESH,min:0,max:2}},
-  skel:  {hp:20,hw:0.3, h:1.9, spd:1.05,hostile:true,burns:true,ranged:true,body:'#cfcfcf',legc:'#bdbdbd',
+  skel:  {hp:20,hw:0.3, h:1.9, spd:1.05,hostile:true,burns:true,ranged:true,sight:18,fov:0.42,hear:4.5,mem:7,body:'#cfcfcf',legc:'#bdbdbd',
           drop:{id:IT.ARROW,min:0,max:2}},
-  boomer:{hp:20,hw:0.3, h:1.62,spd:1.1, hostile:true,boom:true,body:'#58a84e',legc:'#4c9344',
+  boomer:{hp:20,hw:0.3, h:1.62,spd:1.1, hostile:true,boom:true,sight:16,fov:0.42,hear:4.5,mem:6,body:'#58a84e',legc:'#4c9344',
           drop:{id:IT.GUNPOWDER,min:2,max:4}},
-  spider:{hp:16,hw:0.65,h:0.9, spd:1.35,hostile:true,nightOnly:true,dmg:2,body:'#2e2a2a',legc:'#221f1f',
+  spider:{hp:16,hw:0.65,h:0.9, spd:1.35,hostile:true,nightOnly:true,dmg:2,sight:16,fov:-0.17,hear:5.5,mem:6,body:'#2e2a2a',legc:'#221f1f',
           drop:{id:IT.STRING,min:0,max:2}},
-  alien: {hp:16,hw:0.3, h:1.8, spd:1.0, dmg:3,body:'#7ec850',legc:'#4a4f63',
+  alien: {hp:16,hw:0.3, h:1.8, spd:1.0, dmg:3,sight:16,fov:0.34,hear:5.0,mem:8,body:'#7ec850',legc:'#4a4f63',
           drop:{id:IT.IRON,min:0,max:1}},
 };
 const MOBFACE={};
@@ -82,11 +82,22 @@ function makeMobMesh(mt,opts){
   const mats=[];
   if(opts&&opts.hr&&HRE.on&&HR_MOB[mt]){const r=hrMobMesh(mt,G);if(r)return r;}
   if(mt==='blockling')return mkBlocklingMesh(G,mats);
-  if(T&&T.pmob&&PREG.mesh[mt])return mpMobMesh(mt,G,mats,arguments[1]);
+  if(T&&T.pmob&&PREG.mesh[mt]){
+    if((mt==='pgbomber'||mt==='pgbigpig'||mt==='pgbigfrog')&&typeof voBlenderPurgBoss==='function'){const br=voBlenderPurgBoss(mt);if(br)return br;}
+    if(typeof voBlenderPurgProp==='function'){const pp=voBlenderPurgProp(mt);if(pp)return pp;}
+    if(typeof voBlenderPurgCast==='function'){const pc=voBlenderPurgCast(mt);if(pc)return pc;}
+    const r=mpMobMesh(mt,G,mats,arguments[1]);if(typeof voPolishPurgMesh==='function')voPolishPurgMesh(mt,r&&r.G);return r;
+  }
   if(mt==='snake')return mkSnakeMesh(G,mats);
   const reg=o=>{(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>mats.push(m));return o;};
   const legs=[];
-  if(mt==='demon'||(T&&T.mg))return mgMobMesh(mt,G,mats,arguments[1]);
+  if(mt==='demon'||(T&&T.mg)){
+    if(mt==='demon'&&typeof MGF_FIG!=='undefined'&&MGF_FIG&&typeof voBlenderMalgHero==='function'){MGF_FIG=0;const mh=voBlenderMalgHero();if(mh)return mh;}
+    if((mt==='mgmorsel'||mt==='mghusk'||mt==='mgbloat'||mt==='mgeye'||mt==='mgpart')&&typeof voBlenderMalgAdd==='function'){const br=voBlenderMalgAdd(mt);if(br)return br;}
+    const r=mgMobMesh(mt,G,mats,arguments[1]);if(typeof voPolishMalgMesh==='function')voPolishMalgMesh(mt,r&&r.G);return r;
+  }
+  if(typeof voBossMobMesh==='function'){const vb=voBossMobMesh(mt);if(vb)return vb;}
+  if(typeof voCoreMobMesh==='function'){const vr=voCoreMobMesh(mt);if(vr)return vr;}
   if(mt==='creep'||mt==='nuker')return mkCreepMesh(mt);
   if(mt==='dragon'||mt==='dking'){
     const k=mt==='dking'?1.8:1;
@@ -178,6 +189,7 @@ function spawnMob(mt,x,y,z){
   entities.push({t:'mob',mob:true,mt,hp:T.hp,hw:T.hw,h:T.h,hostile:!!T.hostile,
     x,y,z,vx:0,vy:0,vz:0,onGround:false,yaw:Math.random()*6.28,
     mode:'idle',tT:Math.random()*3,dir:0,atkT:0,hurtT:0,burnAcc:0,fuse:0,hissed:false,
+    alert:0,memT:0,lastX:x,lastY:y,lastZ:z,losT:0,canSee:false,alertSndT:0,
     mesh:G,legs,mats,hrM:hrM||null,anim:0});
   if(mt==='alien'){
     const a=entities[entities.length-1];
@@ -205,8 +217,13 @@ function hurtMob(e,dmg,kx,kz){
   const l=Math.hypot(kx,kz)||1;
   {const _kr=MOBT[e.mt].kbRes?1-MOBT[e.mt].kbRes:1;e.vx+=kx/l*6*_kr;e.vz+=kz/l*6*_kr;e.vy=Math.max(e.vy,5*_kr);}
   playS('hit');
-  if(!MOBT[e.mt].hostile){e.mode='flee';e.tT=4;e.dir=Math.atan2(e.x-P.x,e.z-P.z);}
-  else e.mode='chase';
+  if(!MOBT[e.mt].hostile&&e.mt!=='alien'){e.mode='flee';e.tT=4;e.dir=Math.atan2(e.x-P.x,e.z-P.z);}
+  else{
+    const cfg=mobSenseCfg(MOBT[e.mt]);
+    e.alert=1;e.memT=cfg.mem;e.canSee=true;
+    if(P){e.lastX=P.x;e.lastY=P.y;e.lastZ=P.z;}
+    e.mode='chase';
+  }
   if(e.hp<=0)killMob(e);
 }
 function killMob(e){
@@ -224,14 +241,111 @@ function killMob(e){
   spawnXP(e.x,e.y+0.5,e.z,T.xp||(T.hostile?5:2));
   if(T.pmob)mpOnKill(e);
   if(T.boss)bossLoot(e);
-  if(!(e.hrM&&hrCorpse(e,B.TNT))){burstParticles(e.x,e.y+e.h*0.5,e.z,B.TNT,8,0.5);removeEnt(e);}
+  if(!(e.hrM&&hrCorpse(e,B.TNT))){burstParticles(e.x,e.y+e.h*0.5,e.z,B.TNT,8,0.5);if(e.mesh&&e.mesh.userData&&e.mesh.userData.voRig&&typeof voStartDeath==='function')voStartDeath(e);removeEnt(e);}
 }
-function mobSees(e){
-  const a=[e.x,e.y+e.h*0.85,e.z],b=eyePos();
-  const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2];
+function mobSenseCfg(T){
+  return {
+    sight:T.sight||(T.boss?26:(T.nuke?22:16)),
+    fov:T.fov!=null?T.fov:(T.boss?-1:0.42),
+    hear:T.hear||(T.boss?10:(T.nuke?8:4.5)),
+    mem:T.mem||(T.boss?12:6)
+  };
+}
+function mobSeesTarget(e,tx,ty,tz){
+  const a=[e.x,e.y+e.h*0.85,e.z];
+  const dx=tx-a[0],dy=ty-a[1],dz=tz-a[2];
   const ds=Math.hypot(dx,dy,dz);
+  if(ds<0.05)return true;
   const hit=raycastB(a[0],a[1],a[2],dx/ds,dy/ds,dz/ds,ds);
   return !hit;
+}
+function mobSees(e){
+  const b=eyePos();
+  return mobSeesTarget(e,b[0],b[1],b[2]);
+}
+function emitNoise(x,y,z,radius,byPlayer){
+  if(!entities||!radius||radius<=0)return;
+  for(const e of entities){
+    if(!e||e.t!=='mob'||e.dead)continue;
+    const T=MOBT[e.mt];if(!T)continue;
+    const hostileNow=e.mt==='alien'?e.mood==='h':(T.fly?!!e.angry:!!T.hostile);
+    if(!hostileNow)continue;
+    if(byPlayer&&P&&P.mode==='c'&&!T.nuke)continue;
+    const d=Math.hypot(x-e.x,y-e.y,z-e.z);
+    if(d>radius)continue;
+    const cfg=mobSenseCfg(T);
+    const loud=1-d/radius;
+    e.alert=Math.min(1,(e.alert||0)+Math.max(0.35,loud*0.9));
+    e.lastX=x;e.lastY=y;e.lastZ=z;
+    e.memT=Math.max(e.memT||0,cfg.mem*0.85);
+    if(e.alert>=1)e.mode='chase';
+    else if(e.mode==='idle'||e.mode==='wander'){e.mode='suspicious';e.tT=2.5;}
+  }
+}
+function mobDetect(e,T,dt,target,isBot){
+  const cfg=mobSenseCfg(T);
+  e.alertSndT=Math.max(0,(e.alertSndT||0)-dt);
+  const valid=!!target&&(isBot||(!P.dead&&(P.mode!=='c'||T.nuke)));
+  if(!valid){
+    e.canSee=false;e.alert=0;e.memT=0;
+    if(e.mode==='chase'||e.mode==='suspicious')e.mode='idle';
+    return {aggro:false,searching:false,seen:false};
+  }
+  const tdx=target.x-e.x,tdy=target.y-e.y,tdz=target.z-e.z;
+  const td=Math.hypot(tdx,tdz),d3=Math.hypot(tdx,tdy,tdz);
+  const sneak=!isBot&&!!P.sneak;
+  const sprint=!isBot&&!!P.sprint;
+  const stHeld=!isBot&&typeof heldStack==='function'?heldStack():null;
+  const lit=!isBot&&stHeld&&stHeld.id===B.TORCH;
+  let sightMult=sneak?0.55:(sprint?1.35:1.0);
+  if(!isBot&&!sunUp()&&!lit&&!T.boss)sightMult*=0.85;
+  const hearMult=sneak?0.45:(sprint?1.75:1.0);
+  const effSight=cfg.sight*sightMult;
+  const effHear=cfg.hear*hearMult;
+  const nightBlocked=T.nightOnly&&sunUp()&&e.mode!=='chase'&&(e.alert||0)<0.5;
+  const heard=nightBlocked?(d3<2.6):(d3<effHear);
+  const vertOK=Math.abs(tdy)<=(T.boss?16:10)||e.mode==='chase';
+  const fx=Math.sin(e.yaw),fz=Math.cos(e.yaw);
+  const dot=td>0.01?(tdx*fx+tdz*fz)/td:1;
+  const inCone=e.mode==='chase'||(e.alert||0)>=0.5||cfg.fov<=-1||dot>=cfg.fov;
+  e.losT=(e.losT||0)-dt;
+  if(!nightBlocked&&vertOK&&d3<=effSight&&inCone){
+    if(e.losT<=0){
+      e.losT=0.2+Math.random()*0.05;
+      const tyEye=isBot?target.y+1.4:eyePos()[1];
+      e.canSee=mobSeesTarget(e,target.x,tyEye,target.z);
+    }
+  }else{
+    e.canSee=false;
+  }
+  const prevMode=e.mode;
+  const seenNow=!!(e.canSee||heard);
+  if(seenNow){
+    e.lastX=target.x;e.lastY=target.y;e.lastZ=target.z;
+    e.memT=cfg.mem;
+    if(heard||td<=8.5||T.boss||e.mode==='chase'){
+      e.alert=1;
+    }else{
+      const rate=(1.5-0.75*(d3/Math.max(1,effSight)))*(sneak?0.65:1.15);
+      e.alert=Math.min(1,(e.alert||0)+dt*Math.max(0.35,rate));
+    }
+  }else{
+    e.memT=Math.max(0,(e.memT||0)-dt);
+    if(e.memT<=0)e.alert=Math.max(0,(e.alert||0)-dt*0.55);
+  }
+  if((e.alert||0)>=1&&(seenNow||e.memT>0)){
+    if(prevMode!=='chase'&&e.alertSndT<=0&&!T.boom){
+      e.alertSndT=6;
+      if(typeof playS==='function')playS(e.mt==='skel'?'click':'growl');
+    }
+    e.mode='chase';
+  }else if((e.alert||0)>0.05){
+    e.mode='suspicious';
+  }else if(e.mode==='chase'||e.mode==='suspicious'){
+    e.mode='idle';e.tT=1+Math.random()*2;
+  }
+  const searching=e.mode==='chase'&&!seenNow&&e.memT>0;
+  return {aggro:e.mode==='chase',searching,seen:seenNow};
 }
 function updateMob(e,dt){
   const T=MOBT[e.mt];
@@ -261,32 +375,65 @@ function updateMob(e,dt){
   const hostileNow=e.mt==='alien'?e.mood==='h':T.hostile;
   const _tb=hostileNow?mobBotTarget(e,T,pd):null;
   const tdx=_tb?_tb.x-e.x:pdx,tdz=_tb?_tb.z-e.z:pdz,td=_tb?Math.hypot(tdx,tdz):pd,tty=_tb?_tb.y:P.y;
-  const aggro=hostileNow&&(_tb||(!P.dead&&(P.mode!=='c'||T.nuke)))&&td<(T.boss?26:(T.nuke?22:16))&&(!T.nightOnly||!sunUp()||e.mode==='chase');
-  if(aggro)e.mode='chase';
-  else if(e.mode==='chase')e.mode='idle';
+  const det=hostileNow?mobDetect(e,T,dt,_tb||P,!!_tb):{aggro:false,searching:false,seen:false};
+  const aggro=det.aggro;
   e.tT-=dt;
   if(e.mode==='idle'&&e.tT<=0){e.mode='wander';e.tT=2+Math.random()*4;e.dir=Math.random()*6.28;}
   else if(e.mode==='wander'&&e.tT<=0){e.mode='idle';e.tT=1+Math.random()*3;}
   else if(e.mode==='flee'&&e.tT<=0)e.mode='idle';
   let mvx=0,mvz=0,spd=T.spd*2.2;
+  let lookX=tdx,lookZ=tdz;
   if(e.mode==='wander'){mvx=Math.sin(e.dir);mvz=Math.cos(e.dir);spd*=0.55;}
   else if(e.mode==='flee'){mvx=Math.sin(e.dir);mvz=Math.cos(e.dir);spd*=1.25;}
-  else if(e.mode==='chase'&&td>0.01){
-    let to=1;
-    if(T.ranged){to=td>10?1:(td<7?-1:0);}
-    if(T.boom&&td<2.8)to=0;
-    mvx=tdx/td*to;mvz=tdz/td*to;
+  else if(e.mode==='suspicious'){
+    lookX=(e.lastX!=null?e.lastX:e.x+tdx)-e.x;
+    lookZ=(e.lastZ!=null?e.lastZ:e.z+tdz)-e.z;
+  }else if(e.mode==='chase'){
+    if(det.searching){
+      const lx=(e.lastX!=null?e.lastX:e.x)-e.x,lz=(e.lastZ!=null?e.lastZ:e.z)-e.z;
+      const ld=Math.hypot(lx,lz);
+      lookX=lx;lookZ=lz;
+      if(ld>1.2){mvx=lx/ld;mvz=lz/ld;spd*=0.85;}
+      else{e.memT=Math.min(e.memT||0,1.0);}
+    }else if(td>0.01){
+      let to=1;
+      if(T.ranged){to=td>10?1:(td<7?-1:0);}
+      if(T.boom&&td<2.8)to=0;
+      mvx=tdx/td*to;mvz=tdz/td*to;
+    }
+  }
+  const undead=e.mt==='zombie'||e.mt==='skel';
+  const windupTime=T.ranged?0.5:0.3;
+  let strike=false;
+  if(undead){
+    const target=_tb||P;
+    const inReach=T.ranged?td<15:td<1.7&&Math.abs(tty-e.y)<2;
+    const ready=aggro&&inReach&&e.atkT<=0&&
+      (_tb?agSees(_tb.A,e.x,e.y+e.h*0.8,e.z):mobSees(e));
+    if(!ready||e.attackTarget!==target){
+      e.attackTarget=ready?target:null;
+      e.windup=0;
+    }else{
+      e.windup+=dt/windupTime;
+      if(e.windup>=1){
+        strike=true;
+        e.attackTarget=null;
+        e.windup=0;
+        e.recover=1;
+      }
+    }
+    if(!strike)e.recover=Math.max(0,(e.recover||0)-dt/0.25);
   }
   /* melee / ranged / boom */
   if(e.mode==='chase'){
-    if(T.dmg&&td<(T.boss?2.4:1.7)&&Math.abs(tty-e.y)<(T.boss?3:2)&&e.atkT<=0){
-      e.atkT=T.boss?1.4:1.1;
+    if(T.dmg&&(!undead||strike)&&td<(T.boss?2.4:1.7)&&Math.abs(tty-e.y)<(T.boss?3:2)&&e.atkT<=0){
+      e.atkT=T.boss?1.4:1.1-(undead?windupTime:0);
       if(_tb)mobHitBot(_tb,e,T,T.dmg,tdx,tdz);
       else{LASTDMG={by:mobNameOf(e.mt),how:'mob',t:AG_T};damagePlayer(T.dmg,pdx,pdz);
       if(T.boss&&!P.dead){P.vy=Math.max(P.vy,9.5);playS('thud');}}
     }
-    if(T.ranged&&e.atkT<=0&&td<15&&(_tb?agSees(_tb.A,e.x,e.y+e.h*0.8,e.z):mobSees(e))){
-      e.atkT=1.9;
+    if(T.ranged&&strike){
+      e.atkT=1.9-windupTime;
       const a=[e.x,e.y+e.h*0.8,e.z],b=_tb?[_tb.x,_tb.y+1.4,_tb.z]:eyePos();
       const dx=b[0]-a[0],dy=b[1]-a[1]+td*0.06,dz=b[2]-a[2];
       const dl=Math.hypot(dx,dy,dz);
@@ -329,11 +476,14 @@ function updateMob(e,dt){
   if(wall&&e.onGround&&!inW)e.vy=7.6;
   if(e.y<-40){removeEnt(e);return;}
   /* visuals */
-  const want=Math.atan2(mvx!==0||mvz!==0?mvx:tdx, mvx!==0||mvz!==0?mvz:tdz);
-  if(e.mode!=='idle'||hostileNow)e.yaw+=(((want-e.yaw+Math.PI*3)%(Math.PI*2))-Math.PI)*Math.min(1,dt*8);
+  if(e.mode!=='idle'){
+    const want=(e.mode==='suspicious'||(undead&&aggro))?Math.atan2(lookX,lookZ):Math.atan2(mvx!==0||mvz!==0?mvx:lookX, mvx!==0||mvz!==0?mvz:lookZ);
+    e.yaw+=(((want-e.yaw+Math.PI*3)%(Math.PI*2))-Math.PI)*Math.min(1,dt*8);
+  }
   e.mesh.position.set(e.x,e.y,e.z);
   e.mesh.rotation.y=e.yaw;
   if(e.hrM){hrMobTick(e,dt,T,tdx,tdz,td,_tb,hostileNow);return;}
+  if(e.mesh&&e.mesh.userData&&e.mesh.userData.voRig&&typeof voAnimMob==='function'){voAnimMob(e,dt,T);return;}
   const hv=Math.hypot(e.vx,e.vz);
   e.anim+=dt*hv*3.2;
   for(const L of e.legs){

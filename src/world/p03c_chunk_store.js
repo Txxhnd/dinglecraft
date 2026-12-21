@@ -3,6 +3,8 @@ const chunks=new Map();        /* ckey -> {bl,cx,cz,dirty,meshes,edits} */
 const chunkEdits=new Map();    /* ckey -> Map("lx,y,lz" -> id)  (persists across unload) */
 const blockEnts=new Map();     /* bkey -> {t:'furnace'|'chest',...} */
 const torches=new Set();       /* bkey of placed torches */
+const LEAF_DECAY=new Map();    /* bkey -> {x,y,z,t} */
+const PLACED_LEAVES=new Set(); /* bkey of player-placed leaves */
 let frameCount=0;
 
 function createChunk(cx,cz){
@@ -61,6 +63,7 @@ function setBlock(x,y,z,id){
   const k=bkey(x,y,z);
   if(isTorch(old))torches.delete(k);
   if(isTorch(id))torches.add(k);
+  if(isLeafId(old)&&!isLeafId(id))PLACED_LEAVES.delete(k);
   if(isDoorId(old)&&!isDoorId(id)){
     const py=DEFS[old].door.half?y-1:y+1;
     if(isDoorId(getBlock(x,py,z)))setBlock(x,py,z,B.AIR);
@@ -76,6 +79,55 @@ function setBlock(x,y,z,id){
   checkFalling(x,y+1,z);
   if(id!==B.AIR&&DEFS[id].gravity)checkFalling(x,y,z);
   if(DEFS[id].solid===false)checkTorchPop(x,y,z);
+  if((isLogId(old)||isLeafId(old))&&!isLogId(id)&&!isLeafId(id))queueLeafDecay(x,y,z);
+}
+function queueLeafDecay(x,y,z){
+  for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++)for(let dz=-1;dz<=1;dz++){
+    if(!dx&&!dy&&!dz)continue;
+    const nx=x+dx,ny=y+dy,nz=z+dz;
+    if(ny<0||ny>=WH||!chunkAt(nx,nz))continue;
+    if(!isLeafId(getBlock(nx,ny,nz)))continue;
+    const k=bkey(nx,ny,nz);
+    if(PLACED_LEAVES.has(k))continue;
+    if(!LEAF_DECAY.has(k))LEAF_DECAY.set(k,{x:nx,y:ny,z:nz,t:0.8+Math.random()*2.5});
+  }
+}
+function leafHasLog(x,y,z,maxD){
+  const seen=new Set([x+','+y+','+z]);
+  const q=[[x,y,z,0]];
+  let qi=0;
+  const dirs=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+  while(qi<q.length){
+    const [cx,cy,cz,d]=q[qi++];
+    if(d>=maxD)continue;
+    for(const [dx,dy,dz] of dirs){
+      const nx=cx+dx,ny=cy+dy,nz=cz+dz;
+      if(ny<0||ny>=WH||!chunkAt(nx,nz))continue;
+      const sk=nx+','+ny+','+nz;
+      if(seen.has(sk))continue;
+      seen.add(sk);
+      const id=getBlock(nx,ny,nz);
+      if(isLogId(id))return true;
+      if(isLeafId(id))q.push([nx,ny,nz,d+1]);
+    }
+  }
+  return false;
+}
+function tickLeafDecay(dt){
+  if(!LEAF_DECAY.size)return;
+  for(const [k,e] of LEAF_DECAY){
+    e.t-=dt;
+    if(e.t>0)continue;
+    LEAF_DECAY.delete(k);
+    if(PLACED_LEAVES.has(k))continue;
+    if(keyDim(k)!==DIM||!chunkAt(e.x,e.z))continue;
+    const id=getBlock(e.x,e.y,e.z);
+    if(!isLeafId(id))continue;
+    if(!leafHasLog(e.x,e.y,e.z,4)){
+      setBlock(e.x,e.y,e.z,B.AIR);
+      if(typeof burstParticles==='function')burstParticles(e.x+0.5,e.y+0.5,e.z+0.5,id,4,0.45);
+    }
+  }
 }
 function surfaceTop(x,z){
   const ch=chunkAt(x,z);

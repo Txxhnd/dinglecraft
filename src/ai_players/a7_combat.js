@@ -2,7 +2,7 @@
 /* ----- combat, death and respawn ----- */
 const MOB_NAME={zombie:'Zombie',skel:'Skeleton',boomer:'Boomer',spider:'Spider',alien:'Alien',
   dragon:'Dragon',dking:'Dragon King',titan:'Stone Titan',demon:'Malgorath',imp:'Imp',hellhog:'Hellhog',
-  cherub:'Cherub',warden:'Warden',valkyra:'Valkyra',infernis:'Infernis',creep:'Nuke Keg',nuker:'Armed Nuke Keg',snake:'Snake',blockling:'Blockling'};
+  cherub:'Cherub',warden:'Warden',boss:'Warden',valkyra:'Valkyra',infernis:'Infernis',creep:'Nuke Keg',nuker:'Armed Nuke Keg',snake:'Snake',blockling:'Blockling'};
 function mobNameOf(mt){return MOB_NAME[mt]||(mt?mt[0].toUpperCase()+mt.slice(1):'something');}
 function agHurt(a,dmg,by,kx,kz,how){
   if(!a||a.dead||!a.online)return;
@@ -119,7 +119,7 @@ function agRegen(a,dt){
 /* who hostile mobs go for: the nearest player, Dan or an agent */
 function mobBotTarget(e,T,pd){
   if(!AG_ACTIVE)return null;
-  const range=T.boss?26:(T.nuke?22:16);
+  const range=typeof mobSenseCfg==='function'?mobSenseCfg(T).sight:(T.boss?26:(T.nuke?22:16));
   const pOK=P&&!P.dead&&(P.mode!=='c'||T.nuke);
   let best=null,bd=range;
   for(const a of AGENTS){

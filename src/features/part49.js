@@ -13,10 +13,10 @@ const GHOST_LINES=[
  'Tell the pigs I said nothing. They will know what it means.','It is very cold where the despawned go.'];
 function spawnGhost(mt,x,y,z){
   if(!MOBT[mt])return;
-  const {G,mats}=makeMobMesh(mt);
+  const {G,mats}=typeof voGhostMesh==='function'?voGhostMesh():makeMobMesh(mt);
   for(const m of mats){
     if(!m)continue;
-    m.transparent=true;m.opacity=0.32;
+    m.transparent=true;m.opacity=0.32;m.depthWrite=false;
     m.color&&m.color.setRGB&&m.color.setRGB(0.85,0.9,1);
   }
   G.scale.set(0.9,0.9,0.9);

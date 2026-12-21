@@ -6,6 +6,7 @@
 //   3. Save system (rotating backups, checksum tamper detection, repair, quota retry, undo)
 //   4. UX/controls (keybindings, invert-Y, camera smooth, res/UI scaling, a11y, perf HUD, inv)
 //   5. Offline single-file HTML self-containment verification
+import { checkBlenderData } from '../visuals/blender_data.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
@@ -164,7 +165,7 @@ const StubRenderer = /** @type {any} */ (globalThis).THREE.WebGLRenderer;
 /** @type {any} */ (globalThis).THREE.WebGLRenderer = StubRenderer;
 
 const gameCode = fs.readFileSync(GAME_JS, 'utf8')
-  + '\nglobalThis.__reg={DC_RT,DC_LOOP,stepSimulation,renderFrame,chunks,entities,cloudG:()=>cloudG,toggleXray,xrayRefresh,saveToStorage,listWorlds,getSaveMeta,listBackups,restoreBackup,deleteWorldData,undoDeleteWorld,validateSave,repairSave,storageUsage,KEYBINDS,kbApply,kbReset,look,drainLook,setResScale,getRes:()=>RES_SCALE,getRD:()=>RD,getTime:()=>timeOfDay,setTime:v=>{timeOfDay=v;},getPaused:()=>paused,getCamMode:()=>camMode,getCurFov:()=>curFov,camera:()=>camera,photoOpen:()=>photoOpen,openPhoto,closePhoto,photoCam,photoCropRect,photoApplyPreset,photoSaveSlot,photoClearSlot,PHOTO,isLowPowerGPU,noReplays:()=>(typeof recFrame==="undefined"&&typeof rpIntro==="undefined"&&typeof RP==="undefined"),uiCompute,A11Y,applyA11y,GFX,applyGfxPreset,applyGfxSettings,shadowMapRes,gfxLoadEstimate,setPerf:v=>{PERF_MODE=v;},updatePerfHud,setInvY:v=>{INVERT_Y=v;},setSmooth:v=>{CAM_SMOOTH=v;},invCollectStack,MODAL,P:()=>P,B,AGENTS,agJoinAll,agLeaveAll,agPoiRemember,agPoiFind,agLmem,agSnapshot,agRestore,offSay,setOffChat:v=>{OFF_CHAT=!!v;},navStart,navStep,tickBots,CHAT};\n';
+  + '\nglobalThis.__reg={updateMob,hurtMob,emitNoise,DC_RT,DC_LOOP,stepSimulation,renderFrame,chunks,entities,cloudG:()=>cloudG,toggleXray,xrayRefresh,saveToStorage,listWorlds,getSaveMeta,listBackups,restoreBackup,deleteWorldData,undoDeleteWorld,validateSave,repairSave,storageUsage,KEYBINDS,kbApply,kbReset,look,drainLook,setResScale,getRes:()=>RES_SCALE,getRD:()=>RD,getTime:()=>timeOfDay,setTime:v=>{timeOfDay=v;},getPaused:()=>paused,getCamMode:()=>camMode,getCurFov:()=>curFov,camera:()=>camera,photoOpen:()=>photoOpen,openPhoto,closePhoto,photoCam,photoCropRect,photoApplyPreset,photoSaveSlot,photoClearSlot,PHOTO,isLowPowerGPU,noReplays:()=>(typeof recFrame==="undefined"&&typeof rpIntro==="undefined"&&typeof RP==="undefined"),uiCompute,A11Y,applyA11y,GFX,applyGfxPreset,applyGfxSettings,shadowMapRes,gfxLoadEstimate,setPerf:v=>{PERF_MODE=v;},updatePerfHud,setInvY:v=>{INVERT_Y=v;},setSmooth:v=>{CAM_SMOOTH=v;},invCollectStack,MODAL,P:()=>P,B,AGENTS,agJoinAll,agLeaveAll,agPoiRemember,agPoiFind,agLmem,agSnapshot,agRestore,offSay,setOffChat:v=>{OFF_CHAT=!!v;},navStart,navStep,tickBots,CHAT,hnPAnim,hnKAnim,hnHAnim};\n';
 delete /** @type {any} */ (globalThis).__VOXTEST;
 (0, eval)(gameCode);
 
@@ -399,6 +400,209 @@ await test('laptop: cool/quiet preset, replays removed, and Photo Mode round-tri
   assert.equal(R.getCamMode(), cm0);
   assert.equal(R.getPaused(), pa0);
   assert.ok(Math.abs(R.getTime() - 0.37) < 1e-6);
+});
+
+await test('snake: follows apples nose-first, flicks its tongue and grows a trailing segment', () => {
+  const { x, y, z } = R.P();
+  V.spawnMob('snake', x, y + 12, z);
+  const snake = R.entities.at(-1);
+  const head = snake.mesh.getObjectByName('snakehead');
+  const tongue = head.getObjectByName('snaketongue');
+  assert.ok(tongue.isMesh && tongue.geometry.attributes.position.count > 0);
+  V.spawnDrop(x, y + 12, z + 4, { id: V.IT.APPLE, count: 1 }, 0, 0, 0);
+  const apple = R.entities.at(-1);
+  for (const [dx, dz] of [[0, 1], [1, 0], [0, -1], [-1, 0]]) {
+    apple.x = snake.x + dx * 4;
+    apple.z = snake.z + dz * 4;
+    R.stepSimulation(1 / 60);
+    const mouth = tongue.getWorldPosition(head.position.clone()).sub(head.position);
+    assert.ok(mouth.x * dx + mouth.z * dz > 0.2, 'mouth must lead the head');
+    assert.ok(snake.vx * dx + snake.vz * dz > 0);
+  }
+  apple.x = snake.x + 0.2;
+  apple.z = snake.z;
+  R.stepSimulation(1 / 60);
+  assert.equal(snake.segMeshes.length, 1);
+  const flick = new Set();
+  for (let i = 0; i < 32; i++) {
+    R.stepSimulation(1 / 60);
+    flick.add(tongue.visible ? tongue.scale.z : 0);
+  }
+  assert.deepEqual(flick, new Set([0, 0.15, 1.25]));
+  const tail = snake.segMeshes[0].position;
+  assert.ok(Math.hypot(tail.x - snake.x, tail.z - snake.z) > 0.5);
+});
+
+await test('Blender rigs: blink, furrow, flap and recover from attacks', () => {
+  for (const key of ['zombie', 'imp', 'cherub', 'valkyra', 'dking', 'dragon']) {
+    const { G } = V.voBlenderMobMesh(key);
+    const rig = G.userData.voRig;
+    const eyes = rig.eyes[0].g;
+    assert.equal(eyes.parent, rig.head);
+    const e = { mesh: G, mode: 'chase', atkT: 1.2, fT: 2, hp: 1 };
+    rig._idleT = 3.57 - rig._blinkPhase;
+    V.voAnimMob(e, 0.01, V.MOBT[key]);
+    assert.ok(eyes.scale.y < 0.1);
+    const flap = rig.wings[0]?.rotation.y;
+    if (key === 'zombie') {
+      for (const brow of rig.brows) {
+        assert.ok(brow.g.position.y < brow.baseY);
+        assert.ok(brow.g.rotation.z * brow.side > 0);
+      }
+    }
+    if (key === 'valkyra') assert.ok(rig.aR.rotation.x > 0.3);
+    if (key === 'dragon' || key === 'dking') assert.ok(rig.jaw.rotation.x < -0.5);
+    Object.assign(e, { mode: 'idle', atkT: 0, fT: 0, hp: V.MOBT[key].hp });
+    for (let i = 0; i < 3; i++) V.voAnimMob(e, 0.06, V.MOBT[key]);
+    assert.equal(eyes.scale.y, 1);
+    if (key === 'zombie') assert.equal(rig.brows[0].g.position.y, rig.brows[0].baseY);
+    if (key === 'valkyra') assert.equal(rig.aR.rotation.x, 0);
+    if (key === 'dragon' || key === 'dking') assert.ok(rig.jaw.rotation.x > -0.1);
+    if (key === 'imp' || key === 'cherub') {
+      assert.notEqual(rig.wings[0].rotation.y, flap);
+      assert.equal(rig.wings[0].rotation.y, -rig.wings[1].rotation.y);
+    }
+  }
+});
+
+await test('Purgatory: gloves carry the chop warning, sac recovers and satchel follows phase', () => {
+  const mp = V.getMP(), clock = mp.clock;
+  try {
+    mp.clock = 0.05;
+    for (const [key, animate] of [['pgbigpig', R.hnPAnim], ['pgbigfrog', R.hnKAnim], ['pgbomber', R.hnHAnim]]) {
+      const { G, legs } = V.voBlenderPurgBoss(key);
+      const e = { mesh: G, legs, x: 0, y: 0, z: 0, yaw: 0, st: 'idle', stT: 1, hrS: { strum: 0 }, hf: { phase: 1 } };
+      const pose = (/** @type {string} */ st) => { e.st = st; animate(e, 0.016, 1, 1, 2, 1); };
+      pose('idle');
+      if (key === 'pgbigpig') {
+        pose('tossTell');
+        for (const glove of legs.gl) {
+          assert.ok(glove.children[0].geometry);
+          assert.equal(glove.position.y, 0.18);
+        }
+        pose('chopTell');
+        assert.ok(legs.tell.visible && legs.tell.parent === legs.gl[1]);
+        assert.equal(legs.gl[1].position.y, 0);
+        pose('chop');
+        assert.equal(legs.tell.visible, false);
+      } else if (key === 'pgbigfrog') {
+        e.hrS.strum = 1;
+        pose('strum');
+        assert.ok(legs.sac.scale.x > 1.8);
+        e.hrS.strum = 0;
+        pose('idle');
+        assert.equal(legs.sac.scale.x, 1);
+      } else {
+        assert.ok(legs.plunger.visible && !legs.satchel.visible);
+        e.hf.phase = 2;
+        pose('panic');
+        assert.ok(!legs.plunger.visible && legs.satchel.visible);
+      }
+    }
+  } finally {
+    mp.clock = clock;
+  }
+});
+
+await test('undead telegraph before impact, cancel behind cover and recover', () => {
+  const player = R.P();
+  const x = Math.floor(player.x), y = Math.floor(player.y) + 12, z = Math.floor(player.z);
+  Object.assign(player, { x: x + 0.25, y, z: z + 0.5, mode: 's', hurtT: 0, hp: 20 });
+  for (const mt of ['zombie', 'skel']) {
+    const start = player.x + (mt === 'skel' ? 8 : 1.5);
+    V.spawnMob(mt, start, y, player.z);
+    const mob = R.entities.at(-1);
+    mob.yaw = -Math.PI / 2;
+    const arm = mob.mesh.userData.voRig.aR;
+    const tick = () => {
+      Object.assign(mob, { x: start, y, vx: 0, vy: 0 });
+      R.updateMob(mob, 0.05);
+    };
+    const impacts = () => mt === 'skel' ? R.entities.filter(e => e.t === 'arrow').length : 20 - player.hp;
+    const before = impacts();
+    tick();
+    const rest = arm.rotation.x;
+    for (let i = 0; i < 4; i++) tick();
+    assert.ok(arm.rotation.x < rest);
+    assert.equal(impacts(), before);
+    V.setBlock(x + 1, y + 1, z, R.B.STONE);
+    for (let i = 0; i < 12; i++) tick();
+    assert.equal(impacts(), before);
+    assert.equal(arm.rotation.x, rest);
+    V.setBlock(x + 1, y + 1, z, 0);
+    for (let i = 0; i < 20; i++) tick();
+    if (mt === 'skel') {
+      const phase = mob.anim;
+      mob.x = player.x + 5;
+      mob.yaw = -Math.PI / 2;
+      R.updateMob(mob, 0.05);
+      assert.ok(mob.vx > 0 && mob.anim < phase, 'backstep away from player');
+      assert.equal(mob.yaw, -Math.PI / 2);
+    }
+    assert.equal(impacts() - before, mt === 'skel' ? 1 : 3);
+    assert.equal(arm.rotation.x, rest);
+  }
+});
+
+await test('mob perception: vision cone, LOS cover, sneak/sprint, noise, and memory', () => {
+  const player = R.P();
+  const x = Math.floor(player.x) + 18, y = Math.floor(player.y) + 12, z = Math.floor(player.z);
+  R.setTime(0.5); /* daytime so night darkness modifier does not skew range */
+  Object.assign(player, { x: x + 0.5, y, z: z + 0.5, mode: 's', dead: false, hurtT: 0, hp: 20, sneak: true, sprint: false });
+  /* 1) Behind-the-back sneak outside hearRange stays undetected */
+  V.spawnMob('zombie', x + 6.5, y, z + 0.5);
+  const zmb = R.entities.at(-1);
+  zmb.yaw = Math.PI / 2; /* facing +X, away from player at x+0.5 */
+  zmb.burns = false;
+  for (let i = 0; i < 10; i++) {
+    Object.assign(zmb, { x: x + 6.5, y, vx: 0, vy: 0, hp: 20 });
+    R.updateMob(zmb, 0.05);
+  }
+  assert.notEqual(zmb.mode, 'chase', 'sneaking behind zombie outside hearRange should stay undetected');
+  /* 2) Wall blocks initial aggro even when facing the player */
+  zmb.yaw = -Math.PI / 2; /* now facing player */
+  player.sneak = false;
+  V.setBlock(x + 3, y, z, R.B.STONE);
+  V.setBlock(x + 3, y + 1, z, R.B.STONE);
+  V.setBlock(x + 3, y + 2, z, R.B.STONE);
+  zmb.losT = 0;
+  for (let i = 0; i < 8; i++) {
+    Object.assign(zmb, { x: x + 6.5, y, vx: 0, vy: 0, hp: 20 });
+    R.updateMob(zmb, 0.05);
+  }
+  assert.notEqual(zmb.mode, 'chase', 'solid wall should block initial aggro');
+  /* 3) Loud noise alerts and triggers chase even behind cover */
+  R.emitNoise(player.x, player.y, player.z, 18, true);
+  assert.ok(zmb.alert > 0 && (zmb.mode === 'suspicious' || zmb.mode === 'chase'), 'noise should alert mob');
+  /* 4) Clear LOS triggers chase, and ducking behind cover decays memory back to idle */
+  V.setBlock(x + 3, y, z, 0);
+  V.setBlock(x + 3, y + 1, z, 0);
+  V.setBlock(x + 3, y + 2, z, 0);
+  zmb.losT = 0;
+  Object.assign(zmb, { x: x + 6.5, y, vx: 0, vy: 0, hp: 20 });
+  R.updateMob(zmb, 0.05);
+  assert.equal(zmb.mode, 'chase', 'clear LOS in front cone should trigger chase');
+  V.setBlock(x + 3, y, z, R.B.STONE);
+  V.setBlock(x + 3, y + 1, z, R.B.STONE);
+  V.setBlock(x + 3, y + 2, z, R.B.STONE);
+  for (let i = 0; i < 180; i++) {
+    Object.assign(zmb, { x: x + 6.5, y, vx: 0, vy: 0, hp: 20 });
+    R.updateMob(zmb, 0.05);
+  }
+  assert.notEqual(zmb.mode, 'chase', 'mob should eventually give up after losing LOS and memory expiring');
+  /* 5) Hurt from behind immediately triggers chase */
+  zmb.yaw = Math.PI / 2;
+  R.hurtMob(zmb, 2, 1, 0);
+  assert.equal(zmb.mode, 'chase', 'hurting mob should immediately trigger chase');
+  /* cleanup test blocks */
+  V.setBlock(x + 3, y, z, 0);
+  V.setBlock(x + 3, y + 1, z, 0);
+  V.setBlock(x + 3, y + 2, z, 0);
+  zmb.dead = true;
+});
+
+await test('Blender: validate packed geometry and required rig roles', () => {
+  checkBlenderData(fs.readFileSync(path.join(REPO, 'src/visuals/v7_blender_data.js'), 'utf8'));
 });
 
 // =========================================================================

@@ -7,6 +7,7 @@ function partMat(id){
   PARTMAT[id]=m;return m;
 }
 function burstParticles(x,y,z,id,n,pw){
+  if(typeof voBurstParticles==='function'&&voBurstParticles(x,y,z,id,n,pw))return;
   pw=pw||0.6;
   for(let i=0;i<n;i++){
     if(entities.length>900)break;

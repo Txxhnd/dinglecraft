@@ -14,6 +14,7 @@ tile('lava',c=>{c.fillStyle='#e2641e';c.fillRect(0,0,16,16);
 let camMode=0,plModel=null,plAnim=0;
 function mkPlayerModel(){
   if(HRE.on&&P){const M=hrPlayerModel();if(M)return M;}
+  if(typeof voPlayerModel==='function')return voPlayerModel();
   const G=new THREE.Group();
   const mat=c=>new THREE.MeshLambertMaterial({color:c});
   const skin=mat(0xe8b88f),shirt=mat(0xd9822b),pants=mat(0x34343a),shoe=mat(0x2b2b30);   /* Dan: orange hoodie, charcoal trousers */
@@ -33,12 +34,13 @@ function mkPlayerModel(){
   aL.position.set(-0.34,1.32,0);aR.position.set(0.34,1.32,0);
   const lL=mkLimb(pants,0.21,0.66),lR=mkLimb(pants,0.21,0.66);
   lL.position.set(-0.13,0.66,0);lR.position.set(0.13,0.66,0);
-  for(const sx of[-1,1]){
-    const s=new THREE.Mesh(new THREE.BoxGeometry(0.22,0.1,0.26),shoe);
-    s.position.set(sx*0.13,0.05,-0.02);G.add(s);
-  }
+  const shL=new THREE.Mesh(new THREE.BoxGeometry(0.22,0.1,0.26),shoe);
+  shL.position.set(0,-0.61,-0.02);lL.add(shL);
+  const shR=new THREE.Mesh(new THREE.BoxGeometry(0.22,0.1,0.26),shoe);
+  shR.position.set(0,-0.61,-0.02);lR.add(shR);
+  shadowify(G);
   scene.add(G);
-  return {G,head,aL,aR,lL,lR,shoes:null};
+  return {G,head,aL,aR,lL,lR,shoes:[shL,shR]};
 }
 function updatePlayerMesh(dt){
   if(!playing||!P){if(plModel)plModel.G.visible=false;return;}
@@ -51,6 +53,7 @@ function updatePlayerMesh(dt){
   M.G.rotation.y=P.yaw;
   if(M.hr){hrPlayerTick(M,paused?0:dt);return;}
   M.head.rotation.x=P.pitch*0.55;
+  if(typeof voTickCharExtras==='function')voTickCharExtras(M,paused?0:dt);
   if(M._hat!==(P.cos&&P.cos.hat||null))applyHat(M);
   syncArmTool(M);
   syncArmorModel(M);

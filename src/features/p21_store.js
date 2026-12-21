@@ -144,6 +144,7 @@ function renderStore(){
 }
 /* ----- hats on the player model ----- */
 function buildHat(kind){
+  if(typeof voBuildHat==='function')return voBuildHat(kind);
   const G=new THREE.Group();
   G.name='hat';
   const m=c=>new THREE.MeshLambertMaterial({color:c});

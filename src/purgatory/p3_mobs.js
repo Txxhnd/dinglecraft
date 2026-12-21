@@ -79,7 +79,7 @@ function pmPost(e,dt,o){o=o||{};if(e.dead)return;e.mesh.position.set(e.x,e.y,e.z
   const pr=e.pr,sp=Math.hypot(e.vx,e.vz);
   if(pr){const L=o.look;pmEyes(e,pr,L?L[0]:null,L?L[1]:null,L?L[2]:null,!!o.lock,dt);pmJaw(pr,o.jaw!=null?o.jaw:0.08,dt);
     if(o.legs!==false)pmAnimLegs(e,dt,o.legSp!=null?o.legSp:Math.min(1.4,sp/Math.max(0.5,(MOBT[e.mt].spd||1)*2.2)));
-    if(pr.bob&&pr.root&&!o.noBob)pr.root.position.y=Math.sin((MP.clock+e.seed)*3.1)*0.05+(o.bobY||0);}
+    if(pr.bob&&pr.root&&!o.noBob)pr.root.position.y=Math.max(e.onGround?0:-0.05,Math.sin((MP.clock+e.seed)*3.1)*0.05)+(o.bobY||0);}
   const s=e.hrS;s.speed=Math.min(1.3,sp/Math.max(0.5,(MOBT[e.mt].spd||1)*2.2));s.hurt=e.hurtT/0.5;s.attack=e.plock>0?1-e.plock/Math.max(0.3,e.plockD||0.6):(s.attack||0)*0.85;
   if(o.look){const dx=o.look[0]-e.x,dz=o.look[2]-e.z;s.near=Math.hypot(dx,dz);s.yaw=clamp(((Math.atan2(dx,dz)-e.yaw+Math.PI*3)%(Math.PI*2))-Math.PI,-1.1,1.1);}
   else{s.yaw=(s.yaw||0)*0.9;}

@@ -43,6 +43,19 @@ function pmSeg(m,ax,ay,az,bx,by,bz,t,t2){const dx=bx-ax,dy=by-ay,dz=bz-az,h=Math
   m.position.set((ax+bx)/2,(ay+by)/2,(az+bz)/2);m.rotation.order='YXZ';m.rotation.y=Math.atan2(dx,dz);m.rotation.x=-Math.atan2(dy,h);
   m.rotation.z=0;m.scale.set(t,t2||t,l);}
 
+function pmFaceEyes(R,H,o,jh,uh,seed){
+  const eyes=[];const E=o.eyes;
+  if(E&&E.style!=='none'){for(const s of [-1,1]){
+      const g=pmG(H,s*E.gap,jh+uh*(E.y!=null?E.y:0.72),o.d/2+(E.style==='googly'||E.style==='slit'?0.01:E.s*0.25));
+      if(E.style==='slit'){pmB(R,g,E.s,E.s*0.12,0.03,'#141414',0,0,0,{shared:1});eyes.push({g,p:null,s:E.s});continue;}
+      const fl=E.style==='googly';
+      pmB(R,g,E.s,E.s,fl?0.04:E.s,E.white||'#f4f1e6',0,0,0,{shared:1});
+      const p=pmB(R,g,E.s*(E.pw||0.42),E.s*(E.ph||0.42),fl?0.03:E.s*0.12,E.pupil||'#111111',0,0,(fl?0.02:E.s*0.5)+0.006,{shared:1});
+      let cx=0,cy=0;if(E.crook){cx=(((seed*7+(s>0?3:0))%5)-2)*0.07*E.s;cy=(((seed*3+(s>0?1:4))%5)-2)*0.07*E.s;p.position.x=cx;p.position.y=cy;}
+      if(E.style==='lid')pmB(R,g,E.s*1.08,E.s*0.55,E.s*1.08,o.lid||o.col,0,E.s*0.25,0.01);
+      eyes.push({g,p,s:E.s,cx,cy,crook:!!E.crook});}}
+  return eyes;}
+
 /* ---- the puppet head: an upper box and a jaw hinged at the BACK of the mouth line; round glued-on eyes with sliding pupils ----
    o={w,h,d,col,jaw,mouth,y,face,paint,eyes:{s,gap,y,white,pupil,pw,ph,style:'pp'|'googly'|'slit'|'lid',crook}} */
 function pmHead(R,par,o){const H=pmG(par,0,o.y||0,o.z||0),uh=o.h*(o.split||0.62),jh=o.h-uh;
@@ -51,16 +64,7 @@ function pmHead(R,par,o){const H=pmG(par,0,o.y||0,o.z||0),uh=o.h*(o.split||0.62)
   pmB(R,H,o.w*0.84,0.05,o.d*0.84,o.mouth||'#3a0d14',0,jh,0,{shared:1});
   const jp=pmG(H,0,jh,-o.d/2);
   const jaw=pmB(R,jp,o.w*(o.jw||0.96),jh,o.d*0.96,o.jaw||o.col,0,-jh/2,o.d*0.48);
-  const eyes=[];const E=o.eyes;
-  if(E&&E.style!=='none'){for(const s of [-1,1]){
-      const g=pmG(H,s*E.gap,jh+uh*(E.y!=null?E.y:0.72),o.d/2+(E.style==='googly'||E.style==='slit'?0.01:E.s*0.25));
-      if(E.style==='slit'){pmB(R,g,E.s,E.s*0.12,0.03,'#141414',0,0,0,{shared:1});eyes.push({g,p:null,s:E.s});continue;}
-      const fl=E.style==='googly';
-      pmB(R,g,E.s,E.s,fl?0.04:E.s,E.white||'#f4f1e6',0,0,0,{shared:1});
-      const p=pmB(R,g,E.s*(E.pw||0.42),E.s*(E.ph||0.42),fl?0.03:E.s*0.12,E.pupil||'#111111',0,0,(fl?0.02:E.s*0.5)+0.006,{shared:1});
-      let cx=0,cy=0;if(E.crook){cx=(((PMR.n*7+(s>0?3:0))%5)-2)*0.07*E.s;cy=(((PMR.n*3+(s>0?1:4))%5)-2)*0.07*E.s;p.position.x=cx;p.position.y=cy;}
-      if(E.style==='lid')pmB(R,g,E.s*1.08,E.s*0.55,E.s*1.08,o.lid||o.col,0,E.s*0.25,0.01);
-      eyes.push({g,p,s:E.s,cx,cy,crook:!!E.crook});}}
+  const eyes=pmFaceEyes(R,H,o,jh,uh,PMR.n);
   if(hrf)for(const E of eyes)E.g.visible=false;                      /* the painted face has its own eyes */
   return {H,up,jaw:jp,eyes,uh,jh};}
 /* in Hyperreal a head may wear a packed face texture (o.hrFace; only Felt Dan has one today): P7's hrPgFace gives the texture
@@ -356,9 +360,9 @@ function pmEyes(e,pr,tx,ty,tz,lock,dt){if(!pr||!pr.eyes||!pr.eyes.length)return;
   const k=lock?1:0.55;
   for(const E of pr.eyes){if(!E.p)continue;const tgx=(E.crook&&!lock?E.cx:0)+clamp(lx,-1,1)*E.s*0.26*k,tgy=(E.crook&&!lock?E.cy:0)+clamp(ly,-1,1)*E.s*0.26*k;
     const r=Math.min(1,dt*(lock?18:6));E.p.position.x+=(tgx-E.p.position.x)*r;E.p.position.y+=(tgy-E.p.position.y)*r;
-    const ps=lock?0.78:1;E.p.scale.x+=(E.s*0.42*ps-E.p.scale.x)*r;E.p.scale.y+=(E.s*0.42*ps-E.p.scale.y)*r;}}
+    const ps=(E.baseScale||E.s*0.42)*(lock?0.78:1);E.p.scale.x+=(ps-E.p.scale.x)*r;E.p.scale.y+=(ps-E.p.scale.y)*r;}}
 /* jaw: open 0..1 */
-function pmJaw(pr,open,dt){if(!pr||!pr.jaw)return;const t=-clamp(open,0,1.2)*0.75;pr.jaw.rotation.x+=(t-pr.jaw.rotation.x)*Math.min(1,dt*20);}
+function pmJaw(pr,open,dt){if(!pr||!pr.jaw)return;const t=clamp(open,0,1.2)*0.42;pr.jaw.rotation.x+=(t-pr.jaw.rotation.x)*Math.min(1,dt*20);}
 /* walking legs (our own wrappers; the generic brain never sees custom-brain mobs) */
 function pmAnimLegs(e,dt,sp){if(!e.legs||!e.legs.length)return;e.anim=(e.anim||0)+dt*sp*3.2;const k=Math.min(1,sp);
   for(const L of e.legs){const sw=Math.sin(e.anim+L.ph)*L.amp*k;if(L.ax==='x')L.g.rotation.x=sw;else L.g.rotation.z=L.base+sw*0.6;}}

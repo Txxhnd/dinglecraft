@@ -1,5 +1,6 @@
 /* PART 51 - THE PROP PLANE (Dingle Airlines: one seat, no refunds) */
 function mkPlaneMesh(){
+  if(typeof voPlaneMesh==='function')return voPlaneMesh();
   const G=new THREE.Group(),mats=[];
   const M=(c,o)=>{const m=new THREE.MeshLambertMaterial(Object.assign({color:c},o||{}));mats.push(m);return m;};
   const body=new THREE.Mesh(new THREE.BoxGeometry(0.85,0.85,3.3),M(0xe8e2d0));

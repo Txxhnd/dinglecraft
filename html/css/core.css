@@ -11,7 +11,7 @@ canvas{image-rendering:pixelated;image-rendering:crisp-edges}
    must stay a share of the WINDOW are written as % of the overlay, or as calc(Nvh / var(--uiz)). */
 :root{--uiz:1;--uih:1}
 .ovl,#cutbox,#cutskip{zoom:var(--uiz)}
-#cross,#ring,#handname,#stats,#hotbar,#dis,#trick,#coords,#cmphud,#pcmphud,#chatbox,#tablist,#nuket,#xp,#armor,#boss,#mgbar,#debug,
+#cross,#ring,#handname,#stats,#hotbar,#dis,#trick,#coords,#sneakhud,#cmphud,#pcmphud,#chatbox,#tablist,#nuket,#xp,#armor,#boss,#mgbar,#debug,
 #toast{zoom:var(--uih)}
 
 /* ---------- HUD ---------- */
@@ -38,6 +38,9 @@ canvas{image-rendering:pixelated;image-rendering:crisp-edges}
 #coords{position:fixed;left:8px;top:8px;color:#fff;font:bold 13px 'Courier New',monospace;
   background:rgba(0,0,0,.42);padding:4px 8px;border-radius:4px;display:none;
   text-shadow:1px 1px 0 #000;white-space:pre}
+#sneakhud{display:none;position:fixed;left:8px;top:36px;color:#b8e6a8;font:bold 11px 'Courier New',monospace;
+  letter-spacing:.08em;background:rgba(0,0,0,.5);border:1px solid rgba(184,230,168,.35);padding:2px 7px;border-radius:3px;
+  text-shadow:1px 1px 0 #000}
 #debug{position:fixed;left:8px;top:8px;color:#fff;font-size:13px;line-height:1.45;white-space:pre-wrap;
   text-shadow:1px 1px 0 #000;background:rgba(0,0,0,.45);padding:6px 9px;display:none;z-index:9;
   max-width:min(calc(100% - 16px),max(46%,320px));max-height:calc(100% - 16px);overflow:hidden}
@@ -80,6 +83,9 @@ select.mc-in{appearance:auto}
 /* ---------- modal / slots ---------- */
 #modal{z-index:20;background:rgba(0,0,0,.55)}
 #modal .panel{position:relative;max-width:min(calc(100% - 16px),600px)}
+#modal .panel.rbook-open{max-width:min(calc(100% - 16px),960px)}
+#mbody.has-rbook{display:flex;align-items:flex-start;gap:12px}
+#mbody.has-rbook .mmain{flex:0 0 auto}
 #mclose{position:absolute;right:8px;top:8px;width:auto;margin:0;padding:3px 9px}
 .grow{display:flex}
 .slot{width:54px;height:54px;margin:1px;background:#8b8b8b;border:2px solid;
@@ -100,7 +106,8 @@ select.mc-in{appearance:auto}
 .palette{display:flex;flex-wrap:wrap;max-width:516px;max-height:clamp(116px,calc(100vh / var(--uiz) - 444px),248px);overflow-y:auto;
   background:#9d9d9d;border:2px solid;border-color:#373737 #fff #fff #373737;padding:3px;margin-bottom:6px}
 .tslot{background:#b06a6a}
-#rbook{margin:6px 0;padding:6px;background:#9a9a9a;border:2px solid;border-color:#373737 #fff #fff #373737;width:100%;box-sizing:border-box}
+#rbook{margin:0;padding:6px;background:#9a9a9a;border:2px solid;border-color:#373737 #fff #fff #373737;width:340px;flex:0 0 340px;box-sizing:border-box}
+@media (max-width:940px){#mbody.has-rbook{flex-wrap:wrap}#rbook{width:100%;flex:1 1 100%;margin:6px 0}}
 .rbar{display:flex;gap:6px;align-items:center;margin-bottom:4px}
 .rsearch{flex:1;margin:0;padding:5px 8px;font-size:13px;background:#f2f2ee;color:#1f1f1f}
 #rcraftonly{width:auto;margin:0;padding:5px 10px;font-size:12px;white-space:nowrap}
@@ -370,7 +377,7 @@ body.touch #cross{display:none}
 #btnpause{right:14px;top:14px;width:46px;height:46px;border-radius:8px}
 
 /* ---------- Advanced Photo Mode ---------- */
-body.photo-on #hud,body.photo-on #coords,body.photo-on #cross,body.photo-on #ring,
+body.photo-on #hud,body.photo-on #coords,body.photo-on #sneakhud,body.photo-on #cross,body.photo-on #ring,
 body.photo-on #perfhud,body.photo-on #vignette,body.photo-on #waterov,body.photo-on .touchui,
 body.photo-on #handname,body.photo-on #debug{display:none!important}
 #photo_ovl{position:fixed;inset:0;z-index:55;overflow:hidden;touch-action:none;cursor:grab}

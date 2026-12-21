@@ -37,7 +37,7 @@ export function validateOrder(dir, entries, exts, ignore = []) {
 }
 
 // Package files must start with their splice-era marker naming themselves (docs/BUILD.md, "marker lint").
-const MARKER_DIRS = { 'malgorath/hr': '57 HR', malgorath: '57', creativity: '56', purgatory: '55', texpacks: '54' };
+const MARKER_DIRS = { visuals: '58', 'malgorath/hr': '57 HR', malgorath: '57', creativity: '56', purgatory: '55', texpacks: '54' };
 
 /** Marker lint over the src ORDER entries. Returns problems (file names only). */
 export function markerLint(srcDir, entries) {

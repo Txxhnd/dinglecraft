@@ -166,10 +166,12 @@ function alienName(){
   return ANAME1[(Math.random()*ANAME1.length)|0]+ANAME2[(Math.random()*ANAME2.length)|0];
 }
 function alienAggro(e){
-  e.mood='h';e.calmT=0;
+  e.mood='h';e.calmT=0;e.alert=1;e.memT=8;
+  if(P){e.lastX=P.x;e.lastY=P.y;e.lastZ=P.z;}
   for(const m of entities){
     if(m.t==='mob'&&m.mt==='alien'&&!m.dead&&Math.hypot(m.x-e.x,m.z-e.z)<12){
-      m.mood='h';m.calmT=0;
+      m.mood='h';m.calmT=0;m.alert=1;m.memT=8;
+      if(P){m.lastX=P.x;m.lastY=P.y;m.lastZ=P.z;}
     }
   }
   if(dlgOpen&&DLGE&&DLGE.mood==='h')closeDlg();

@@ -28,6 +28,7 @@ function toolGeo(m,t){
 /* group with the model scaled to s world-units tall (pivot at handle butt);
    centered=true pivots mid-handle instead (drops) */
 function mkTool3D(id,s,centered){
+  if(typeof voBlenderToolMesh==='function'){const bm=voBlenderToolMesh(id,s,centered);if(bm)return bm;}
   const p=toolIdParts(id);if(!p)return null;
   const g=new THREE.Group();
   const m=new THREE.Mesh(toolGeo(p.m,p.t),T3MAT);

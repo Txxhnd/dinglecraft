@@ -52,6 +52,7 @@ function wpnGeo(key,mi){ /* mi -1 = untinted (bow), else GUNMAT index */
 }
 /* group scaled to s world-units long, muzzle facing -Z */
 function mkWpn3D(id,s){
+  if(typeof voBlenderWpnMesh==='function'){const bm=voBlenderWpnMesh(id,s);if(bm)return bm;}
   let key=null,mi=-1;
   const gp=gunIdParts(id);
   if(gp){key=WPN_KEY[gp.t];mi=gp.m;}

@@ -6,7 +6,7 @@ tile('i_fig',c=>{c.clearRect(0,0,16,16);
   c.fillStyle='#c2a86a';c.fillRect(3,12,10,2);c.fillRect(5,10,6,2);
   c.fillStyle='#8a8f96';c.fillRect(6,4,4,6);c.fillRect(5,2,6,3);});
 B.SHELF=92;B.JAR=93;
-def(B.SHELF,{name:'Display Shelf',tiles:{top:'shelf_t',side:'shelf_s',bot:'shelf_t'},hard:1.4,toolClass:'axe',interact:'disp'});
+def(B.SHELF,{name:'Display Shelf',tiles:{top:'shelf_t',side:'shelf_s',bot:'shelf_t'},hard:1.4,opq:false,toolClass:'axe',interact:'disp'});
 def(B.JAR,{name:'Display Jar',tiles:'jar',hard:0.3,opq:false,bucket:'cut',cullSame:true,interact:'disp'});
 tile('shelf_t',(c,R)=>{fillN(c,R,'#9a6b39',.1);c.fillStyle='#7a4b23';c.fillRect(0,7,16,2);});
 tile('shelf_s',(c,R)=>{fillN(c,R,'#8a5b2d',.1);c.fillStyle='#6a4218';c.fillRect(0,2,16,2);c.fillRect(0,12,16,2);
@@ -50,6 +50,7 @@ function dispRefresh(x,y,z){
   DISPM.set(k,G);
 }
 function tickDisp(dt){
+  for(const [k,g] of DISPM)g.rotation.y+=dt*0.9;
   if(frameCount%45!==0)return;
   for(const [k,be] of blockEnts){
     if(be.t!=='disp')continue;
@@ -61,6 +62,5 @@ function tickDisp(dt){
     if(near&&be.fig&&!has&&chunkAt(x,z))dispRefresh(x,y,z);
     else if((!near||!be.fig)&&has)dispRefresh(x,y,z);
   }
-  for(const [k,g] of DISPM)g.rotation.y+=0.35;
 }
 

@@ -30,6 +30,11 @@ function pin(e,st){e.st=st||'dazed';e.stT=0;e.dazeT=999;e.dazeMul=1;e.pinv=0;}
 boot.run(async()=>{
   boot.world(V,'p4boss','1337',step);V.GR.mobSpawn=false;V.GR.bots=true;if(typeof V.agJoinAll==='function'){V.agJoinAll(false);step(10);}
   const bot=['BunkerBrad','xx_lilcreepah_xx','honeybee_mc'].find(n=>{try{return !!(V.agByName&&V.agByName(n));}catch(e){return false;}})||null;
+  const hand=V.voBlenderPurgProp('pgshand');
+  ok('Stagehand has four articulated fingers with independent hidden wraps',
+    hand.legs.fingers.length===4&&hand.legs.fingers.every(({f,bd})=>
+      hand.legs.palm.children.includes(f)&&f.children.some(o=>o.geometry)&&
+      f.children.includes(bd)&&!bd.visible&&bd.children.some(o=>o.geometry)));
   const A=V.hnA();
   ok('the three arenas are laid out (12 plate groups, 4 stations, a 121-cell fuse line, 32 lily pads, the staircase)',Object.keys(A.groups).length===12&&A.st.length===4&&A.fuse.length>=110&&A.pads.length>=28&&V.hnTreadTop(0,121)===63);
   /* every Demolitionist network feeds exactly its own three plate groups (the conduction rule, bible 4) */

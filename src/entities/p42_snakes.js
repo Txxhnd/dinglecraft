@@ -1,6 +1,7 @@
 /* PART 42 - SNAKES (they get longer; so can you, briefly) */
 MOBT.snake={hp:10,hw:0.32,h:0.5,spd:3.4,dmg:0,xp:4,body:'#3f9a3f',head:'#57c257',legs:'#2a6a2a'};
 function mkSnakeMesh(G,mats){
+  if(typeof voSnakeMesh==='function')return voSnakeMesh();
   const headMat=new THREE.MeshLambertMaterial({color:0x57c257});
   mats.push(headMat);
   const head=new THREE.Mesh(new THREE.BoxGeometry(0.45,0.4,0.5),headMat);
@@ -74,7 +75,7 @@ function snakeBrain(e,dt,T){
     }
   }
   e.mesh.rotation.y=0;
-  if(head)head.rotation.y=e.dir;
+  if(head){head.rotation.y=e.dir;const tg=head.getObjectByName&&head.getObjectByName('snaketongue');if(tg){const f=Math.sin((e.wT||0)*14+e.x*0.3);tg.scale.z=f>0.35?1.25:0.15;tg.visible=f>-0.2;}}
   if(Math.hypot(e.x-P.x,e.z-P.z)>70)removeEnt(e);
 }
 function tickBig(dt){

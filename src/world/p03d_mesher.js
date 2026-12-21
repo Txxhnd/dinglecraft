@@ -177,6 +177,7 @@ function meshChunk(ch){
         if(d.ramp){addRamp(cutJ,lx,y,lz,d);continue;}
         if(d.door){addDoor(cutJ,lx,y,lz,d);continue;}
         if(d.wt){addWallTorch(cutJ,lx,y,lz,d);continue;}
+        if(typeof voMeshCustomBlock==='function'&&voMeshCustomBlock(cutJ,lx,y,lz,id,d))continue;
         if(d.cross){addCross(cutJ,lx,y,lz,d);continue;}
         const bkt=d.bucket,isOp=bkt==='op',isWat=bkt==='wat',interior=inXZ&&y>0&&y<WH-1;
         for(let f=0;f<6;f++){

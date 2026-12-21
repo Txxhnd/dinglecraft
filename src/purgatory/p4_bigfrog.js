@@ -302,7 +302,7 @@ function hnKAnim(e,dt,tx,ty,tz,lock){if(!e.mesh)return;e.mesh.position.set(e.x,e
   if(e.st==='stun'||e.st==='trip'){bodyR=1.3;}if(e.st==='turn'){hr=Math.PI*Math.min(1,e.stT/1.2);}
   if(e.st==='sack'||e.st==='slideOut'){bodyR=0.9;jaw=0.6;}
   hnJaw(L.jaw,jaw);L.head.rotation.y=hr;L.head.rotation.x=headX;L.arms[1].rotation.x=ar;L.arms[0].rotation.x=al;L.body.rotation.x=bodyR;L.body.rotation.z=bodyZ;
-  if(L.sac){const k=1+(s.strum||0)*0.9+(strum?0.12*Math.max(0,Math.sin(t*3)):0);L.sac.scale.set(0.26*k,0.12*k,0.2*k);}   /* the croak swells the sac */
+  if(L.sac){const k=1+(s.strum||0)*0.9+(strum?0.12*Math.max(0,Math.sin(t*3)):0);const base=L.sacBase||(L.sacBase=L.sac.scale.clone());L.sac.scale.set(base.x*k,base.y*k,base.z*k);}   /* the croak swells the sac */
   const sc=e.st==='sack'?0.75:1;L.body.scale.set(sc,e.st==='sack'?0.5:1,sc);
   hnLook(L.eyes,e,tx,ty,tz,lock,t);}
 

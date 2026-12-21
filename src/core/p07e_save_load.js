@@ -248,6 +248,7 @@ function snapshot(name){
     edits,be,ents};
 }
 function resetWorld(){
+  if(typeof _voScClear==='function')_voScClear();
   agReset();
   DIM='over';
   SNL=null;SNL_ON=false;
@@ -256,7 +257,7 @@ function resetWorld(){
   NCOLM.clear();ACOLM.clear();mpReset();
   closeModal(true);
   for(const ch of chunks.values())disposeChunkMeshes(ch);
-  chunks.clear();chunkEdits.clear();blockEnts.clear();torches.clear();COLM.clear();
+  chunks.clear();chunkEdits.clear();blockEnts.clear();torches.clear();LEAF_DECAY.clear();PLACED_LEAVES.clear();COLM.clear();
   _ucPending=true;_ucPcx=1e9;_ucPcz=1e9;
   crReset();
   initMarket();
@@ -306,6 +307,10 @@ function applySave(d){
       if(isTorch(id)){
         const p=lk.split(',');
         torches.add(kd+(+ck[0]*CH+ +p[0])+','+(+p[1])+','+(+ck[1]*CH+ +p[2]));
+      }
+      if(isLeafId(id)){
+        const p=lk.split(',');
+        PLACED_LEAVES.add(kd+(+ck[0]*CH+ +p[0])+','+(+p[1])+','+(+ck[1]*CH+ +p[2]));
       }
     }
     chunkEdits.set(k,m);

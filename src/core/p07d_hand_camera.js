@@ -1,13 +1,15 @@
 /* ----- held item in view ----- */
-let handG=null,handKind=null;
+let handG=null,handKind=null,handEnch=0;
 function refreshHand(){
   if(!camera)return;
   if(!handG){handG=new THREE.Group();camera.add(handG);}
   const st=P?heldStack():null;
   const key=st?st.id:-1;
-  if(key===handKind)return;
-  handKind=key;
+  const ek=(st&&st.ench)?1:0;
+  if(key===handKind&&ek===handEnch)return;
+  handKind=key;handEnch=ek;
   while(handG.children.length)handG.remove(handG.children[0]);
+  if(typeof voRefreshHand==='function'&&voRefreshHand(handG,st))return;
   if(!st){if(HRE.on&&P)hrFistAttach();return;}
   const dd=DEFS[st.id];
   if(!dd.item&&dd._t){
@@ -50,6 +52,7 @@ function updateHand(dt){
   const bobAmp=REDUCED_MOTION?0:0.012;
   handG.position.set(0.36+dip*0.1,-0.34+Math.sin(bobT)*bobAmp*Math.min(1,hv)-dip*0.18,-0.62-(P.bowT>0?P.bowT*0.1:0));
   handG.rotation.set(-dip*1.1,dip*0.5,0);
+  if(typeof voTickHandExtras==='function')voTickHandExtras(handG,dt);
 }
 /* ----- camera ----- */
 let curFov=75;

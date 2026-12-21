@@ -58,10 +58,14 @@ boot.run(async()=>{
   /* the Hand: a 1.2 s shadow, then it slams and picks up the leading player and drops him on the pile */
   {const S=SK();MP().knuckles=6;S.handDone=[1,0,0,0,0];tp(0.5,121.5);run(60);step(1);tp(0.5,118.5);
     const h0=wait(1,()=>!!S.hand);const h=S.hand;const t0=(logs('hand').slice(-1)[0]||{t:MP().clock}).t;ok('the Hand comes down for the leading player as he passes its mark',h0&&h.hst==='shadow');
+    const fingers=h.legs.fingers;
+    ok('Blender Stagehand reaches with four open fingers',h.legs.palm.name==='bl_palm'&&fingers.every(({f})=>f.rotation.x===0.1));
     hold();const at=h.at;tp(at[0],at[2]);P.vx=P.vz=0;wait(2,()=>h.hst!=='shadow');const tShadow=MP().clock-t0;
     ok('its shadow grows on the floor for 1.2 s first ('+tShadow.toFixed(2)+' s)',tShadow>=1.15&&tShadow<=1.3);
     const caught=wait(0.5,()=>!!h.held);ok('the palm slams down and closes on him',caught&&!!HN().danK);
-    let maxY=P.y;const hp0=P.hp;wait(4,()=>{if(P.y>maxY)maxY=P.y;return !HN().danK;});
+    let closed=false;
+    let maxY=P.y;const hp0=P.hp;wait(4,()=>{if(h.hst==='carry')closed=fingers.every(({f})=>f.rotation.x===0.9);if(P.y>maxY)maxY=P.y;return !HN().danK;});
+    ok('Stagehand closes during carry and opens after release',closed&&fingers.every(({f})=>f.rotation.x===0.1));
     ok('it lifts him ~15 blocks',maxY-at[1]>12);
     const under=V.getBlock(Math.floor(P.x),Math.floor(P.y-0.05),Math.floor(P.z));
     ok('...and drops him on a Stuffing Drift heap in front of the broom (landing <= 4)',under===B.PG_STUFFING&&hp0-P.hp<=4&&Math.abs(P.z-(S.z-3.5))<2.5);

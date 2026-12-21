@@ -5,6 +5,7 @@ function armorAccepts(slot,st){
   return !!(d&&d.armor&&d.armor.s===slot);
 }
 function syncArmorModel(M){
+  if(typeof voSyncArmorModel==='function'){voSyncArmorModel(M,P.armor);return;}
   const sig=(P.armor||[]).map(a=>a?a.id:0).join(',');
   if(M._armSig===sig)return;
   M._armSig=sig;

@@ -320,13 +320,24 @@ function updateTorchLights(){
     near.sort((q,w)=>q[0]-w[0]);
     _tCache=near;
   }
+  // Minecraft-style torch behavior: max(skyLight, blockLight=14).
+  // In full daylight outdoors, torches keep their glowing flame without adding
+  // an orange spotlight washout; at dusk/night, underground, or in Nether/Purgatory,
+  // they illuminate smoothly at full warm strength.
+  let torchVis=1;
+  if(DIM==='over'){
+    const dfT=_ss((Math.sin(timeOfDay*Math.PI*2)+0.18)/0.55);
+    torchVis=clamp(1-dfT*(1-ugT),0,1);
+  }else if(DIM==='aether'){
+    torchVis=clamp(ugT,0,1);
+  }
   const st=typeof heldStack==='function'?heldStack():null;
   const holdingTorch=st&&st.id===B.TORCH;
   let slot=0;
   if(holdingTorch&&maxTL>0){
     const fl=1.0+Math.sin(_tClock*7.1)*0.06+Math.sin(_tClock*13.3)*0.04;
     TLIGHTS[0].position.set(P.x,P.y+1.2,P.z);
-    TLIGHTS[0].intensity=0.85*fl;
+    TLIGHTS[0].intensity=1.18*fl*torchVis;
     slot=1;
   }
   for(let i=slot;i<TLIGHTS.length;i++){
@@ -336,7 +347,7 @@ function updateTorchLights(){
       const seed=(e[1]*3.7+e[2]*1.9+e[3]*5.3);
       const fl=1.18+Math.sin(_tClock*7.3+seed)*0.08+Math.sin(_tClock*13.7+seed*1.7)*0.05;
       TLIGHTS[i].position.set(e[1]+0.5,e[2]+0.65,e[3]+0.5);
-      TLIGHTS[i].intensity=fl;
+      TLIGHTS[i].intensity=fl*torchVis;
     }else TLIGHTS[i].intensity=0;
   }
 }

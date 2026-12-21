@@ -125,6 +125,7 @@ tile('i_boat',c=>{c.clearRect(0,0,16,16);
   c.fillStyle='#9a6b39';c.fillRect(2,8,2,4);c.fillRect(12,8,2,4);});
 R(['P P','PPP'],{P:'planks'},IT.BOAT,1);
 function mkBoatMesh(){
+  if(typeof voBoatMesh==='function')return voBoatMesh();
   const G=new THREE.Group(),mats=[];
   const reg=m=>{mats.push(m.material);return m;};
   const hull=reg(boxMesh(1.1,0.25,1.9,'#7d5634'));hull.position.y=0.12;G.add(hull);

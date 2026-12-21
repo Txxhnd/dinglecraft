@@ -21,9 +21,12 @@ tile('i_fishc',c=>{c.clearRect(0,0,16,16);c.fillStyle='#c28a4a';c.fillRect(3,6,8
 let FISHB=null;
 function castBobber(){
   const e0=eyePos(),l0=lookDir();
-  const g=new THREE.Group();
-  const top=boxMesh(0.18,0.1,0.18,0xe83a3a);top.position.y=0.05;g.add(top);
-  const bot=boxMesh(0.18,0.1,0.18,0xf2f2f2);bot.position.y=-0.05;g.add(bot);
+  let g=typeof voBlenderItemMesh==='function'?voBlenderItemMesh('bobber',0.68):null;
+  if(!g){
+    g=new THREE.Group();
+    const top=boxMesh(0.18,0.1,0.18,0xe83a3a);top.position.y=0.05;g.add(top);
+    const bot=boxMesh(0.18,0.1,0.18,0xf2f2f2);bot.position.y=-0.05;g.add(bot);
+  }
   scene.add(g);
   entities.push({t:'bobber',x:e0[0]+l0[0]*0.6,y:e0[1]+l0[1]*0.6,z:e0[2]+l0[2]*0.6,
     vx:l0[0]*13+P.vx*0.4,vy:l0[1]*13+3.5,vz:l0[2]*13+P.vz*0.4,

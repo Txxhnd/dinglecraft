@@ -6,7 +6,7 @@ B.SBRICK=73;B.SPAWNER_Z=74;B.SPAWNER_S=75;B.ENCH=76;
 def(B.SBRICK,{name:'Stone Bricks',tiles:'sbrick',hard:2.2,toolClass:'pick',req:true});
 def(B.SPAWNER_Z,{name:'Mob Spawner',tiles:'spawner',hard:4,toolClass:'pick',req:true,drop:null});
 def(B.SPAWNER_S,{name:'Mob Spawner',tiles:'spawner',hard:4,toolClass:'pick',req:true,drop:null});
-def(B.ENCH,{name:'Enchantment Table',tiles:{top:'ench_t',side:'ench_s',bot:'sbrick'},
+def(B.ENCH,{name:'Enchantment Table',tiles:{top:'ench_t',side:'ench_s',bot:'sbrick'},opq:false,
   hard:3,toolClass:'pick',interact:'ench'});
 tile('sbrick',c=>{c.fillStyle='#8a8d92';c.fillRect(0,0,16,16);
   c.strokeStyle='#5e6166';c.lineWidth=1;

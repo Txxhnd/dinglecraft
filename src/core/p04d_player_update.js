@@ -157,6 +157,7 @@ function updatePlayer(dt){
       if(DIM==='puppet')dmg=piLand(dmg);
       if(dmg>0){LASTDMG={by:null,how:'fall',t:AG_T};damagePlayer(dmg);}
       if(P.fallD>0.8&&dmg<=0)playSStep();
+      if(!P.sneak&&P.fallD>0.8&&typeof emitNoise==='function')emitNoise(P.x,P.y,P.z,Math.min(12,6+P.fallD),true);
       P.fallD=0;
     }
   }else P.fallD=0;
@@ -166,9 +167,15 @@ function updatePlayer(dt){
   }
   /* eye height smoothing */
   P.eyeY=lerp(P.eyeY,P.sneak?1.42:1.62,1-Math.exp(-dt*14));
+  const _sh=$('sneakhud');
+  if(_sh&&_sh._on!==P.sneak){_sh._on=P.sneak;_sh.style.display=P.sneak?'block':'none';}
   /* exhaustion from motion */
   const hv=Math.hypot(P.vx,P.vz);
   if(hv>0.5)P.exh+=dt*(P.sprint?0.45:0.06);
+  if(P.sprint&&P.onGround&&hv>3){
+    P._stepNoiseT=(P._stepNoiseT||0)-dt;
+    if(P._stepNoiseT<=0){P._stepNoiseT=0.45;if(typeof emitNoise==='function')emitNoise(P.x,P.y,P.z,8.5,true);}
+  }else P._stepNoiseT=0;
   /* -- environment damage -- */
   if(P.eyeWater){
     P.airT+=dt;
@@ -248,6 +255,7 @@ function doMine(dt){
   if(MINE.prog>=MINE.need){
     const harvest=canHarvest(hit.id,heldStack());
     breakBlock(hit.x,hit.y,hit.z,harvest);
+    if(typeof emitNoise==='function')emitNoise(hit.x+0.5,hit.y+0.5,hit.z+0.5,9,true);
     if(dd.hard>0)damageHeld(dd.toolClass&&heldStack()&&DEFS[heldStack().id].tool&&DEFS[heldStack().id].tool.type===dd.toolClass?1:1);
     MINE.active=false;MINE.prog=0;P.exh+=0.03;
   }
@@ -691,6 +699,7 @@ function doUse(dt){
       if(!blocked&&MGP_ON&&!mgPlaceOK(tx,ty,tz,pid))blocked=true;
       if(!blocked&&ty>=0&&ty<WH){
         setBlock(tx,ty,tz,pid);
+        if(isLeafId(pid))PLACED_LEAVES.add(bkey(tx,ty,tz));
         lawnCheck(tx,ty,tz);
         if(DEFS[pid].cr)crOnPlace(tx,ty,tz,pid);
         if(DIM==='puppet')mpOnPlace(tx,ty,tz,pid,'Dan');
@@ -718,5 +727,6 @@ function fireBow(pow){
              d[0]*(8+pow*20),d[1]*(8+pow*20)+0.5,d[2]*(8+pow*20),'p',2+Math.round(pow*5)+Math.round(pw*1.5));
   damageHeld(1);
   playS('bow');P.swing=1;
+  if(typeof emitNoise==='function')emitNoise(P.x,P.y,P.z,14,true);
 }
 

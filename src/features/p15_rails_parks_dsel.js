@@ -74,6 +74,7 @@ function railAt(x,y,z){
   return null;
 }
 function mkCartMesh(){
+  if(typeof voCartMesh==='function')return voCartMesh();
   const G=new THREE.Group(),mats=[];
   const reg=m=>{mats.push(m.material);return m;};
   const body=reg(boxMesh(0.84,0.42,1.15,'#b03a3a'));body.position.y=0.34;G.add(body);

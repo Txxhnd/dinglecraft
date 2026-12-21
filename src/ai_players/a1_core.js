@@ -121,6 +121,7 @@ function danSees(x,y,z){
 
 /* ----- bodies ----- */
 function agHumanoid(D){
+  if(typeof voBotModel==='function')return voBotModel(D);
   const G=new THREE.Group(),mats=[];
   const mat=c=>{const m=new THREE.MeshLambertMaterial({color:c});mats.push(m);return m;};
   const skin=mat(D.skin),shirt=mat(D.shirt),pants=mat(D.pants),shoe=mat(D.shoe);

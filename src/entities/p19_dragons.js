@@ -1,7 +1,7 @@
 /* ===================================================================== */
 /* PART 19 — DRAGONS  (2.0)                                              */
 /* ===================================================================== */
-MOBT.dragon={hp:60,hw:1.0,h:1.4,spd:7,fly:true,dmg:5,xp:20,
+MOBT.dragon={hp:60,hw:1.0,h:1.4,spd:7,fly:true,dmg:5,xp:20,sight:30,fov:-0.5,hear:8,mem:10,
   body:'#8f2222',legc:'#5e1414',drop:{id:IT.DSCALE,min:2,max:4}};
 
 function dragonFire(e,tx,ty,tz,spread){
@@ -42,6 +42,14 @@ function dragonBrain(e,dt,T){
     e.hx=e.x;e.hy=Math.max(e.y,e.hy||e.y);e.hz=e.z;
   }else{
     const hostile=e.angry&&!P.dead&&P.mode!=='c';
+    const dRange=(T.sight||30)*(P.sneak&&!(e.memT>0)?0.65:1);
+    e.losT=(e.losT||0)-dt;
+    if(hostile&&pd<dRange){
+      if(e.losT<=0){e.losT=0.25;e.canSee=pd<10||mobSees(e);}
+      if(e.canSee){e.lastX=P.x;e.lastY=P.y+1.2;e.lastZ=P.z;e.memT=T.mem||10;}
+      else e.memT=Math.max(0,(e.memT||0)-dt);
+    }else{e.canSee=false;e.memT=Math.max(0,(e.memT||0)-dt);}
+    const dAggro=hostile&&(e.canSee||(e.memT||0)>0);
     if(e.tame&&!hostile){
       /* loyal: drift near the player */
       if(pd>16){tx=P.x;ty=P.y+8;tz=P.z;sp=9;}
@@ -49,13 +57,16 @@ function dragonBrain(e,dt,T){
         e.orb+=dt*0.5;
         tx=P.x+Math.sin(e.orb)*9;ty=P.y+7+Math.sin(e.orb*1.7)*1.5;tz=P.z+Math.cos(e.orb)*9;sp=5;
       }
-    }else if(hostile&&pd<30){
+    }else if(dAggro){
       if(e.cool>0){ /* climb away after a strike */
         tx=e.x+(e.x-P.x);ty=e.y+6;tz=e.z+(e.z-P.z);sp=8;
       }else{
-        tx=P.x;ty=P.y+1.2;tz=P.z;sp=9.5;
+        tx=e.canSee?P.x:(e.lastX!=null?e.lastX:P.x);
+        ty=e.canSee?P.y+1.2:(e.lastY!=null?e.lastY:P.y+1.2);
+        tz=e.canSee?P.z:(e.lastZ!=null?e.lastZ:P.z);
+        sp=e.canSee?9.5:7.5;
         const d3=Math.hypot(pdx,pdy,pdz);
-        if(d3<2.4&&e.atkT<=0){
+        if(e.canSee&&d3<2.4&&e.atkT<=0){
           e.atkT=1.2;e.cool=1.8;
           damagePlayer(T.dmg,pdx,pdz);
         }
@@ -86,6 +97,7 @@ function dragonBrain(e,dt,T){
     const w=e.legs[i].rotation?e.legs[i]:(e.legs[i].g&&e.legs[i].g.rotation?e.legs[i].g:null);
     if(w)w.rotation.z=s*Math.sin(e.flap)*0.55;
   }
+  if(e.mesh&&e.mesh.userData&&e.mesh.userData.voRig&&typeof voAnimMob==='function')voAnimMob(e,dt,T);
   e.mesh.position.set(e.x,e.y,e.z);
   e.mesh.rotation.y=e.yaw;
   e.mesh.rotation.x=clamp(-e.vy*0.04,-0.35,0.35);

@@ -29,11 +29,9 @@ function updateFall(e,dt){
 /* ----- arrows ----- */
 let arrowGeo=null,arrowMat=null;
 function spawnArrow(x,y,z,vx,vy,vz,owner,dmg){
-  if(!arrowGeo){
-    arrowGeo=new THREE.BoxGeometry(0.07,0.07,0.55);
-    arrowMat=new THREE.MeshLambertMaterial({color:0x8a6a45});
-  }
-  const m=new THREE.Mesh(arrowGeo,arrowMat);
+  let m;
+  if(typeof voArrowMesh==='function'){m=voArrowMesh();}
+  else{if(!arrowGeo){arrowGeo=new THREE.BoxGeometry(0.07,0.07,0.55);arrowMat=new THREE.MeshLambertMaterial({color:0x8a6a45});}m=new THREE.Mesh(arrowGeo,arrowMat);}
   scene.add(m);
   entities.push({t:'arrow',x,y,z,vx,vy,vz,owner,dmg,age:0,mesh:m});
 }
@@ -95,6 +93,7 @@ function explode(x,y,z,r,byMob,owner){
 }
 function explode0(x,y,z,r,byMob){
   playS('boom');
+  if(typeof emitNoise==='function')emitNoise(x,y,z,Math.max(24,r*9),!byMob);
   if(byMob&&!GR.mobGrief){
     burstParticles(x,y,z,B.TNT,30,1.4);
     return;
