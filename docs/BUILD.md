@@ -21,13 +21,10 @@ and no packages. It takes about a second.
 1. **Version.** Reads `const GAME_VERSION = 'X.Y';` from `src/core/p01a_prologue.js`.
 2. **Order files.** Reads `src/ORDER.txt` and `html/ORDER.txt` (one path per line, `#` comments and blank lines
    ignored, paths relative to `src/` or `html/`). Every listed file must exist, none may be listed twice, and **every
-   `src/**/*.js` must be listed** (an unlisted file is an "orphan" and fails the build). Non-JS files under `src/` are
-   ignored, so `src/texpacks/models/preview.html` (a model preview page) is not built.
-3. **Marker lint.** Every update file under `src/malgorath/`, `src/malgorath/hr/`, `src/creativity/`, `src/purgatory/`
-   and `src/texpacks/` whose name starts with `m`, `c`, `p` or `t` followed by a digit or `A`-`C` must begin with its
-   own marker line, for
-   example `/* ---- PART 56: c1_art.js ---- */` or `/* ---- PART 57 HR: m4_a_core.js ---- */`. Models, loaders, the
-   AI-player files, the core and the boot file carry no marker. The folder-to-PART table is `MARKER_DIRS` in
+   `src/**/*.js` must be listed** (an unlisted file is an "orphan" and fails the build).
+3. **Marker lint.** Every update file under `src/malgorath/`, `src/creativity/` and `src/purgatory/`
+   whose name starts with `m`, `c` or `p` followed by a digit must begin with its
+   own marker line, for example `/* ---- PART 56: c1_art.js ---- */`. The folder-to-PART table is `MARKER_DIRS` in
    `scripts/lib/order.mjs`: a new update adds its folder there.
 4. **game.js** = `src/core/p01a_prologue.js` (`'use strict'`), followed by the deterministic inline bundle of `src/esm/*.mjs` (`scripts/lib/esm_bundle.mjs`, exposing `DC_MOD` and `DC_RT`), followed by the remaining `src/ORDER.txt` files joined as raw bytes.
 5. **JS guards** on `game.js`: no `\r`; no `</script` and no `<!--` anywhere (either would end the page's script tag
@@ -38,13 +35,12 @@ and no packages. It takes about a second.
    `{{TITLE_PANO_JSON}}` (in `html/dom/title.html`) by the title panorama: `assets/title/pano.json` plus its six WebP faces
    as data URIs. It must end with `<script>\n`, and its two release-label sites (`#t_ver` on the title screen, `#winsmall`
    on the win screen: `LABEL_SITES` in `scripts/lib/version.mjs`) must equal `RELEASE_LABEL`.
-7. **Assets.** OG-only build: `hr_assets.gen.js`, `mg_assets.gen.js`, and `hrassets.js` are written as 0-byte buffers (the Hyperreal texture pack was removed to keep the offline HTML around ~5.1 MB).
-8. **tail.** `html/tail.html` must begin with `</script>`.
-9. **Write** (each file to a temp name, then renamed into place):
-   - `build/`: `head.html`, `game.js`, `hr_assets.gen.js`, `mg_assets.gen.js`, `hrassets.js`, `tail.html`, `build.json`;
-   - `dist/dinglecraft_v<VER>.html` = head + game + hrassets + tail.
-10. **Syntax.** `node --check` on `build/game.js`, `build/hrassets.js`, and the script extracted from the html.
-11. **Cap.** The html must stay under `html_cap` in `scripts/guards.json` (45,000,000 bytes).
+7. **tail.** `html/tail.html` must begin with `</script>`.
+8. **Write** (each file to a temp name, then renamed into place):
+   - `build/`: `head.html`, `game.js`, `tail.html`, `build.json`;
+   - `dist/dinglecraft_v<VER>.html` = head + game + tail.
+9. **Syntax.** `node --check` on `build/game.js` and the script extracted from the html.
+10. **Cap.** The html must stay under `html_cap` in `scripts/guards.json` (45,000,000 bytes).
 12. **Frozen check.** If `GAME_VERSION` is listed in `tests/fixtures/shipped.json`, the html's md5 must match the shipped
     one. A match prints `FROZEN v<VER>: byte-identical to the shipped file`. A mismatch prints a loud warning telling you to
     bump the version, writes the html **only** to the `--out` folder (a shipped file in `dist/` is never overwritten),
@@ -116,5 +112,5 @@ reproducible: its md5 is recorded in `tests/fixtures/shipped.json` and checked b
 | `npm run gate` / `npm test` / `npm run test:quick` (`scripts/gate.mjs`) | the test runner ([TESTING.md](TESTING.md)) |
 
 The helpers live in `scripts/lib/`: `paths.mjs` (repo-relative paths), `order.mjs`, `guards.mjs`, `version.mjs` (version
-sites and `PATCH_LOG`), `esm_bundle.mjs` (zero-dep inline ES module bundler), `assets.mjs` (legacy asset assembler) and
+sites and `PATCH_LOG`), `esm_bundle.mjs` (zero-dep inline ES module bundler), and
 `syntax.mjs` (the `node --check` pass).

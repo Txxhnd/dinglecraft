@@ -633,7 +633,7 @@ function purgSparkNearDan(){if(!P)return null;let lit=null;
 /* the Pig holding Dan over her head (the Diva Toss lift): P4's flags, whichever it sets */
 function purgDanHeld(hs){const e=hs&&hs.e;if(!e)return false;
   if(typeof HN_P!=='undefined'&&HN_P&&HN_P.held==='Dan')return true;                                 /* P4's Diva Toss lift state */
-  return !!(e.holdDan||e.holding===P||e.hold==='Dan'||(e.lift&&(e.lift===P||e.lift.who==='Dan'))||(e.hrS&&e.hrS.toss&&e.tossWho==='Dan')||(MPF.held&&MPF.held.who==='Dan'));}
+  return !!(e.holdDan||e.holding===P||e.hold==='Dan'||(e.lift&&(e.lift===P||e.lift.who==='Dan'))||(e.rigS&&e.rigS.toss&&e.tossWho==='Dan')||(MPF.held&&MPF.held.who==='Dan'));}
 
 /* ---- perception (P5-19..23), gated like the Programme (bible 12.4) ---- */
 var purgBiomeN={woods:'the Felt Forest',kitchen:'the Kitchen',labs:'the Prop Lab',palace:'the Pork Palace',stair:'the Grand Staircase',swamp:'the Back Swamp',

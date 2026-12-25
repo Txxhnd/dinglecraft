@@ -10,7 +10,7 @@ function refreshHand(){
   handKind=key;handEnch=ek;
   while(handG.children.length)handG.remove(handG.children[0]);
   if(typeof voRefreshHand==='function'&&voRefreshHand(handG,st))return;
-  if(!st){if(HRE.on&&P)hrFistAttach();return;}
+  if(!st)return;
   const dd=DEFS[st.id];
   if(!dd.item&&dd._t){
     const m=(dd.cross||dd.wt)?new THREE.Mesh(mkCrossGeo(st.id,0.6),matCut)
@@ -44,7 +44,6 @@ function refreshHand(){
 let bobT=0;
 function updateHand(dt){
   if(!handG)return;
-  if(HRE.on&&hrFistTick(dt))return;
   const hv=Math.hypot(P.vx,P.vz);
   bobT+=dt*(2+hv*1.6);
   const sw=P.swing;
@@ -65,9 +64,11 @@ function updateCamera(){
   camera.rotation.x=P.pitch;
   applyCamMode();
   const hs=heldStack(),hg=hs&&DEFS[hs.id].gun;
-  const tf=(hg&&hg.scope&&P.bowT>0.05)?26:(P.bowT>0.2?Math.min(62,FOVB-13):(P.sprint?FOVB+7:FOVB));
+  const zoomed=typeof zoomHeld!=='undefined'&&zoomHeld&&!modalOpen()&&!paused;
+  const tf=zoomed?clamp(FOVB*0.20*(typeof zoomLvl==='number'?zoomLvl:1),5,Math.max(20,FOVB*0.65))
+    :((hg&&hg.scope&&P.bowT>0.05)?26:(P.bowT>0.2?Math.min(62,FOVB-13):(P.sprint?FOVB+7:FOVB)));
   if(Math.abs(tf-curFov)>0.1){
-    curFov=lerp(curFov,tf,0.18);
+    curFov=lerp(curFov,tf,zoomed?0.24:0.18);
     camera.fov=curFov;camera.updateProjectionMatrix();
   }
 }

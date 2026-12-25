@@ -40,12 +40,23 @@ function tickTitans(dt){
     }
   }
 }
-function titanExtra(e,dt,pd,pdx,pdz){
-  if(P.dead||P.mode==='c')return;
+function titanExtra(e,dt,target,distance){
   e.rockT=(e.rockT===undefined?2.5:e.rockT)-dt;
   e.slamT=(e.slamT===undefined?5:e.slamT)-dt;
-  /* hurl a boulder */
-  if(e.rockT<=0&&pd>5&&pd<26&&mobSees(e)){
+  let move=e.titanMove;
+  if(!move){
+    const slam=e.slamT<=0&&distance<6.5;
+    if(!slam&&!(e.rockT<=0&&distance>5&&distance<26))return;
+    if(!mobSees(e,target))return;
+    e.titanMove={slam,x:target.x,z:target.z,t:0};
+    return;
+  }
+  move.t+=dt;
+  if(move.t<.7)return;
+  e.titanMove=null;
+  e.atkT=Math.max(e.atkT,.65);
+  if(!move.slam){
+    const pdx=move.x-e.x,pdz=move.z-e.z,pd=Math.hypot(pdx,pdz);
     e.rockT=3.2;
     const dd=pd||1;
     const m=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.5,0.5),
@@ -56,21 +67,24 @@ function titanExtra(e,dt,pd,pdx,pdz){
     playS('throw');
   }
   /* shockwave slam */
-  if(e.slamT<=0&&pd<6.5){
+  else{
     e.slamT=8;
     if(typeof voShockwave==='function')voShockwave(e.x,e.y,e.z,6.5,0x46e2cf);
     for(let i=0;i<14;i++){
       const a=i/14*Math.PI*2;
       burstParticles(e.x+Math.sin(a)*3,e.y+0.3,e.z+Math.cos(a)*3,B.STONE,2,0.8);
     }
-    const dd=pd||0.5;
-    P.vx+=pdx/dd*9;P.vz+=pdz/dd*9;P.vy=Math.max(P.vy,9.5);
-    P.hurtT=0;
-    damagePlayer(4);
+    const pdx=P.x-e.x,pdz=P.z-e.z,pd=Math.hypot(pdx,pdz);
+    if(!P.dead&&P.mode!=='c'&&pd<6.5){
+      const dd=pd||0.5;
+      P.vx+=pdx/dd*9;P.vz+=pdz/dd*9;P.vy=Math.max(P.vy,9.5);
+      P.hurtT=0;
+      damagePlayer(4);
+    }
     for(const o of entities){
       if(o.t==='mob'&&!o.dead&&o!==e){
         const ox=o.x-e.x,oz=o.z-e.z,od=Math.hypot(ox,oz);
-        if(od<6.5){o.vx+=ox/od*8;o.vz+=oz/od*8;o.vy=6;hurtMob(o,3,ox,oz);}
+        if(od<6.5){o.vx+=ox/(od||1)*8;o.vz+=oz/(od||1)*8;o.vy=6;hurtMob(o,3,ox,oz);}
       }
     }
     playS('boom');
@@ -83,12 +97,22 @@ function updateRock(e,dt){
   e.mesh.position.set(e.x,e.y,e.z);
   e.mesh.rotation.x+=dt*6;e.mesh.rotation.z+=dt*4;
   const dx=P.x-e.x,dy=(P.y+0.9)-e.y,dz=P.z-e.z;
-  if(!P.dead&&Math.hypot(dx,dy,dz)<1.3){
+  if(!P.dead&&P.mode!=='c'&&Math.hypot(dx,dy,dz)<1.3){
     P.hurtT=0;
     damagePlayer(5,e.vx,e.vz);
     burstParticles(e.x,e.y,e.z,B.STONE,8,0.9);
     removeEnt(e);
     return;
+  }
+  if(AG_ACTIVE)for(const a of AGENTS){
+    const b=a.e;
+    if(!b||b.dead||a.dead||!a.online||a.dim!==DIM)continue;
+    if(Math.hypot(b.x-e.x,b.y+.9-e.y,b.z-e.z)<1.3){
+      agHurt(a,5,'Stone Titan',e.vx,e.vz,'mob');
+      burstParticles(e.x,e.y,e.z,B.STONE,8,.9);
+      removeEnt(e);
+      return;
+    }
   }
   const bid=getBlock(Math.floor(e.x),Math.floor(e.y),Math.floor(e.z));
   if(DEFS[bid].solid||e.age>7){

@@ -3,7 +3,7 @@
    Debug menu button, or [ + X in-game. Not persisted — cheats reset on reload. */
 const XR={on:false,g:null,mat:null,geo:null,inst:null,dummy:null,n:0,t:0};
 function xrayApply(){
-  for(const m of [matOp,matCut,matWat]){
+  for(const m of [matOp,matCut,matDec,matWat]){
     if(!m)continue;
     if(XR.on){
       if(m._xo===undefined)m._xo={t:m.transparent,o:m.opacity,d:m.depthWrite};

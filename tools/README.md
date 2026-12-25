@@ -72,42 +72,9 @@ search either by name), tool data, `build/`, `dist/`, `out/` (copies of `src/`, 
 og_trace fixtures (generated digests, one long line each), `node_modules` and `.git`. Extra flags:
 `GREP_FLAGS="-l -i" tools/grep-safe.sh foo`.
 
-## The packed art (`npm run repack`)
+## The fal client (PAID)
 
-The committed art is `assets/packed/` (one `.webp` per texture plus small sidecars); `npm run build` reassembles the
-embedded scripts from it byte for byte. The source PNGs are not in git (about 850 MB for the minimum set): they live in
-art "workspaces" you point at with environment variables:
-
-| variable | the workspace | used by |
-|---|---|---|
-| `DC_ART_SRC` | Hyperreal: `final/` (tile maps + `tiles.json`), `final_ent/` (entity maps), `raw/` (fal outputs) | pack_assets, texpacks + purgatory tools |
-| `DC_MG_ART_SRC` | Malgorath: `final/` (the packed maps), `raw/`, `sheets/` (`ref/` for one rig) | pack_mg, mg_art, mg_post |
-| `DC_PG_ART_SRC` | Puppet Purgatory: `staged/`, `sheets/`, `masks/` (default `out/art/purgatory/`) | purgatory tools |
-
-```
-python3 -m pip install -r tools/requirements.txt                 # once (Pillow 13.0.0, numpy 2.5.5)
-DC_ART_SRC=... DC_MG_ART_SRC=... npm run repack                  # both sets -> assets/packed/
-npm run repack -- --only hr --src <hyperreal workspace>          # one set
-npm run repack -- --dest /some/scratch/packed                    # dry run: compare before you commit
-```
-
-`repack.mjs` runs the Python packers into a temp folder, unpacks their output into a staging copy of `assets/packed/`,
-re-assembles it with the build's own assembler (it must reproduce the packers' bytes and the manifests' sha1s exactly) and
-only then moves it into place. It prints which payloads are new, changed or gone. The committed asset manifest records its
-historical Pillow version; a newer Pillow/libwebp can make a valid but different pack, which changes the html: bump the version first
-(`npm run bump`), because shipped versions are frozen.
-
-Checks without encoding: `python3 tools/art/texpacks/pack_assets.py --check` (the build's `hr_assets.gen.js` + the
-committed manifest against the workspace PNGs, needs `DC_ART_SRC`) and `python3 tools/art/malgorath/pack_mg.py --check`
-(re-encodes in memory, compares with the build's `mg_assets.gen.js`). Both need `npm run build` first.
-
-The first line of each pack header names the tool that wrote it. A pack written before the move into this repository
-names the tool's pre-repo path; a repack (always at a version bump) rewrites it with the repo path.
-
-## The fal client and the art drivers (PAID)
-
-`tools/art/fal.mjs` is the only file that reads `FAL_KEY` and the only one that calls fal. Every driver (`mg_art.py`,
-`run_wave.py`, `wave.py`) goes through it.
+`tools/art/fal.mjs` is the only file that reads `FAL_KEY` and the only one that calls fal.
 
 - **Key (bring your own):** the `FAL_KEY` environment variable, else the file `DINGLE_ENV_PATH` names, else the repo
   `.env`. A missing key is reported by name; the value is never printed.
@@ -117,22 +84,16 @@ names the tool's pre-repo path; a repack (always at a version bump) rewrites it 
 - `node tools/art/fal_selftest.mjs` checks the key order and the budget guard for free (no network, fake keys, temp
   folders; it never runs the client).
 
-The texpacks/purgatory/malgorath scripts are the v6.0-v6.3 pipelines, ported with their paths remapped: the decision files
-(picks, recipes, shot lists) are committed beside them, the images stay in the workspaces. `install_art.py` now finishes
-with `npm run repack -- --only hr` (it also copies the updated `tiles.json` into `assets/pack-inputs/`).
-Not ported: `p7_pack.py` (v6.1's staged-art swap through a mirrored legacy layout; `install_art.py` + `npm run repack`
-replace it).
-
 ## Muted browser QA (`tools/qa/`)
 
 The rigs drive a real headless Chrome with WebGL. **They are always muted**: Chrome runs with `--mute-audio`, every page
-gets `vx_vox_settings` merged with `{snd:0, mus:0, tp:'og'}` before the game runs, every evaluation sets `soundOn=false`
+gets `vx_vox_settings` merged with `{snd:0, mus:0}` before the game runs, every evaluation sets `soundOn=false`
 and suspends `AC`, `requestAnimationFrame` is disabled (only `__vox.frameStep` moves the game). Never turn sound on in a
 browser: the audio is checked offline (`mz_audio_parity.mjs`, `cz_audio.js`).
 
 ```
 npm run build
-node tools/qa/boot_check.mjs --launch --port 9397          # own Chrome + server, OG + Hyperreal, then stops both
+node tools/qa/boot_check.mjs --launch --port 9397          # own Chrome + server, then stops both
 ```
 
 For the other rigs start your own Chrome and server, one pair per person/agent, on your own ports:
@@ -146,17 +107,12 @@ kill <chrome pid> <server pid>
 
 | area | rigs | kind |
 |---|---|---|
-| any | `boot_check.mjs` | load, WebGL2, version, OG world, Hyperreal, back to OG, zero console errors |
-| any (CI: Windows) | `windows_check.mjs` | `DINGLECRAFT.html` from `file://` in Chrome or Edge: load, OG world, save, reload, load again, Hyperreal, zero console errors; `--repro`: the build is byte-identical to it |
+| any | `boot_check.mjs` | load, WebGL2, version, world start/render, zero console errors |
+| any (CI: Windows) | `windows_check.mjs` | `DINGLECRAFT.html` from `file://` in Chrome or Edge: load, world, save, reload, load again, zero console errors; `--repro`: the build is byte-identical to it |
 | creativity | `crea_qa.mjs`, `c1_paint_qa.mjs`, `c2_qa.mjs`, `cz_qa.mjs` (`--build`, `--out`) | CDP rigs, shots + `summary.json` |
 | creativity | `cz_audio.js <disc.json>` (`DC_BUILD`), `release_qa.mjs` + `release_sheet.py` | offline audio / the release smoke (current version and label) |
-| malgorath | `mz_qa.mjs --pack og\|hr`, `mz_reload.mjs`, `mz_audio_parity.mjs`, `m1_bite_qa.mjs`, `m3_form/m3_game/m3_scenes.mjs`, `m4_hr_qa.mjs` | CDP rigs + sheet scripts |
+| malgorath | `mz_qa.mjs`, `mz_reload.mjs`, `mz_audio_parity.mjs`, `m1_bite_qa.mjs`, `m3_form/m3_game/m3_scenes.mjs` | CDP rigs + sheet scripts |
 | purgatory | `entry_rig`, `items_rig`, `items_world_rig`, `bots_rig`, `play_session` (`<build-url> <outDir> [port]`), `cdp_pg.mjs`, `photo_pg.js`, `cast_pg.js`, `boss_rig.js` | CDP rigs; `play_session` loads the pilot from `/tests/pilot/` |
-| in-page | `texpacks/{og_parity,photo_rig,tB_browser,tC_browser}.js`, `purgatory/p7_{boss_hr,perf,pg_parity}.js` | `(0,eval)(await (await fetch('/tools/qa/<area>/<file>')).text())` in a muted page |
-| preview | `preview/diorama.html?art=<url>`, `preview/pg_hr_preview.html?art=<url>&pg=<url>` | dev pages; serve your art workspace and pass its URL |
 
-Outputs default to `out/qa/<rig>_<time>/` (gitignored). `vx_vox_settings` is shared by every page on an origin, so the
-rigs put `tp:'og'` back at the end of a Hyperreal session. Since Release 1.0 no rig check is pinned to an old release:
-`cz_qa` and `release_qa` read the current version and label, and `m4_hr_qa`'s thresholds were recalibrated on v6.3 and
-game 6.4 ([docs/QA.md](../docs/QA.md)). Not ported:
-`pix_a0.js` + `pix_compare.sh` (they compare against the shipped v6.0 html).
+Outputs default to `out/qa/<rig>_<time>/` (gitignored). Since Release 1.0 no rig check is pinned to an old release:
+`cz_qa` and `release_qa` read the current version and label ([docs/QA.md](../docs/QA.md)).

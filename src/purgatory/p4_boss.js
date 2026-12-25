@@ -193,7 +193,7 @@ function hnFightStart(name,opts){opts=opts||{};if(MPF.fight&&!MPF.fight.over)ret
     outT:0,pend:null,held:0,intro:true,over:false,data:{},log:[],plT:-9,plD:0,deathsAtStart:MP.deaths[name]|0};
   MPF.fight=F;
   const sp=HN_SPAWN[name](F);spawnMob(F.mt,sp[0],sp[1],sp[2]);const e=entities[entities.length-1];
-  e.hf=F;F.e=e;e.yaw=sp[3]||0;e.pinv=0;e.hrS={phase:1};e.pkeep=1;
+  e.hf=F;F.e=e;e.yaw=sp[3]||0;e.pinv=0;e.rigS={phase:1};e.pkeep=1;
   if(HN_INIT[name])HN_INIT[name](F,e);
   hnPropsEnsure(name,true);
   hnLog(F,'start',{att});
@@ -256,7 +256,7 @@ function hnFightTick(dt){const F=MPF.fight;if(!F||F.over)return;const e=F.e;
   /* charge-proof: a Charge stuck on a headliner is peeled off and sent back onto its owner, still armed (bible 10.0) */
   hnChargeProof(F,e);}
 function hnPhaseUp(F){const e=F.e;F.phase++;F.win=null;F.held=0;F.capOv=null;F.topOv=null;e.pinv=HN_K.pinv;
-  if(e.hrS)e.hrS.phase=F.phase;
+  if(e.rigS)e.rigS.phase=F.phase;
   mwS('pg_gasp',e.x,e.y,e.z);mwGridFx('flicker',0.6);hnLog(F,'phase',{to:F.phase});
   if(HN_PHASE[F.name])HN_PHASE[F.name](F,e,F.phase);}
 /* Dan dies in a fight: gloat 3 s, heal to the phase start (85% of the pool from the 3rd death), reset the arena for the phase,

@@ -28,7 +28,6 @@ function build(dir) {
   const { readOrder, validateOrder, markerLint, listFiles } = await lib('order.mjs');
   const { loadGuards, runSectionGuards } = await lib('guards.mjs');
   const { readVersion, checkSites, readPatchLog } = await lib('version.mjs');
-  const { assembleAssets } = await lib('assets.mjs');
   const { describeCheckError } = await lib('syntax.mjs');
 
   const VER = readVersion(REPO);
@@ -44,23 +43,17 @@ function build(dir) {
   }
   const info = JSON.parse(fs.readFileSync(path.join(A, 'build.json'), 'utf8'));
   const P = (f) => fs.readFileSync(path.join(A, f));
-  const head = P('head.html'), game = P('game.js'), hrassets = P('hrassets.js'), tail = P('tail.html');
-  const hrGen = P('hr_assets.gen.js'), mgGen = P('mg_assets.gen.js');
+  const head = P('head.html'), game = P('game.js'), tail = P('tail.html');
   const html = P(info.html.file);
   ok('build.json version is GAME_VERSION', info.version === VER);
   ok('html file is dinglecraft_v<VER>.html', info.html.file === `dinglecraft_v${VER}.html`);
-  ok('html = head + game + hrassets + tail', html.equals(Buffer.concat([head, game, hrassets, tail])));
-  ok('hrassets = hr_assets.gen.js + mg_assets.gen.js', hrassets.equals(Buffer.concat([hrGen, mgGen])));
+  ok('html = head + game + tail', html.equals(Buffer.concat([head, game, tail])));
   ok('build.json md5s match the written files', info.html.md5 === md5(html) && info.parts.game.md5 === md5(game) && info.parts.head.md5 === md5(head));
   if (shipped[VER]) {
     const s = shipped[VER];
     ok(`FROZEN v${VER}: html byte-identical to the shipped file`, html.length === s.bytes && md5(html) === s.md5);
     ok(`FROZEN v${VER}: build reports frozen=match`, info.frozen === 'match');
-    if (s.parts) for (const k of ['head', 'game', 'hrassets', 'tail']) ok(`FROZEN v${VER}: ${k} md5 equals the shipped part`, md5({ head, game, hrassets, tail }[k]) === s.parts[k].md5);
-    if (s.assets) {
-      ok(`FROZEN v${VER}: hr_assets.gen.js sha1 equals the shipped asset`, sha1(hrGen) === s.assets['hr_assets.gen.js'].sha1);
-      ok(`FROZEN v${VER}: mg_assets.gen.js sha1 equals the shipped asset`, sha1(mgGen) === s.assets['mg_assets.gen.js'].sha1);
-    }
+    if (s.parts) for (const k of ['head', 'game', 'tail']) ok(`FROZEN v${VER}: ${k} md5 equals the shipped part`, md5({ head, game, tail }[k]) === s.parts[k].md5);
   } else ok(`v${VER} is newer than every shipped version`, Object.keys(shipped).every((v) => v !== VER));
   ok('shipped.json: every entry has bytes + md5', Object.values(shipped).every((s) => s.bytes > 0 && /^[0-9a-f]{32}$/.test(s.md5)));
 
@@ -97,8 +90,6 @@ function build(dir) {
   ok('head.html ends with "<script>\\n"', ht.endsWith('<script>\n'));
   ok('game.js ends with "\\n"', gt.endsWith('\n'));
   ok('tail.html begins with "</script>"', tail.toString('utf8').startsWith('</script>'));
-  ok('hrassets.js: ASCII, no "<", ends with "\\n"', /^[\x00-\x7f]*$/.test(hrassets.toString('latin1')) && !hrassets.includes('<') && hrassets[hrassets.length - 1] === 10);
-  ok('hrassets.js defines hrAssets, hrAssetMeta, hrMgAssets and module.exports', ['function hrAssets(', 'function hrAssetMeta(', 'function hrMgAssets(', 'module.exports'].every((s) => hrassets.includes(s)));
   ok('game.js: no CR, no "</script", no "<!--"', !gt.includes('\r') && !/<\/script/i.test(gt) && !gt.includes('<!--'));
   ok('game.js: export-branch marker exactly once', gt.split("\nif(typeof window==='undefined'||typeof __VOXTEST").length === 2);
   let crFiles = 0;
@@ -131,23 +122,6 @@ function build(dir) {
   ok('guard: html under the cap', html.length < guards.html_cap);
 
   // ---- assets
-  const AS = assembleAssets(REPO);
-  ok('assets: manifest sha1 pins + contract hold', AS.problems.length === 0);
-  ok('assets: assembled text equals the built gen files', Buffer.from(AS.hr, 'latin1').equals(hrGen) && Buffer.from(AS.mg, 'latin1').equals(mgGen));
-  ok('assets: meta.json is verbatim (no trailing newline)', !read('assets/packed/hr/meta.json').toString('latin1').endsWith('\n'));
-  let badWebp = 0, nWebp = 0;
-  for (const dir of ['assets/packed/hr/t', 'assets/packed/hr/e', 'assets/packed/mg/m']) {
-    for (const f of fs.readdirSync(path.join(REPO, dir))) {
-      const b = fs.readFileSync(path.join(REPO, dir, f)); nWebp++;
-      let o = 12;
-      while (o + 8 <= b.length) {
-        const id = b.toString('latin1', o, o + 4), sz = b.readUInt32LE(o + 4);
-        if (!['VP8 ', 'VP8L', 'VP8X', 'ALPH'].includes(id)) { badWebp++; break; }
-        o += 8 + sz + (sz & 1);
-      }
-    }
-  }
-  ok('assets: every packed WebP carries image chunks only (no EXIF/XMP/ICC)', nWebp > 0 && badWebp === 0);
   const htmlFiles = listFiles(path.join(REPO, 'html'), ['.html', '.css']);
   const ph = htmlFiles.map((f) => fs.readFileSync(path.join(REPO, 'html', f), 'utf8').split('{{LOGO_PNG_BASE64}}').length - 1);
   ok('logo placeholder exactly once, in html/dom/title.html', ph.reduce((a, b) => a + b, 0) === 1 && ph[htmlFiles.indexOf('dom/title.html')] === 1);
@@ -157,7 +131,7 @@ function build(dir) {
   const rep = describeCheckError(fake(150), 'game.js');
   ok('syntax report: file:line, the error message and the quoted source line', /^game\.js:150: SyntaxError: Unexpected token 'FAKE_TOKEN'\n/.test(rep) && /FAKE_SOURCE_LINE/.test(rep));
   ok('syntax report: no line number -> the message only', describeCheckError('SyntaxError: FAKE_TOKEN\n', 'game.js') === 'game.js: SyntaxError: FAKE_TOKEN (location not reported)');
-  ok('syntax report: hideSource never quotes source (hrassets.js lines are megabytes long)', /^hrassets\.js:5: SyntaxError/.test(describeCheckError(fake(5), 'hrassets.js', true)) && !/FAKE_SOURCE_LINE/.test(describeCheckError(fake(5), 'hrassets.js', true)));
+  ok('syntax report: hideSource never quotes source', /^bundle\.js:5: SyntaxError/.test(describeCheckError(fake(5), 'bundle.js', true)) && !/FAKE_SOURCE_LINE/.test(describeCheckError(fake(5), 'bundle.js', true)));
   ok('syntax report: quoted lines are capped at 300 characters', describeCheckError(`/x/game.js:7\n${'Q'.repeat(5000)}\n^\n\nSyntaxError: x\n`, 'game.js').length < 700);
 
   // ---- hygiene: no absolute paths or private terms in the repo's own text
@@ -170,8 +144,7 @@ function build(dir) {
   for (const f of htmlFiles.concat(['ORDER.txt', 'tail.html'])) scan.push('html/' + f);
   for (const f of listFiles(path.join(REPO, 'scripts'), ['.mjs', '.js', '.json'])) scan.push('scripts/' + f);
   scan.push('package.json', '.gitignore', '.gitattributes', '.editorconfig', 'tests/fixtures/shipped.json',
-    'tests/repo/r_build.js', 'assets/packed/hr/header.txt', 'assets/packed/hr/meta.json', 'assets/packed/hr/manifest.json',
-    'assets/packed/mg/header.txt', 'assets/packed/mg/order.json', 'assets/packed/mg/manifest.json', 'assets/pack-inputs/hr_tiles.json', 'assets/pack-inputs/tiles.json');
+    'tests/repo/r_build.js');
   const text = (f) => fs.readFileSync(path.join(REPO, f), 'utf8');
   const hits = scan.filter((f) => fs.existsSync(path.join(REPO, f)) && BAD.test(text(f)));
   ok('no absolute paths or usernames in src/, html/, scripts/, assets sidecars, fixtures' + (hits.length ? ' (' + hits.join(', ') + ')' : ''), hits.length === 0);

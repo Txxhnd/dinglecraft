@@ -3,10 +3,9 @@
 /* PART 55 — PUPPET PURGATORY (v6.1). p0 contract (P0). p1 world, p2 things, p3 puppets, p4 headliners, p5 bots */
 /* ===================================================================== */
 /* FROZEN after Build A0 (the purgatory build plan, section 3.2): additive changes only, through PZ.
-   Load rules (plan section 1): this text runs after PARTs 1-53 and before PART 54. No Math.random, Date.now,
-   performance.now, fetch or THREE constructor at top level or on any overworld per-frame path. Never touch TPEX, HRE,
-   HRL, HRW or tpRegister (absent in DC_NO_TEX builds): only `typeof TP!=='undefined'&&TP.hr` and typeof-guarded hrPg*. */
-const PGEX={pgStubs:''};PGEX.__pgx=PGEX;           /* spread FIRST into window.__vox (TPEX and core keys win). __pgx lets p_static enumerate
+   Load rules (plan section 1): this text runs after PARTs 1-53. No Math.random, Date.now,
+   performance.now, fetch or THREE constructor at top level or on any overworld per-frame path. */
+const PGEX={pgStubs:''};PGEX.__pgx=PGEX;           /* spread FIRST into window.__vox (core keys win). __pgx lets p_static enumerate
    the keys (t0_static's __tpx pattern). Every _stub/p<d>_stub.js does PGEX.pgStubs+='<d>'; real files never touch it, so suites,
    og_trace's purg session and speedrun --to=auto can skip work that needs a package still on its stub (audit A9/A11) */
 
@@ -122,8 +121,8 @@ function processPuppet(dt){
 /* mpOverTick(dt) lives in p0_entry.js: the door set (searchlight, marquee, frog, ritual clock), then PREG.overTick. */
 
 /* ---- dispatchers behind the P0 hooks ---- */
-function mpBrain(e,dt,T){PREG.brain[e.mt](e,dt,T);if(e.hrM&&typeof hrPgTick==='function'){try{hrPgTick(e,dt);}catch(err){mpFail('hr '+e.mt,err);}}}
-function mpMobMesh(mt,G,mats,o){if(o&&o.hr&&typeof hrPgMobMesh==='function'){const r=hrPgMobMesh(mt,G);if(r)return r;}return PREG.mesh[mt](G,mats,mt);}
+function mpBrain(e,dt,T){PREG.brain[e.mt](e,dt,T);}
+function mpMobMesh(mt,G,mats){return PREG.mesh[mt](G,mats,mt);}
 function mpPreHurt(e,dmg,kx,kz){const T=MOBT[e.mt];
   if(T.prop)return puHit(e,dmg,kx,kz);                                    /* bat impulse / designed-target relays; always -1 or a relay */
   if(T.npc){const f=PREG.npcHit[e.mt];if(f)f(e,dmg,HIT_BY);return -1;} if(e.pinv>0)return -1;

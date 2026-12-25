@@ -31,7 +31,7 @@ function pmCount(f){let n=0;for(const e of entities)if(!e.dead&&e.t==='mob'&&f(e
 /* ===================================================================== */
 function mpAmbient(x,z,h,p){if(DIM!=='puppet'||!P||!GR.mobSpawn)return;
   const hs=pmHn();if(MP.strike||(hs&&(hs.inter||hs.strike)))return;
-  if(pmNoSpawn(x,z))return;
+  if(pmNoSpawn(x+.5,z+.5))return;
   const blk=pmBlackout(),capH=blk?12:8,an=pmNearestPlayer(x,z)||P;
   if(!mobClearOfPlayers(x,z))return;
   /* the Understage: the Hands, always (4 per player below deck) */
@@ -41,16 +41,16 @@ function mpAmbient(x,z,h,p){if(DIM!=='puppet'||!P||!GR.mobSpawn)return;
   if(blk&&h<capH){                                                       /* BLACKOUT: the Hands climb out of trench mouths and drains */
     const src=b==='woods'?pmSpots('trenchMouth'):(b==='kitchen'?pmSpots('drainMouth'):[]);let m=null,md=34;
     for(const s of src){const d=Math.hypot(s[0]-x,s[2]-z);if(d<md){md=d;m=s;}}
-    if(m){const yy=mpSafeY(m[0]+0.5,m[1],m[2]+0.5);if(Math.hypot(m[0]-an.x,m[2]-an.z)>10){pmSpawnAt('pghand',Math.floor(m[0])+0.5,yy,Math.floor(m[2])+0.5);return;}}
+    if(m&&!pmNoSpawn(Math.floor(m[0])+.5,Math.floor(m[2])+.5)){const yy=mpSafeY(m[0]+0.5,m[1],m[2]+0.5);if(Math.hypot(m[0]-an.x,m[2]-an.z)>10){pmSpawnAt('pghand',Math.floor(m[0])+0.5,yy,Math.floor(m[2])+0.5);return;}}
     if(sy!=null&&(b==='labs'||b==='palace'||b==='swamp'||b==='stair'||!src.length)&&((PMS.seq++)%2===0)){pmSpawnAt('pghand',x+0.5,sy,z+0.5);return;}}
   if(sy==null)return;
   const r=Math.random();
   if(b==='woods'){if(p<8&&r<0.2)pmSpawnAt('pghen',x+0.5,sy,z+0.5);}
   else if(b==='kitchen'){if(r<0.2&&h<capH&&pmSoupNear(x,sy,z))pmSpawnAt('pgpelican',x+0.5,sy,z+0.5);else if(p<8&&r<0.45)pmSpawnAt('pghen',x+0.5,sy,z+0.5);}
   else if(b==='labs'){if(h<capH-2&&pmCount(e=>e.mt==='pgrat'||e.mt==='pgrat2'||e.mt==='pgrat4')<=7){const g=++PMS.seq;
-      for(let i=0;i<3;i++){const ox=(i-1)*0.9,oz=(i%2)*0.8;const y2=pmSurfSpot(x+Math.round(ox),z+Math.round(oz));pmSpawnAt('pgrat',x+0.5+ox,y2!=null?y2:sy,z+0.5+oz,{grp:g});}}}
+      for(let i=0;i<3;i++){const ox=(i-1)*0.9,oz=(i%2)*0.8;if(pmNoSpawn(x+.5+ox,z+.5+oz))continue;const y2=pmSurfSpot(x+Math.round(ox),z+Math.round(oz));pmSpawnAt('pgrat',x+0.5+ox,y2!=null?y2:sy,z+0.5+oz,{grp:g});}}}
   else if(b==='swamp'){if(r<0.15&&h<capH)pmSpawnAt('pgpelican',x+0.5,sy,z+0.5);
-    else if(h<capH-2){const n=3+Math.floor(Math.random()*4);for(let i=0;i<n;i++){const a=i*2.4;pmSpawnAt('pgfrog',x+0.5+Math.sin(a)*1.2,sy+0.1,z+0.5+Math.cos(a)*1.2);}}}
+    else if(h<capH-2){const n=3+Math.floor(Math.random()*4);for(let i=0;i<n;i++){const a=i*2.4,fx=x+.5+Math.sin(a)*1.2,fz=z+.5+Math.cos(a)*1.2;if(!pmNoSpawn(fx,fz))pmSpawnAt('pgfrog',fx,sy+.1,fz);}}}
   else if(b==='palace'&&blk){/* nothing extra: the Hands above */}}
 function pmSoupNear(x,y,z){for(let dx=-3;dx<=3;dx++)for(let dz=-3;dz<=3;dz++){const id=getBlock(x+dx,y-1,z+dz);if(id===B.PG_SOUP||id===B.PG_SCUM)return true;}return false;}
 
@@ -135,7 +135,7 @@ function pmStructTick(){if(DIM!=='puppet'||!P)return;const PL=pmPlayers();if(!PL
   /* the Yeti: the Pork Palace and the wings; at most 2; 6 min after a death */
   const nsw=pmCount(e=>e.mt==='pgyeti');if(nsw<2&&MP.clock>=(PMS.yetiNext||0)){
     for(const p of PL){const b=pmBiome(p.x,p.z);if(b!=='palace'&&b!=='wings')continue;const a=MP.clock*1.7+nsw,d=26+((PMS.seq++)%9),x=Math.floor(p.x+Math.sin(a)*d),z=Math.floor(p.z+Math.cos(a)*d);
-      const bb=pmBiome(x,z);if((bb==='palace'||bb==='wings')&&chunkAt(x,z)&&!pmNoSpawn(x,z)){const y=pmSurfSpot(x,z);if(y!=null){pmSpawnAt('pgyeti',x+0.5,y,z+0.5);PMS.yetiNext=MP.clock+25;break;}}}}
+      const bb=pmBiome(x,z);if((bb==='palace'||bb==='wings')&&chunkAt(x,z)&&!pmNoSpawn(x+.5,z+.5)){const y=pmSurfSpot(x,z);if(y!=null){pmSpawnAt('pgyeti',x+0.5,y,z+0.5);PMS.yetiNext=MP.clock+25;break;}}}}
   /* Felt Dan: armed by the guest trunk; walks at every BLACKOUT from the nearest trench or drain until killed */
   pmFeltDanTick(PL);}
 function pmFeltDanTick(PL){const hook=pmSpots('guestHook')[0];

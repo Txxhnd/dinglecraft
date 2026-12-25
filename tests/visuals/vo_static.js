@@ -1,7 +1,7 @@
 /* vo_static.js: Phase 0-7 Grand Cartoony Visual Overhaul static & unit checks.
    Run with: node tests/visuals/vo_static.js */
 'use strict';
-const boot = require('../lib/hr_boot.js'), { ok } = boot;
+const boot = require('../lib/game_boot.js'), { ok } = boot;
 const fs = require('fs'), path = require('path');
 const REPO = path.resolve(__dirname, '..', '..');
 const V = boot({});
@@ -171,17 +171,41 @@ boot.run(async () => {
   ok('Phase 4 voSpawnDropMesh makes 3D block cube drop', (() => { const d = V.voSpawnDropMesh({ id: V.B.STONE, count: 1 }); return !!d && !!d.sp._hrCube; })());
   ok('Phase 4 voIsRareDrop flags enchanted & boss loot', V.voIsRareDrop({ id: V.B.DIRT, ench: { sharp: 1 } }) === true && V.voIsRareDrop({ id: V.B.DIRT }) === false);
 
-  /* ---- Phase 5 enriched atlas, water waves & custom 3D block meshes ---- */
-  ok('Phase 5 exports voEnrichAtlas, voTickAtlasAnim, voEnhanceWaterMat, voMeshCustomBlock',
+  /* ---- Phase 5 enriched 32x32 procedural atlas, water waves & custom 3D block meshes ---- */
+  ok('Phase 5 exports VO_TILE32, voPaintTile32, voEnrichAtlas, voTickAtlasAnim, voEnhanceWaterMat, voMeshCustomBlock',
+    typeof V.VO_TILE32 === 'object' && typeof V.voPaintTile32 === 'function' &&
     typeof V.voEnrichAtlas === 'function' && typeof V.voTickAtlasAnim === 'function' &&
     typeof V.voEnhanceWaterMat === 'function' && typeof V.voMeshCustomBlock === 'function');
-  for (const bk of ['JAR', 'SHELF', 'ENCH', 'TORCH']) {
+  const _am = V.voAtlasMeta();
+  ok('Phase 5 upgrades atlas resolution to 32x32 per tile (1024x1024)', _am.tpx === 32 && _am.atpx === 1024 && _am.canvas && _am.canvas.width === 1024);
+  ok('Phase 5 VO_TILE32 defines bespoke 32x32 painters for core, ore, wood, masonry, dimension & flower tiles',
+    Object.keys(V.VO_TILE32).length >= 75 &&
+    ['dirt', 'grass_top', 'grass_side', 'stone', 'cobble', 'ore_dia', 'plank_o', 'log_o', 'leaf_o',
+      'water', 'lava', 'glass', 'ice', 'nethrock', 'glowstone', 'obsidian', 'cloudstone', 'skygrass',
+      'craft_t', 'furn_f', 'chest_f', 'tnt_s', 'ench_t', 'spawner', 'bunk', 'tallgrass', 'flower_r'].every(k => typeof V.VO_TILE32[k] === 'function'));
+  let blockTileErrs = 0, blockCount = 0;
+  for (const idS in V.DEFS) {
+    const id = +idS, d = V.DEFS[id];
+    if (!d || d.item || !d.tiles) continue;
+    blockCount++;
+    if (!d._t || d._t.top === undefined || d._t.side === undefined || d._t.bot === undefined || !_am.avgcol || !_am.avgcol[id]) blockTileErrs++;
+  }
+  ok('Phase 5 resolves _t and AVGCOL for all ' + blockCount + ' blocks (' + blockTileErrs + ' errs)', blockCount >= 150 && blockTileErrs === 0);
+  V.voTickAtlasAnim(0.2);
+  for (const bk of ['JAR', 'SHELF', 'ENCH', 'TORCH', 'TORCH_PX', 'TORCH_NX', 'TORCH_PZ', 'TORCH_NZ']) {
     const id = V.B[bk];
     if (id === undefined) continue;
     const buf = { p: [], n: [], u: [], c: [], ix: [], vg: [], vc: 0 };
     const hit = V.voMeshCustomBlock(buf, 2, 10, 3, id, V.DEFS[id]);
-    ok('Phase 5 voMeshCustomBlock(B.' + bk + ') emits custom geometry', hit === true && buf.vc > 0 && buf.p.length === buf.vc * 3 && buf.ix.length > 0);
+    ok('Phase 5 voMeshCustomBlock(B.' + bk + ') emits custom geometry with synced vg',
+      hit === true && buf.vc > 0 && buf.p.length === buf.vc * 3 && buf.vg.length === buf.vc && buf.ix.length > 0);
   }
+  const _p04dSrc = fs.readFileSync(path.join(REPO, 'src/core/p04d_player_update.js'), 'utf8');
+  ok('Placement rules fix B.RAILUP, fullSupportAt, and underwater torch/rail/flower blocking',
+    _p04dSrc.includes('function fullSupportAt(') && _p04dSrc.includes('isRailUp?B.RAILUP:B.RAMP') &&
+    _p04dSrc.includes('if(cur===B.WATER){blocked=true;}'));
+  const _p10Src = fs.readFileSync(path.join(REPO, 'src/features/p10_doors_skateboards.js'), 'utf8');
+  ok('popDoor clears upper door half at y+1', _p10Src.includes('setBlock(x,y+1,z,B.AIR)'));
 
   /* ---- Phase 6 stylized sky dome, hemi light, pooled VFX & shockwave ---- */
   ok('Phase 6 exports sky, hemi, pooled VFX & shockwave',
@@ -190,6 +214,23 @@ boot.run(async () => {
   V.voTickAtmo(0.05);
   const _shdSrc = fs.readFileSync(path.join(REPO, 'src/features/p31_shaders.js'), 'utf8');
   ok('Phase 6 SHD shader includes ACES filmic blend', _shdSrc.includes('voAces') && _shdSrc.includes('mix(col,voAces'));
+  ok('Phase 6 SHD shader includes waterline mask, meniscus & underwater light shafts',
+    _shdSrc.includes('uWLine') && _shdSrc.includes('wMask') && _shdSrc.includes('meniscus') &&
+    _shdSrc.includes('uSun') && _shdSrc.includes('rayField'));
+  const _watSrc = fs.readFileSync(path.join(REPO, 'src/visuals/v5_world_atlas.js'), 'utf8');
+  ok('Phase 5 water shader includes wave normal bending, Kelvin wake, water excluders & volumetric light shafts',
+    _watSrc.includes('grazeBend') && _watSrc.includes('nAlongBent') && _watSrc.includes('Rraw.y<0.04') &&
+    _watSrc.includes('dHdx') && _watSrc.includes('uVoWakePos') && _watSrc.includes('0.3535') &&
+    _watSrc.includes('uVoExclPos') && _watSrc.includes('eSdf<0.0') &&
+    _watSrc.includes('Lrefr') && _watSrc.includes('wShaft'));
+  ok('Phase 6 SHD shader includes aspect-corrected, occluded underwater light shafts',
+    _shdSrc.includes('rayOcc') && _shdSrc.includes('snellGlow') && _shdSrc.includes('shaftTint'));
+  ok('Phase 5/6 exports voWaterWaveH, voTickWaterWakes, voTickWaterExcluders, voComputeWaterline',
+    typeof V.voWaterWaveH === 'function' && typeof V.voTickWaterWakes === 'function' &&
+    typeof V.voTickWaterExcluders === 'function' && typeof V.voSetWaterExcluder === 'function' &&
+    typeof V.voPointInWaterExcluder === 'function' && typeof V.voComputeWaterline === 'function');
+  const wh = V.voWaterWaveH(12.5, -4.2, 3.1);
+  ok('voWaterWaveH returns finite bounded wave height', Number.isFinite(wh) && Math.abs(wh) <= 0.08);
 
   /* ---- Phase 7 sculpted Blender 3.6 models (14 assets, Int16 base64) ---- */
   ok('Blender loader exports voBlenderMobMesh/ItemMesh/Vehicle',
@@ -259,6 +300,22 @@ boot.run(async () => {
   const bDemon = V.voBlenderMalgHero();
   ok('Blender Batch 10 Hero Malgorath (demon) builds articulated boss rig',
     !!bDemon && !!bDemon.G && !!bDemon.G.userData.voMalgHero && !!bDemon.G.userData.voMalgHero.mandL && !!bDemon.G.userData.voMalgHero.mandR);
+  const torso = bDemon.G.getObjectByName('bl_body');
+  const canopy = torso.getObjectByName('bl_canopy');
+  const leaves = (canopy || torso).children[0];
+  const oakInk = leaves.getObjectByName('vo_outline');
+  const heights = leaves.geometry.attributes.position.array.filter((_, i) => i % 3 === 1);
+  const upper = Math.max(...heights) * (oakInk.scale.y - 1);
+  const lower = -Math.min(...heights) * (oakInk.scale.y - 1);
+  ok('Oak outline extends 2-3 cm above and below foliage in side projection',
+    canopy && upper > .02 && upper < .03 && lower > .02 && lower < .03);
+  const arm = bDemon.G.getObjectByName('bl_armL');
+  arm.rotation.x = 0.6;
+  ok('Moving arm retains its outline and separate pivot', arm.getObjectByName('vo_outline') && !arm.getObjectByName('bl_canopy'));
+  const quality = V.VO._q;
+  V.VO._q = 0;
+  ok('Low quality omits hero outlines', !V.voBlenderMalgHero().G.getObjectByName('vo_outline'));
+  V.VO._q = quality;
   for (const fk of ['mgeye', 'mgpart']) {
     const r = V.voBlenderMalgAdd(fk);
     ok('Blender Batch 10 Malgorath add ' + fk + ' builds mg3a rig', !!r && !!r.G && typeof r.G.userData.mg3a === 'function');
@@ -310,6 +367,42 @@ boot.run(async () => {
     V.VO_SC.auras.length >= 1);
   V.voTickShowcase(0.05);
   ok('Showcase world ticks animations & auras cleanly', V.VO_SC.clock > 0);
+  // Test Kelvin wake tracking & exponential decay (with live player & world)
+  const prevInW = V.P.inWater, prevVx = V.P.vx, prevVz = V.P.vz;
+  V.P.inWater = true; V.P.vx = 3.5; V.P.vz = 1.2;
+  V.voTickWaterWakes(0.1);
+  const wPeak = V._VO_WAKES.reduce((m, w) => Math.max(m, w.str), 0);
+  V.P.vx = 0; V.P.vz = 0; V.P.inWater = false;
+  V.voTickWaterWakes(0.5);
+  const wDecay = V._VO_WAKES.reduce((m, w) => Math.max(m, w.str), 0);
+  V.P.inWater = prevInW; V.P.vx = prevVx; V.P.vz = prevVz;
+  ok('voTickWaterWakes activates on swimming player & decays smoothly when stopped',
+    wPeak > 0.25 && wDecay < wPeak && wDecay > 0.01 &&
+    V.VO.watU && Array.isArray(V.VO.watU.uVoWakePos.value) && V.VO.watU.uVoWakePos.value.length === 4);
+  // Test waterline mask calculation in air, straddling surface, and submerged
+  const wx = Math.floor(V.P.x), wz = Math.floor(V.P.z), wy = 40;
+  const origB0 = V.getBlock(wx, wy, wz), origB1 = V.getBlock(wx, wy + 1, wz);
+  V.setBlock(wx, wy, wz, V.B.WATER); V.setBlock(wx, wy + 1, wz, V.B.AIR);
+  const wlSplit = Object.assign({}, V.voComputeWaterline({ x: wx + 0.5, y: wy + 0.88, z: wz + 0.5 }));
+  const wlSub = Object.assign({}, V.voComputeWaterline({ x: wx + 0.5, y: wy + 0.15, z: wz + 0.5 }));
+  const wlAir = Object.assign({}, V.voComputeWaterline({ x: wx + 0.5, y: wy + 3.0, z: wz + 0.5 }));
+  V.setBlock(wx, wy, wz, origB0); V.setBlock(wx, wy + 1, wz, origB1);
+  ok('voComputeWaterline distinguishes split waterline, submerged, and dry air',
+    wlSplit.active === true && wlSplit.lineY > 0 && wlSplit.lineY < 1 && wlSplit.waveAmp > 0 &&
+    wlSub.active === true && wlSub.sub === 1 && wlAir.active === false);
+  // Test water excluder SDF containment & waterline suppression
+  V.voSetWaterExcluder('test_hull', wx + 0.5, wy + 0.5, wz + 0.5, 0, -1, 0.5, 0.9, 0.55);
+  V.voTickWaterExcluders();
+  const inExcl = V.voPointInWaterExcluder(wx + 0.5, wy + 0.5, wz + 0.5);
+  const outExcl = V.voPointInWaterExcluder(wx + 2.5, wy + 0.5, wz + 0.5);
+  V.setBlock(wx, wy, wz, V.B.WATER);
+  const wlExcl = Object.assign({}, V.voComputeWaterline({ x: wx + 0.5, y: wy + 0.5, z: wz + 0.5 }));
+  V.setBlock(wx, wy, wz, origB0);
+  V.voClearWaterExcluder('test_hull');
+  V.voTickWaterExcluders();
+  ok('Water excluders exclude interior points, sync uniforms, and suppress underwater waterline',
+    inExcl === true && outExcl === false && wlExcl.active === false &&
+    V.VO.watU && Array.isArray(V.VO.watU.uVoExclPos.value) && V.VO.watU.uVoExclPos.value.length === 4);
 
   /* ---- Phase 9 Hero Boss auras, orbiting crystals & Phase-2 rage VFX ---- */
   ok('Boss FX exports VO_BOSS_CFG, voAttachBossAura, voTickBossFX',
@@ -367,4 +460,48 @@ boot.run(async () => {
     }
   }
   ok('All non-pmob/mg MOBT keys spawn cleanly (' + spawnErrs.length + ' errs)', spawnErrs.length === 0 || (console.log('  errs:', spawnErrs.join(', ')), false));
+
+  /* ---- Normal Mapping (blocks, items, mobs, vehicles, armor) ---- */
+  for (const k of ['voSurfNormTex', 'voNormKindFor', 'voBuildAtlasNormals', 'voEnhanceBlockMat', 'VO_NORM_TILE', 'VO_NORM_SPEC']) {
+    ok('__vox exports normal-mapping seam ' + k, V[k] !== undefined);
+  }
+  const snt = V.voSurfNormTex();
+  ok('voSurfNormTex builds 256x64 4-archetype surface normal atlas',
+    !!snt && !!V.VO._surfNormCanvas && V.VO._surfNormCanvas.width === 256 && V.VO._surfNormCanvas.height === 64 && V.VO.normU.uVoSurfNorm.value === snt);
+  const am = V.voAtlasMeta();
+  ok('voBuildAtlasNormals builds 1024x1024 block normal+gloss atlas at boot',
+    !!am.normalTex && !!am.normalCanvas && am.normalCanvas.width === am.atpx && am.normalCanvas.height === am.atpx && V.VO.normU.uVoBlockNorm.value === am.normalTex);
+  ok('voNormKindFor maps mobs, items, vehicles, armor, Purgatory & Malgorath accurately',
+    V.voNormKindFor('dragon', 'mob') === 'scale' &&
+    V.voNormKindFor('pig', 'mob') === 'skin' &&
+    V.voNormKindFor('alien', 'mob') === 'metal' &&
+    V.voNormKindFor('car', 'veh') === 'metal' &&
+    V.voNormKindFor('boat', 'veh') === 'grain' &&
+    V.voNormKindFor('pgbomber', 'purg') === 'grain' &&
+    V.voNormKindFor('mgmorsel', 'malg') === 'scale');
+
+  /* Verify shader injection on voToonify (triplanar) and voEnhanceBlockMat (opaque/cutout/decor) */
+  const mMetal = { onBeforeCompile() {}, userData: {} };
+  V.voToonify(mMetal, { norm: 'metal' });
+  const shMob = { uniforms: {}, vertexShader: '#include <project_vertex>', fragmentShader: '#include <dithering_fragment>' };
+  mMetal.onBeforeCompile(shMob);
+  ok('voToonify triplanar normal shader injects uniforms & GLSL cleanly',
+    !!shMob.uniforms.uVoSurfNorm && !!shMob.uniforms.uVoSunDir && shMob.uniforms.uVoNormTile.value === 2 &&
+    shMob.vertexShader.includes('vVoObjP') && shMob.fragmentShader.includes('voTriUv') && shMob.fragmentShader.includes('uVoSurfNorm'));
+
+  for (const mode of ['opaque', 'cutout', 'decor']) {
+    const bm = { onBeforeCompile: null, userData: {} };
+    bm.onBeforeCompile = () => {};
+    V.voEnhanceBlockMat(bm, mode);
+    const shBlk = {
+      uniforms: {},
+      vertexShader: '#include <begin_vertex>\n#include <uv_vertex>\n#include <project_vertex>',
+      fragmentShader: '#include <map_fragment>\n#include <dithering_fragment>',
+    };
+    bm.onBeforeCompile(shBlk);
+    ok('voEnhanceBlockMat(' + mode + ') injects block normal map uniforms & GLSL',
+      !!shBlk.uniforms.uVoBlockNorm && !!shBlk.uniforms.uVoSunDir &&
+      shBlk.vertexShader.includes('vVoWN') && shBlk.fragmentShader.includes('uVoBlockNorm') &&
+      (mode !== 'opaque' || shBlk.fragmentShader.includes('dcUv')));
+  }
 });

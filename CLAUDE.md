@@ -14,9 +14,8 @@ original: no real characters, brands or trademarks in names, art or text (the IP
 ## 0. Hard rules (never break these)
 
 1. **Testing is always muted.** Dan may be at the machine. In any browser: your own headless Chrome with
-   `--mute-audio`, `vx_vox_settings` merged with `{snd:0,mus:0,tp:'og'}` before the page runs (merge, never wipe), and
-   `soundOn=false; if(AC)AC.suspend()` after every load. Never turn sound on. Verify audio offline only. Put `tp:'og'`
-   back when done. Details: `docs/QA.md`.
+   `--mute-audio`, `vx_vox_settings` merged with `{snd:0,mus:0}` before the page runs (merge, never wipe), and
+   `soundOn=false; if(AC)AC.suspend()` after every load. Never turn sound on. Verify audio offline only. Details: `docs/QA.md`.
 2. **Secrets.** Never read, print, copy, create or commit a `.env` file or any key. Secret scans report `path:line` and a
    rule name, never a value.
 3. **No paid API calls.** Never run `tools/art/fal.mjs` or any art driver.
@@ -27,7 +26,7 @@ original: no real characters, brands or trademarks in names, art or text (the IP
    `GAME_VERSION` only goes up ([CONTRIBUTING.md](CONTRIBUTING.md), "Versions and release labels").
 5. **The core quartet is frozen.** Never edit `tests/core/{stubs,test,smoke,botsmoke}.js`. New behaviour, new suites.
    (One owner-made exception: 6.8 removed `smoke.js`'s Watcher check with the Watcher; `r_gate.js` pins the new bytes.)
-6. **Never print big generated text**: `build/hrassets.js`, `build/*.gen.js`, `dist/*.html`, `DINGLECRAFT.html`, `assets/packed/**`. Their
+6. **Never print big generated text**: `dist/*.html`, `DINGLECRAFT.html`. Their
    lines run to megabytes. Search with `tools/grep-safe.sh <pattern> [paths]`, which skips build output, generated
    asset scripts and `.env` files, rather than a raw recursive grep over the repo.
 7. **Public-repo hygiene.** No absolute paths, usernames, machine names, private folder or company names, or email
@@ -39,24 +38,23 @@ original: no real characters, brands or trademarks in names, art or text (the IP
 ## 1. Layout
 
 ```
-src/            the game, about 190 files, joined in src/ORDER.txt order (the only source of order)
+src/            the game, joined in src/ORDER.txt order (the only source of order)
   core/ world/ entities/ ui/ features/   PARTs 1-52 (the original sandbox, every update's core hooks folded in)
-  ai_players/   PART 53      texpacks/ PART 54 (+ models/, loaders/)      purgatory/ PART 55
-  creativity/   PART 56      malgorath/ PART 57 (+ hr/: the PART 57 HR block)     boot/export_boot.js
+  ai_players/   PART 53      visuals/ PART 58      purgatory/ PART 55
+  creativity/   PART 56      malgorath/ PART 57    boot/export_boot.js
 html/           head.html in 18 pieces (html/ORDER.txt) + tail.html; css/ per system, dom/ by region
-assets/         logo.png, title/ (menu panorama), vendor/ (three.js r128, inlined), packed/{hr,mg}/ (429 WebP + sidecars +
-                manifests), pack-inputs/
+assets/         logo.png, title/ (menu panorama), vendor/ (three.js r128, inlined)
 scripts/        build.mjs serve.mjs bump.mjs release.mjs gate.mjs changelog.mjs guards.json lib/
-tests/          core/ (frozen quartet) lib/ (boot chain, paths.js) texpacks/ purgatory/ pilot/ creativity/ malgorath/
-                ui/ repo/ fixtures/ gate.json
-tools/          art/ (packers, fal client: PAID) assets/ (unpack, repack) qa/ (muted browser rigs) hooks/ (git hooks)
+tests/          core/ (frozen quartet + og_trace) lib/ (boot chain, paths.js) purgatory/ pilot/ creativity/ malgorath/
+                ui/ visuals/ repo/ fixtures/ gate.json
+tools/          art/ (title pano, fal client: PAID) blender/ (3D model builders) qa/ (muted browser rigs) hooks/ (git hooks)
                 scan_secrets.mjs scan_history.mjs grep-safe.sh lib/private_terms.cjs
 docs/           ARCHITECTURE BUILD TESTING QA ASSETS BRAIN RELEASING PARITY ROADMAP LEGACY LANDMINES
 build/ dist/ out/   gitignored outputs
 ```
 
-`dist/dinglecraft_v<VER>.html` = `build/head.html + game.js + hrassets.js + tail.html`. Build with `npm run build` (about
-1 s). The split is byte-exact: head ends with `<script>\n`, game.js and hrassets.js end with `\n`, tail begins with
+`dist/dinglecraft_v<VER>.html` = `build/head.html + game.js + tail.html`. Build with `npm run build` (about
+1 s). The split is byte-exact: head ends with `<script>\n`, game.js ends with `\n`, tail begins with
 `</script>`.
 
 ## 2. The golden workflow (per feature)
@@ -67,14 +65,14 @@ build/ dist/ out/   gitignored outputs
 3. **Edit `src/` directly** with surgical, unique-anchor edits (section 3). Core integrations are normal edits at the
    call site. New systems go in their own file or their own update folder ([CONTRIBUTING.md](CONTRIBUTING.md)).
 4. **Exports.** Everything testable goes into `__vox` (core names in `src/boot/export_boot.js`) or the update's export
-   object (`TPEX`, `PGEX`, `CREX`, `MGEX`).
+   object (`PGEX`, `CREX`, `MGEX`, `VOEX`).
 5. **Tests.** Statics and smokes for every feature, registered in `tests/gate.json` (section 6).
 6. **Run repeatedly.** `npm run test:quick` while iterating, `npm test` before committing, and repeat the relevant smokes
    4-6 times. Flakes are real and almost always rig bugs (`docs/TESTING.md`, the field manual). A red test stops the
    line.
 7. **HTML.** UI markup and CSS in `html/`; if it adds a key or a mouse action, a row in the Controls screen (`html/dom/help.html`,
    controls only, no feature blurbs).
-8. **Look at it**, muted, in a real browser, in OG and Hyperreal, if it is visual (`docs/QA.md`).
+8. **Look at it**, muted, in a real browser, if it is visual (`docs/QA.md`).
 9. **Ship.** Patch notes, `npm run gate`, `npm run release`, commit with `TZ=UTC0`, tag (`docs/RELEASING.md`).
 10. **Announce** with playful per-feature patch notes, plus the test counts `npm run release` prints (the in-game
     patch-notes screen is retired; `PATCH_LOG` is the data behind `CHANGELOG.md`).
@@ -108,8 +106,7 @@ Full map: `docs/ARCHITECTURE.md` (PART-to-file table, systems index, how each up
 
 - **One classic script**: `'use strict'` at the top of `core/p01a_prologue.js` covers all; ~3,500 shared top-level names,
   none duplicated; function declarations hoist across files. Never split into separate script tags.
-- **Load order ≠ PART order**: core 1-52, 53, then updates newest first (57, 56, 55, 54), the PART 57 HR block, the cast
-  loaders, the export branch. Names from later-loading (older) updates are runtime-only and `typeof`-guarded. New
+- **Load order ≠ PART order**: core 1-52, 53, 58 (visuals), then updates newest first (57, 56, 55), and the export branch. Names from later-loading (older) updates are runtime-only and `typeof`-guarded. New
   updates go immediately before `malgorath/m0_contract.js` in `src/ORDER.txt`, with a section guard in
   `scripts/guards.json`.
 - **Constants:** `CH=16`, `WH=80` (nothing above y≈76 works: `setBlock` silently no-ops), `SEA=30`. Blocks are a

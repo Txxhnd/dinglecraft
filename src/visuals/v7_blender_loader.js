@@ -56,6 +56,14 @@ function _voBlDecodeGeo(cacheKey, part) {
   return g;
 }
 
+// Keep the authored joint pivot while expanding only the ink around the part.
+function _voBlOutline(mesh, thickness, ink, center) {
+  const outline = voAddOutline(mesh, thickness, ink);
+  if (outline && center && mesh.geometry.boundingSphere) {
+    outline.position.copy(mesh.geometry.boundingSphere.center).multiplyScalar(-thickness);
+  }
+}
+
 /* Reconstruct an articulated Blender mob/boss as a voRig.
    Returns { G, legs, mats } (with G.userData.voRig set!) or null if absent. */
 function voBlenderMobMesh(key) {
@@ -64,7 +72,7 @@ function voBlenderMobMesh(key) {
   const isFly = key === 'dragon' || key === 'dking' || key === 'valkyra';
   const isSpider = key === 'spider';
   const feet = isSpider || key === 'titan' || key === 'creep' || key === 'nuker' ? [] : null;
-  const isQuad = key === 'pig' || key === 'cow' || key === 'sheep';
+  const isQuad = key === 'pig' || key === 'cow' || key === 'sheep' || key === 'hellhog';
   const r = voRig({
     kind: isFly ? 'fly' : (isSpider ? 'spider' : (isQuad ? 'quad' : 'biped')),
     outline: 0,
@@ -98,23 +106,31 @@ function voBlenderMobMesh(key) {
     return g;
   };
 
+  let mobMat = null;
   for (let pi = 0; pi < spec.parts.length; pi++) {
     const part = spec.parts[pi];
     const geo = _voBlDecodeGeo(key + '_' + pi, part);
     if (!geo) continue;
-    const mat = part.em
-      ? voEmissive(0xffffff, 1.0)
-      : voMat(0xffffff, { unique: !part.em, vertexColors: true, toon: true, rimStr: 0.9 });
-    if (part.em && mat.vertexColors !== undefined) {
-      mat.vertexColors = true;
-      mat.needsUpdate = true;
+    let mat;
+    if (part.em) {
+      mat = voEmissive(0xffffff, 1.0);
+      if (mat.vertexColors !== undefined && !mat.vertexColors) {
+        mat.vertexColors = true;
+        mat.needsUpdate = true;
+      }
+      r.emMats.push(mat);
+    } else {
+      if (!mobMat) {
+        mobMat = voMat(0xffffff, { unique: true, vertexColors: true, toon: true, rimStr: 0.9, norm: voNormKindFor(key, 'mob') });
+        r.mats.push(mobMat);
+      }
+      mat = mobMat;
     }
-    if (part.em) r.emMats.push(mat);
-    else r.mats.push(mat);
 
     const mesh = new THREE.Mesh(geo, mat);
     mesh.name = 'blm_' + part.role + '_' + pi;
-    if (part.ol > 0 && !part.em) voAddOutline(mesh, part.ol * 0.85, spec.ink);
+    if (part.ol > 0 && !part.em) _voBlOutline(mesh, part.ol * 0.85, spec.ink,
+      part.role === 'body' && ['skel', 'mgmorsel', 'nuker', 'esnail'].includes(key));
     if (part.rage) rageMeshes.push(mesh);
 
     const grp = getRoleGroup(part.role, part.piv || [0, 0, 0]);
@@ -192,19 +208,19 @@ function voBlenderMobMesh(key) {
       // Melee damage starts the 1.4s cooldown. Swing through contact and settle at the authored grip.
       const elapsed = Math.max(0, 1.4 - (e.atkT || 0));
       const swing = Math.min(elapsed / 0.15, Math.max(0, (0.6 - elapsed) / 0.45));
-      rig.aR.rotation.x = (key === 'boss' ? 1.08 : 0.72) * swing;
+      rig.aR.rotation.x = (key === 'boss' ? 1.08 : 0.72) * swing - (e.windup || 0);
       rig.aL.rotation.x = 0.25 * swing;
     }
     if (key === 'valkyra') {
       // dragonBrain starts a 1.2 second cooldown on contact. Thrust, then recover.
       const strike = Math.min(1, Math.max(0, ((e.atkT || 0) - 0.75) / 0.45));
-      rig.aR.rotation.x = 0.36 * strike;
+      rig.aR.rotation.x = e.pass ? -0.8 : e.dive ? 0.36 : 0.36 * strike;
       rig.aL.rotation.x = 0.18 * strike;
     }
     const pulse = rage && Math.sin(rig._idleT * 12) > 0 ? 1.04 : 1;
     for (const mesh of rageMeshes) mesh.scale.setScalar(pulse);
     if (isFly && rig.jaw) {
-      const firing = (e.fT !== undefined && e.fT > 1.6) ? 1 : 0;
+      const firing = e.pass || e.fT > 1.6 ? 1 : 0;
       rig.jaw.rotation.x = -(0.06 + firing * 0.45 + rage * 0.16);
     }
   };
@@ -224,10 +240,11 @@ function voBlenderItemMesh(key, scale, tintHex) {
     const col = part.role === 'tint' ? tint : 0xffffff;
     const mat = part.em
       ? new THREE.MeshBasicMaterial({ color: col, vertexColors: true })
-      : voMat(col, { vertexColors: true, toon: true });
+      : voMat(col, { vertexColors: true, toon: true, norm: voNormKindFor(key, 'item') });
     const mesh = new THREE.Mesh(geo, mat);
     if (part.role === 'tongue') mesh.name = 'snaketongue';
-    if (part.ol > 0 && !part.em) voAddOutline(mesh, part.ol, spec.ink);
+    if (part.ol > 0 && !part.em) _voBlOutline(mesh, part.ol, spec.ink,
+      key === 'tool_pick' && part.role === 'tint');
     const piv = part.piv || [0, 0, 0];
     if (part.role === 'spin') {
       const sg = new THREE.Group();
@@ -331,7 +348,7 @@ function voBlenderVehicle(key) {
     if (!geo) continue;
     const mat = part.em
       ? new THREE.MeshBasicMaterial({ color: 0xffffff, vertexColors: true })
-      : voMat(0xffffff, { unique: true, vertexColors: true, toon: true });
+      : voMat(0xffffff, { unique: true, vertexColors: true, toon: true, norm: voNormKindFor(key, 'veh') });
     if (!part.em) mats.push(mat);
     const mesh = new THREE.Mesh(geo, mat);
     if (part.ol > 0 && !part.em) voAddOutline(mesh, part.ol, spec.ink);
@@ -372,7 +389,7 @@ function voBlenderPurgBoss(mt) {
     if (!geo) continue;
     const mat = part.em
       ? new THREE.MeshBasicMaterial({ color: 0xffffff, vertexColors: true })
-      : voMat(0xffffff, { unique: true, vertexColors: true, toon: true, rimStr: 0.8 });
+      : voMat(0xffffff, { unique: true, vertexColors: true, toon: true, rimStr: 0.8, norm: 'grain' });
     if (!part.em) mats.push(mat);
     const mesh = new THREE.Mesh(geo, mat);
     if (part.ol > 0 && !part.em) voAddOutline(mesh, part.ol * 0.85, spec.ink);
@@ -484,6 +501,7 @@ function voBlenderCharModel(key, skinCol) {
           unique: !isWing,
           vertexColors: true,
           toon: !isWing,
+          norm: isWing ? false : 'skin',
           transparent: isWing,
           opacity: isWing ? 0.68 : undefined,
           depthWrite: isWing ? false : undefined,
@@ -570,7 +588,7 @@ function voBlenderPurgCast(mt) {
     const col = isTint ? feltCol : 0xffffff;
     const mat = part.em
       ? new THREE.MeshBasicMaterial({ color: col, vertexColors: true })
-      : voMat(col, { unique: true, vertexColors: true, toon: true, rimStr: 0.78 });
+      : voMat(col, { unique: true, vertexColors: true, toon: true, rimStr: 0.78, norm: 'grain' });
     if (!part.em) mats.push(mat);
     const mesh = new THREE.Mesh(geo, mat);
     if (part.ol > 0 && !part.em) voAddOutline(mesh, part.ol * 0.85, spec.ink);
@@ -747,7 +765,7 @@ function voBlenderPurgProp(mt) {
     const baseRole = part.role && part.role.endsWith('_em') ? part.role.slice(0, -3) : part.role;
     const mat = part.em
       ? new THREE.MeshBasicMaterial({ color: 0xffffff, vertexColors: true })
-      : voMat(0xffffff, { unique: true, vertexColors: true, toon: true, rimStr: 0.72 });
+      : voMat(0xffffff, { unique: true, vertexColors: true, toon: true, rimStr: 0.72, norm: 'grain' });
     if (!part.em) mats.push(mat);
     const mesh = new THREE.Mesh(geo, mat);
     if (part.ol > 0 && !part.em) voAddOutline(mesh, part.ol * 0.85, spec.ink);
@@ -827,7 +845,7 @@ function voBlenderMalgHero() {
     const baseRole = part.role && part.role.endsWith('_em') ? part.role.slice(0, -3) : part.role;
     const mat = part.em
       ? new THREE.MeshBasicMaterial({ color: 0xffffff, vertexColors: true })
-      : voMat(0xffffff, { unique: true, vertexColors: true, toon: true, rimStr: 0.95 });
+      : voMat(0xffffff, { unique: true, vertexColors: true, toon: true, rimStr: 0.95, norm: 'scale', normStr: 1.15 });
     if (!part.em) mats.push(mat);
     const mesh = new THREE.Mesh(geo, mat);
     if (part.ol > 0 && !part.em) voAddOutline(mesh, part.ol * 0.85, spec.ink);
@@ -851,6 +869,8 @@ function voBlenderMalgHero() {
   };
 
   if (byRole.body) G.add(byRole.body);
+  if (byRole.canopy) _rp(byRole.canopy, byRole.body);
+  if (byRole.scenery) _rp(byRole.scenery, byRole.body);
   if (byRole.core) G.add(byRole.core);
   if (byRole.legL) G.add(byRole.legL);
   if (byRole.legR) G.add(byRole.legR);

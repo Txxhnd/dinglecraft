@@ -271,9 +271,8 @@ function mg3CamClear(p,l,F){const dx=l[0]-p[0],dy=l[1]-p[1],dz=l[2]-p[2],d=Math.
   if(last<0)return;const k=Math.min(last+0.7,d-2);p[0]+=ux*k;p[1]+=uy*k;p[2]+=uz*k;}
 /* ---- THE OG VALUE SCRIPT (bible 19.1) */
 var MG3SKY={R1:[0x6a/255,0x2c/255,0x18/255],R2:[0x5a/255,0x1a/255,0x14/255],R3:[0x12/255,0x08/255,0x08/255],ASH:[0x4a/255,0x3a/255,0x40/255],ASHBG:[0x6a/255,0x5a/255,0x64/255],R3BG:[0x0a/255,0x04/255,0x08/255]};
-MG3.isHR=function(){return !!(MGREG.hrOn&&MGREG.hrOn());};
 function mg3Sky(dt){const K=MG3D.sk;if(DIM!=='over'){if(MG3D.G||MG3T.live)mg3Far();K.on=0;return;}
-  if(!MGF.near||MG3.isHR()||typeof scene==='undefined'||!scene||!scene.fog){K.w=0;K.on=0;return;}
+  if(!MGF.near||typeof scene==='undefined'||!scene||!scene.fog){K.w=0;K.on=0;return;}
   const S=mg3Grade(),wd=mg3Sm(MGC.R_GRADE,40,MGF.d),r=S.dead?0:(S.live||S.met?S.r:0),E=S.dead?0:mg3Cl(Math.max(S.E,r===3&&S.ph!=='light'&&S.ph!=='death'?1:0),0,1);
   const tw=S.dead&&S.ph!=='death'?0:wd;K.w+=(tw-K.w)*Math.min(1,dt*0.9);K.E+=(E-K.E)*Math.min(1,dt*(S.ph==='light'||S.ph==='death'?6:1.2));if(K.w<0.002&&K.E<0.002)return;
   const w=K.w,e=K.E,base=r===1?MG3SKY.R1:(r===2||r===3?MG3SKY.R2:MG3SKY.ASH);

@@ -108,34 +108,4 @@ boot.run(async()=>{
     ok('no OG rig paints the old polka-dot tie',a>0&&b>a&&!/pg_comic_tie|polka/i.test(G.slice(a,b))); }
   { const a=G.indexOf("tile('pg_can_s'"),b=a>=0?G.indexOf("tile('",a+5):-1,seg=a>=0?G.slice(a,b>a?b:a+700):'';
     ok('the Bin side tile (OG) has no eyes under the lid',a>=0&&!/#f4e86a/i.test(seg)&&!/angry eyes/i.test(seg)); }
-
-  /* ===================== Hyperreal models (real sources, child process) ===================== */
-  const X=V.hrPg||{},PMOB=X.HR_PMOB||{},PV=X.HR_PMOB_V||{};
-  const variants={};for(const [mt,v] of Object.entries(PV)){const m=PMOB[mt];if(m)(variants[m]=variants[m]||[]).includes(v)||variants[m].push(v);}
-  let RC=null;try{RC=JSON.parse(fs.readFileSync(boot.FIX+'recast_contract.json','utf8'));}catch(e){RC=null;}
-  ok('tests/fixtures/recast_contract.json (the v6.3 s fields per model) parses',!!RC&&!!RC.fields&&Object.keys(RC.fields).length>=14);
-  const arg=JSON.stringify({variants,fields:RC?RC.fields:{}});
-  const res=cp.spawnSync(process.execPath,[path.join(__dirname,'..','lib','hr_models_child.js'),arg],{encoding:'utf8',timeout:120000,env:process.env});
-  let H=null;try{H=JSON.parse(String(res.stdout||'').trim().split('\n').pop());}catch(e){H=null;}
-  ok('the Hyperreal model harness ran (every model source loaded in build order)'+(H&&H.fatal?' ('+H.fatal.split('\n')[0]+')':''),!!H&&!H.fatal&&H.load.every(x=>x[1]===1)&&H.load.length>=25);
-  if(!H||H.fatal){skip('Hyperreal model checks','the harness did not run');return;}
-  const M=H.models;
-  const missNew=NEW_MODELS.filter(n=>!M[n]),oldLeft=OLD_MODELS.filter(n=>M[n]);
-  ok('HR.MODELS carries the Release 1.0 cast names and none of the v6.3 ones'+(missNew.length||oldLeft.length?' (missing '+missNew.join(' ')+'; '+oldLeft.length+' old)':''),!missNew.length&&!oldLeft.length);
-  ok('every purgatory model the game maps is a registered model (HR_PMOB values)',Object.values(PMOB).every(n=>!!M[n]));
-  const nb=Object.entries(M).filter(([,r])=>!r.build).map(([n,r])=>n+(r.err?' ('+r.err.slice(0,50)+')':''));
-  ok('every Hyperreal model builds ('+Object.keys(M).length+' models)'+(nb.length?' (fails: '+nb.slice(0,4).join('; ')+')':''),!nb.length);
-  const vb=[];for(const [n,r] of Object.entries(M))for(const [v,q] of Object.entries(r.variants||{}))if(!q.build||q.update===false)vb.push(n+':'+v+(q.err?' ('+q.err.slice(0,40)+')':''));
-  ok('every variant the game asks for builds and animates (HR_PMOB_V: '+Object.values(variants).reduce((a,b)=>a+b.length,0)+' variants)'+(vb.length?' (fails: '+vb.slice(0,4).join('; ')+')':''),!vb.length);
-  const nu=Object.entries(M).filter(([n,r])=>r.build&&!r.update).map(([n,r])=>n+(r.uerr?' ('+r.uerr.slice(0,50)+')':''));
-  ok('every Hyperreal model accepts the v6.3 s contract in update() (each field at 0, 0.5, 1)'+(nu.length?' (throws: '+nu.slice(0,4).join('; ')+')':''),!nu.length);
-  const hh=(n,re)=>!!M[n]&&(M[n].handles.some(h=>re.test(h))||Object.values(M[n].variants||{}).some(q=>q.handles.some(h=>re.test(h))));
-  ok('the Frog (HR): no collar, banjo, headset or clipboard part',!!M.pg_bigfrog&&!hh('pg_bigfrog',/^(collar|banjo|headset|clipboard)/i));
-  ok('the Pig (HR): no wig, gown, glove or pearls part',!!M.pg_bigpig&&!hh('pg_bigpig',/^(wig|gown|glove|pearl)/i));
-  ok('the Demolitionist (HR): a helmet, no hair',!!M.pg_bomber&&M.pg_bomber.handles.includes('helmet')&&!hh('pg_bomber',/^hair/i));
-  ok('no Hyperreal pig variant wears a bowl helmet (toss, piglet, chorus, hog)',!!M.pg_pig&&!hh('pg_pig',/^bowl/i));
-  if(RC){const lost=[];for(const [n,fl] of Object.entries(RC.fields)){if(!M[n])continue;const f=path.join(boot.SRC.models,n+'.js');if(!fs.existsSync(f)){lost.push(n+' (file)');continue;}
-      const s=fs.readFileSync(f,'utf8'),ex=[...((RC.exempt&&RC.exempt[n])||[]),...(RC.generic||[])];
-      for(const x of fl)if(!ex.includes(x)&&!new RegExp('\\bs\\.'+x+'\\b').test(s))lost.push(n+'.'+x);}
-    ok('every rebuilt model still reads the s fields the v6.3 brains write (plan 4: keep every s field)'+(lost.length?' (dropped: '+lost.slice(0,6).join(' ')+')':''),!lost.length);}
 });

@@ -149,7 +149,7 @@ function voDragonMesh(isKing) {
     neck1.rotation.x = Math.sin(flap * 0.5) * 0.08 + (rage ? 0.12 : 0);
     neck2.rotation.x = -Math.sin(flap * 0.5) * 0.06;
     // Roar jaw opens wide right before/after fireball or when raging
-    const firing = (e.fT !== undefined && e.fT > 1.6) ? 1 : 0;
+    const firing = e.pass || e.fT > 1.6 ? 1 : 0;
     jw.rotation.x = -(0.08 + firing * 0.52 + rage * 0.18 + Math.abs(Math.sin(rig._idleT * 4)) * 0.06);
     if (throat.material && throat.material.color && throat.material.color.setHex) {
       throat.material.color.setHex((firing || rage) ? 0xffd038 : 0xff5a1f);

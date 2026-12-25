@@ -27,7 +27,7 @@ function mg1EyeTick(dt,g){const E=MG1.eye;
   const ex=MGC.X,ey=g.F-0.95,ez=MGC.Z;
   const want=MG1.L==='L0'&&!MALG.met&&!DEMON.dead&&!!MGF.band&&!P.dead&&P.y<=g.F+12&&Math.hypot(P.x-ex,P.y-ey,P.z-ez)<MG_K.M1_EYE_R&&!mg1Busy();
   let e=E.ent;if(e&&(e.dead||(entities.indexOf(e)<0&&!MGF.add.some(a=>a[0]===e))))e=E.ent=null;   /* purged (mgPurge) or dropped from the add queue */
-  if(want&&!e){let r=null;try{r=mgMobMesh('mgeye',new THREE.Group(),[],{hr:1});}catch(err){mgFail('m1-eye',err);}
+  if(want&&!e){let r=null;try{r=mgMobMesh('mgeye',new THREE.Group(),[],{});}catch(err){mgFail('m1-eye',err);}
     const G=r&&r.G?r.G:new THREE.Group();
     e=mgEnt('mgeye',ex,ey,ez,G,{mats:(r&&r.mats)||[],legs:(r&&r.legs)||[],mgNoBot:1,mgBar:1,hostile:false,mgEye:1,mgLook:[P.x,P.y+P.eyeY,P.z],mgShut:0,mgBlood:0,mgPupil:0,mgBlink:0});
     G.position.set(ex,ey,ez);mgAddEnt(e);E.ent=e;}

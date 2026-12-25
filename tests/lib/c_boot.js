@@ -1,4 +1,4 @@
-/* c_boot.js (lead): boots the spliced game headless for the creativity suites (pg_boot.js semantics: hr_boot + the firstChild DOM
+/* c_boot.js (lead): boots the built game headless for the creativity suites (pg_boot.js semantics: game_boot + the firstChild DOM
    stub extension, one boot per process, $DC_BUILD/game.js) plus creativity helpers.
    const boot=require('./c_boot.js');const V=boot({});            // V = window.__vox
    boot.ok/skip/run/done/stepper/settle as pg_boot                 // prints "(k skipped: ...)" then "N passed, M failed"

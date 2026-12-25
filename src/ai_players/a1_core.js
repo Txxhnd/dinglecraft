@@ -170,13 +170,13 @@ function agTag(name){
 }
 function agSpawnBody(a){
   const D=AG_DEF[a.name];
-  const M=(HRE.on&&hrBotBody(a))||agHumanoid(D);
+  const M=agHumanoid(D);
   M.tag=agTag(a.name);M.G.add(M.tag);
-  if(M.hr)M.tag.position.y=2.62;else shadowify(M.G);
+  shadowify(M.G);
   scene.add(M.G);
   const e={t:'mob',mob:true,bot:true,mt:'bot',A:a,name:a.name,hp:a.hp,hw:0.3,h:1.8,hostile:false,
     x:a.x,y:a.y,z:a.z,vx:0,vy:0,vz:0,onGround:false,yaw:a.yaw,pitch:0,
-    mode:'bot',tT:0,dir:0,atkT:0,hurtT:0,burnAcc:0,fuse:0,mesh:M.G,legs:[],mats:M.mats,M,hrM:M.hrM||null,anim:0};
+    mode:'bot',tT:0,dir:0,atkT:0,hurtT:0,burnAcc:0,fuse:0,mesh:M.G,legs:[],mats:M.mats,M,anim:0};
   entities.push(e);a.e=e;
   return e;
 }

@@ -70,7 +70,7 @@ function piGadgetMesh(gk,g,bm){const pv=new THREE.Group();pv.rotation.x=-0.75;pv
     const j=new THREE.Group();j.position.set(0,0.2,0.05);pv.add(j);const jb=piRig().box(0.34,0.06,0.3,'#3e7a2a');jb.position.set(0,-0.03,0.05);j.add(jb);g.pjaw=j;}
   else P_(0.3,0.3,0.3,'#8f8f96',0,0.3,0);}
 
-/* ---- the first-person felt mitt (bible 15.5): Dan's empty hand inside purgatory, burlap like Felt Dan, OG only (Hyperreal swaps its own fist) ---- */
+/* ---- the first-person felt mitt (bible 15.5): Dan's empty hand inside purgatory, burlap like Felt Dan ---- */
 function piMittMesh(){if(piS.mitt)return piS.mitt;const g=new THREE.Group();
   piPart(g,0.17,0.15,0.24,'#a87e52',0,0,0);for(let i=0;i<3;i++)piPart(g,0.03,0.14,0.02,'#7a5a36',-0.04+i*0.04,0,-0.12);
   piPart(g,0.06,0.07,0.12,'#a87e52',-0.11,0.02,-0.02);piPart(g,0.18,0.05,0.25,'#f2f6ee',0,-0.08,0.02);
@@ -397,9 +397,9 @@ function piPrintTick(dt){for(let i=piS.prints.length-1;i>=0;i--){const p=piS.pri
   piS.prints.push({x,y,z,t:MP.clock,m});if(piS.printAcc%2)mwS('pg_squeak',x,y,z);if(piS.prints.length>40){const o=piS.prints.shift();if(o.m){scene.remove(o.m);piPoolFree('print')(o.m);}}}
 function piPrintsClear(){for(const p of piS.prints)if(p.m&&scene){scene.remove(p.m);piPoolFree('print')(p.m);}piS.prints.length=0;piS.lastPrint=null;}
 
-/* ---- the Eyeball Lamp pupil turns to the nearest player (bible 19 #7): a lazily built overlay within 16 m, OG only ---- */
-function piPupilTick(){if(frameCount%4!==0)return;const hr=typeof TP!=='undefined'&&TP.hr;let n=0;
-  if(!hr&&typeof THREE!=='undefined'&&scene)for(const k of torches){const p=dimP(k);if(!p)continue;const x=+p[0],y=+p[1],z=+p[2];
+/* ---- the Eyeball Lamp pupil turns to the nearest player (bible 19 #7): a lazily built overlay within 16 m ---- */
+function piPupilTick(){if(frameCount%4!==0)return;let n=0;
+  if(typeof THREE!=='undefined'&&scene)for(const k of torches){const p=dimP(k);if(!p)continue;const x=+p[0],y=+p[1],z=+p[2];
     if(Math.abs(x-P.x)>16||Math.abs(z-P.z)>16||Math.abs(y-P.y)>12||getBlock(x,y,z)!==B.PG_LAMP)continue;if(n>=16)break;
     let m=piS.pupils[n];if(!m){m=piRig().box(0.11,0.11,0.04,'#0a0a0a');piS.pupils[n]=m;scene.add(m);}
     const cx=x+0.5,cy=y+0.69,cz=z+0.5,np=piNearestPlayer(cx,cz),tx=np?np.x:P.x,tz=np?np.z:P.z,a=Math.atan2(tx-cx,tz-cz);
@@ -413,7 +413,7 @@ function piGearTick(dt){
   piS.prevMBl=!!MB.l;
   if(P.vy>9.8&&!(piS.dough>MP.clock))piS.launched=true;
   if(P.onGround&&P.vy<=0)piS.slide=false;
-  piMittShow(!heldStack()&&!P.dead&&!(typeof hrPgFistOwns==='function'?hrPgFistOwns():(typeof TP!=='undefined'&&TP.hr)));
+  piMittShow(!heldStack()&&!P.dead);
   {const M=typeof plModel!=='undefined'?plModel:null,t=M&&M._tool,pv=t&&t.children&&t.children[0];   /* third person: point the gear forward from the hand */
    if(pv&&pv.piPivot&&!t.piTP){t.piTP=1;pv.rotation.x=-1.75;pv.position.set(0,-0.05,0.05);}}
   const st=heldStack();if(st&&st.id===IT.PG_LIVECHICK&&typeof handG!=='undefined'&&handG&&handG.children[0]){const c=handG.children[0];c.position.x=Math.sin(MP.clock*23)*0.04;c.position.y=Math.cos(MP.clock*31)*0.03;}}

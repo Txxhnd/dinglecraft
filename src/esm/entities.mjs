@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * @typedef {{ t: string, dead?: boolean, _eid?: number, mesh?: any, mats?: any[] | null, hrM?: any, pdisp?: any }} EntityRecord
+ * @typedef {{ t: string, dead?: boolean, _eid?: number, mesh?: any, mats?: any[] | null, pdisp?: any }} EntityRecord
  * @typedef {{ onSpawn?: (e: EntityRecord) => void, onRemove?: (e: EntityRecord) => void }} EntityHooks
  */
 

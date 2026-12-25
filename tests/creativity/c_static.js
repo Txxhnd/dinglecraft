@@ -16,7 +16,7 @@ const V=boot({});
 boot.run(async()=>{
   const C=V.crCore(),D=V.DEFS,B=V.B,CRC=V.CRC,I=V.crInfo();
   const G=fs.readFileSync(boot.BUILD+'game.js','utf8'),HH=fs.readFileSync(boot.BUILD+'head.html','utf8');
-  const full=G.indexOf('/* ---- PART 54: t0_contract.js ---- */')>=0,ROOT=boot.ROOT,GD=boot.SRC.cr;
+  const ROOT=boot.ROOT,GD=boot.SRC.cr;
   const md5=b=>crypto.createHash('md5').update(b).digest('hex');
   const stub=d=>I.stubs.indexOf(d)>=0;
 
@@ -62,8 +62,8 @@ boot.run(async()=>{
   const crx=V.__crx;ok('__crx is the CREX export object',!!crx&&crx.__crx===crx);
   const shadow=Object.keys(crx).filter(k=>V[k]!==crx[k]);
   ok('every CREX key reaches __vox unshadowed'+(shadow.length?' ('+shadow.join(',')+')':''),shadow.length===0);
-  ok('CREX shares no key with PGEX'+(full?' or TPEX':''),Object.keys(crx).every(k=>!(V.__pgx&&k in V.__pgx)&&!(V.__tpx&&k in V.__tpx)));
-  ok('the __vox literal spreads CREX first (PGEX, TPEX and core keys win)',G.includes('window.__vox={...CREX,...PGEX,'));
+  ok('CREX shares no key with PGEX',Object.keys(crx).every(k=>!(V.__pgx&&k in V.__pgx)));
+  ok('the __vox literal spreads CREX first (PGEX and core keys win)',G.includes('window.__vox={...CREX,...PGEX,'));
 
   /* ---- PART 56 placement, size, declarations ---- */
   const i56=G.indexOf('/* ---- PART 56: c0_contract.js ---- */'),i55=G.indexOf('/* ---- PART 55: p0_contract.js ---- */');
@@ -102,11 +102,9 @@ boot.run(async()=>{
   /* v6.3 (lead, the Malgorath plan 9.6): a build with PART 57 is v6.3 (the creativity rows and notes are kept) */
   /* split repo (bump-safe): NEW counts the patch-log entries newer than v6.3 (0 at v6.3: the legacy checks exactly) */
   const malg=typeof V.mgInfo==='function',NEW=malg?Math.max(0,V.PATCH_LOG.findIndex(e=>e.v==='6.3')):0,VER=malg?(NEW?V.GAME_VERSION:'6.3'):'6.2';
-  if(full)ok('help row (Creativity) and the title says v'+VER,HH.includes('<b>Creativity</b> ')&&(NEW?(/id="t_ver"[^>]*>([^<]*)</.exec(HH)||[])[1]===V.RELEASE_LABEL:HH.includes('voxel sandbox — v'+VER+'</div>'))&&V.GAME_VERSION===VER);
-  else skip('help row and version','DC_NO_TEX build (stage 2 did not run)');
-  if(full){const i=NEW+(malg?1:0),pn=V.PATCH_LOG[i];ok('v6.2 patch notes: The Creativity Update'+(malg?' (kept after 6.3)':'')+', >= 5 lines, no placeholder, the 6.1 entry kept next',pn.v==='6.2'&&pn.title==='The Creativity Update'&&
+  ok('help row (Creativity) and the title says v'+VER,HH.includes('<b>Creativity</b> ')&&(NEW?(/id="t_ver"[^>]*>([^<]*)</.exec(HH)||[])[1]===V.RELEASE_LABEL:HH.includes('voxel sandbox — v'+VER+'</div>'))&&V.GAME_VERSION===VER);
+  {const i=NEW+(malg?1:0),pn=V.PATCH_LOG[i];ok('v6.2 patch notes: The Creativity Update'+(malg?' (kept after 6.3)':'')+', >= 5 lines, no placeholder, the 6.1 entry kept next',pn.v==='6.2'&&pn.title==='The Creativity Update'&&
       pn.lines.length>=5&&pn.lines.every(l=>!/PLACEHOLDER/.test(l))&&V.PATCH_LOG[i+1].v==='6.1'&&(!malg||V.PATCH_LOG[NEW].v==='6.3'));}
-  else skip('patch notes','DC_NO_TEX build');
 
   /* ---- the gate ---- */
   /* split repo: the gate is scripts/gate.mjs over tests/gate.json; caps live in scripts/guards.json; a shipped version is frozen by

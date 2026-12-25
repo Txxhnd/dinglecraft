@@ -162,6 +162,16 @@ boot.run(async()=>{
   {heal();tp(SITE.x,SITE.z);wipe();const P=V.P;P.mode='c';
     const h=at('pghollow',6,6);const hand=at('pghand',8,8);step(40);
     ok('in SHOW a surface Hand goes back down a hole',hand.dead&&!h.dead&&live('pgposs').length===0);
+    PS().cueO='blackout';
+    const spare=at('pghollow',-5,4),claimant=at('pghand',3,4);step(3);
+    ok('one Hand keeps one claim across ticks',h.pclaim===claimant&&!spare.pclaim);
+    const rival=at('pghand',2,4);step(2);
+    ok('a second Hand must pick a different Hollow',h.pclaim===claimant&&spare.pclaim===rival);
+    C.removeEnt(claimant);
+    ok('removing the first Hand releases its claim immediately',!h.pclaim);
+    PS().cueO='show';step(1);
+    ok('SHOW releases the second claim before the Hand retreats',!spare.pclaim);
+    C.removeEnt(rival);C.removeEnt(spare);
     PS().cueO='blackout';const hand2=at('pghand',8,8);runUntil(()=>live('pgposs').length>0,250);
     ok('in BLACKOUT a Hand walks into a Hollow within 16 m: a Possessed Hollow',live('pgposs').length===1&&h.dead&&hand2.dead);
     const ps=live('pgposs')[0];PS().cueO='show';step(3);
@@ -232,7 +242,13 @@ boot.run(async()=>{
 
   /* ===== 10. Lab Rat Clones: hit one and it splits into the right hitboxes; Tesla arcs pop them ===== */
   {heal();tp(SITE.x,SITE.z);wipe();const P=V.P;P.mode='c';const b=at('pgrat',3,3,{grp:901});step(2);
-    V.purgHit(b,3,'Dan','melee',{force:1});step(1);const h=live('pgrat2');
+    const bx=Math.floor(b.x),by=Math.floor(b.y+.05),bz=Math.floor(b.z);
+    b.x=bx+.31;b.z=bz+.5;
+    V.setBlock(bx-1,by,bz,B.STONE);
+    V.purgHit(b,3,'Dan','melee',{force:1});
+    const h=live('pgrat2');
+    ok('clone split clears the adjacent wall',h.every(c=>c.x-c.hw>=bx));
+    V.setBlock(bx-1,by,bz,B.AIR);step(1);
     ok('a hit Lab Rat splits into two half-size Lab Rats (9 HP, own hitbox)',b.dead&&h.length===2&&h.every(e=>e.hp===9&&e.h===V.MOBT.pgrat2.h));
     V.purgHit(h[0],3,'Dan','melee',{force:1});step(1);const q=live('pgrat4');
     ok('...and again into quarter-size ones (4.5 HP)',q.length===2&&q.every(e=>e.hp===4.5));
@@ -374,11 +390,20 @@ boot.run(async()=>{
   {heal();tp(SITE.x,SITE.z);wipe();const P=V.P;P.mode='c';V.GR.mobSpawn=true;
     const H=()=>V.entities.filter(e=>e.t==='mob'&&!e.dead&&!e.bot&&e.hostile&&!V.MOBT[e.mt].pnc).length;
     const Pa=()=>V.entities.filter(e=>e.t==='mob'&&!e.dead&&!e.bot&&!e.hostile&&!V.MOBT[e.mt].pnc).length;
-    let maxH=0,maxP=0;PS().biomeO='swamp';for(let i=0;i<1400;i++){step(1);maxH=Math.max(maxH,H());maxP=Math.max(maxP,Pa());}
+    // Check each new actor before it can wander across the exclusion boundary.
+    const seen=new Set(),nearL=[];
+    function ambientStep(){
+      step(1);
+      for(const e of V.entities){
+        if(e.t!=='mob'||e.dead||e.bot||!/^pg/.test(e.mt)||V.MOBT[e.mt].npc||seen.has(e))continue;
+        seen.add(e);
+        if(Math.hypot(e.x-MPC.MARK[0],e.z-MPC.MARK[2])<16)nearL.push({mt:e.mt,x:e.x,z:e.z});
+      }
+    }
+    let maxH=0,maxP=0;PS().biomeO='swamp';for(let i=0;i<1400;i++){ambientStep();maxH=Math.max(maxH,H());maxP=Math.max(maxP,Pa());}
     ok('SHOW: hostile cap 8 (frogs and the Pelican in the swamp, max '+maxH+')',maxH>=4&&maxH<=8+5);
-    PS().biomeO='woods';PS().cueO='blackout';let mb=0;for(let i=0;i<1600;i++){step(1);mb=Math.max(mb,H());}
+    PS().biomeO='woods';PS().cueO='blackout';let mb=0;for(let i=0;i<1600;i++){ambientStep();mb=Math.max(mb,H());}
     ok('BLACKOUT: the Hands come up and the cap rises to 12 (max '+mb+')',mb>8&&mb<=12+5);
-    const nearL=V.entities.filter(e=>e.t==='mob'&&!e.dead&&!e.bot&&/^pg/.test(e.mt)&&!V.MOBT[e.mt].npc&&Math.hypot(e.x-MPC.MARK[0],e.z-MPC.MARK[2])<16);
     const owL=V.entities.filter(e=>e.t==='mob'&&!e.dead&&!e.bot&&!V.MOBT[e.mt].pmob);
     ok('never an overworld mob in purgatory; none spawned within 16 m of the Mark'+(nearL.length||owL.length?' ('+nearL.concat(owL).map(e=>e.mt+'@'+e.x.toFixed(0)+','+e.z.toFixed(0)).join(' ')+')':''),owL.length===0&&nearL.length===0);
     PS().cueO='show';PS().biomeO='woods';wipe();let mp=0;for(let i=0;i<1600;i++){step(1);mp=Math.max(mp,Pa());}
@@ -433,7 +458,7 @@ boot.run(async()=>{
     ok('...once per 4 kills',live('pgdare').length===0);wipe();}
   /* ===== 22b. P2's Pig Mitt holds a hen still and throws it ballistic; a Custard Pie blinds a puppet 4 s ===== */
   {heal();tp(SITE.x,SITE.z);wipe();const P=V.P;const h=at('pghen',2,2);step(3);h.pheld='Dan';h.x=P.x+0.7;h.z=P.z;h.y=P.y+0.75;const hx=h.x;step(10);
-    ok('a hen held in the Pig Mitt does not walk off (P2 moves it)',Math.abs(h.x-hx)<1e-6&&h.hrS.held===1);
+    ok('a hen held in the Pig Mitt does not walk off (P2 moves it)',Math.abs(h.x-hx)<1e-6&&h.rigS.held===1);
     h.pheld=null;h.vx=12;h.vy=4;h.vz=0;h.pthrown={by:'Dan',t:MP().clock};step(8);const flown=h.x-hx;runUntil(()=>!h.pthrown,80);
     ok('thrown, it flies ballistic and lands ('+flown.toFixed(1)+' m in 0.3 s)',flown>2.5&&!h.pthrown);
     wipe();const x=Math.floor(P.x)+2,z=Math.floor(P.z)+1;V.setBlock(x,FY(z),z,B.PG_ARMHOLE);const w=V.pmSpawnTether('what',x,FY(z),z);w.pblind=MP().clock+3;

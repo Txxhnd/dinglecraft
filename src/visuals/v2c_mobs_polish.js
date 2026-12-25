@@ -19,9 +19,14 @@ function voPolishPurgMesh(mt, G) {
   // Add crisp ink outlines to the biggest silhouette blocks (cap 14 meshes for crispness + speed)
   if (typeof G.traverse === 'function') {
     G.traverse(node => {
-      if (outlined >= 14) return;
       if (!node || !node.geometry || node.name === 'vo_outline') return;
-      if (node.material && !Array.isArray(node.material) && node.material.transparent) return;
+      if (node.material && !Array.isArray(node.material)) {
+        if (!node.material.transparent && typeof voToonify === 'function') {
+          voToonify(node.material, { norm: 'grain', rimStr: 0.8 });
+        }
+        if (node.material.transparent) return;
+      }
+      if (outlined >= 14) return;
       const sx = node.scale ? node.scale.x : 1;
       const sy = node.scale ? node.scale.y : 1;
       const sz = node.scale ? node.scale.z : 1;
@@ -38,6 +43,12 @@ function voPolishMalgMesh(mt, G) {
   if (G.userData && G.userData._voMgPolished) return false;
   G.userData = G.userData || {};
   G.userData._voMgPolished = 1;
+  if (typeof G.traverse === 'function' && typeof voToonify === 'function') {
+    G.traverse(node => {
+      if (!node || !node.material || Array.isArray(node.material) || node.name === 'vo_outline') return;
+      if (!node.material.transparent) voToonify(node.material, { norm: 'scale', rimStr: 0.9 });
+    });
+  }
   if (mt === 'mgmorsel') {
     const core = new THREE.Mesh(voUnitBox(), voEmissive(0xff6b22));
     core.scale.set(0.54, 0.24, 0.14);

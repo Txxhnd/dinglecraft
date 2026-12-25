@@ -61,16 +61,39 @@ function agLook(a,e,dt){
 }
 function agAnimate(a,e,dt){
   const M=e.M;if(!M)return;
-  const far=P&&Math.hypot(e.x-P.x,e.z-P.z)>RD*CH+8;
+  const cx=(typeof camera!=='undefined'&&camera&&camera.position)?camera.position.x:(P?P.x:e.x);
+  const cz=(typeof camera!=='undefined'&&camera&&camera.position)?camera.position.z:(P?P.z:e.z);
+  const dx=e.x-cx,dz=e.z-cz,d2=dx*dx+dz*dz;
+  const farLim=RD*CH+8,far=P&&d2>farLim*farLim;
   M.G.visible=!far;
   if(far)return;
+  const dist=Math.sqrt(d2);
+  const ls=typeof lodScale==='function'?lodScale():1.0;
+  const ot=clamp((dist-24*ls)/(20*ls),0,1); // continuous outline thickness taper
+  const outW=1-ot*ot*(3-2*ot);
+  const hideOut=outW<=0.005;
+  if(M._lodOut!==hideOut||Math.abs((M._lodOutW===undefined?-1:M._lodOutW)-outW)>0.025){
+    if(!M._outlines){
+      M._outlines=[];
+      if(M.G&&typeof M.G.traverse==='function'){
+        M.G.traverse(n=>{if(n.isMesh&&(n.name==='vo_outline'||(n.userData&&n.userData.voOutline)))M._outlines.push(n);});
+      }
+    }
+    for(let oi=0;oi<M._outlines.length;oi++){
+      const o=M._outlines[oi];
+      const baseT=(o.userData&&o.userData.voOutT)||0.06;
+      const sc=1+baseT*outW;
+      if(o.scale&&o.scale.set)o.scale.set(sc,sc,sc);
+      o.visible=!hideOut;
+    }
+    M._lodOut=hideOut;M._lodOutW=outW;
+  }
   M.G.position.set(e.x,e.y,e.z);
   M.G.rotation.y=e.yaw;
-  if(M.hr){hrBotTick(a,e,dt);return;}
   M.head.rotation.x=-(e.pitch||0)*0.8;
   const sn=a.ctl.sneak;
   M.G.position.y=e.y-(sn?0.12:0);
-  if(M.tag)M.tag.visible=!sn;
+  if(M.tag)M.tag.visible=!sn&&d2<=2704; // 52 blocks: hide distant bot nametags
   const spd=Math.hypot(e.vx,e.vz);
   e.anim+=spd*dt*2.4;
   const sw=Math.sin(e.anim)*0.7*clamp(spd/4.4,0,1);
@@ -79,7 +102,7 @@ function agAnimate(a,e,dt){
   if(a.swing>0){a.swing=Math.max(0,a.swing-dt*3.2);M.aR.rotation.x=-1.6*Math.sin(a.swing*Math.PI);}
   else M.aR.rotation.x=sw*0.8;
   if(e.hurtT<0.2)for(const m of e.mats)m.emissive&&m.emissive.setRGB(0,0,0);
-  if(typeof voTickCharExtras==='function')voTickCharExtras(M,dt);
+  if(d2<=2304&&typeof voTickCharExtras==='function')voTickCharExtras(M,dt);
   if(typeof voSyncArmorModel==='function'&&a.armor)voSyncArmorModel(M,a.armor);
   agSyncHeld(a,e);
 }
@@ -247,7 +270,7 @@ function agPlaceBlock(a,x,y,z,id,face){
     }
   }finally{ACTOR=null;}
   agUseBlock(a,id);
-  a.stats.placed++;if(a.e&&a.e.hrM){a.hrPlT=AG_T;a.hrPlId=id;}
+  a.stats.placed++;
   a.swing=1;
   playSAt('place',x+0.5,y+0.5,z+0.5);
   return '';

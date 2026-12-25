@@ -3,8 +3,8 @@
 /* PART 55 . p1 rules (P1): the world's rules, cues, sky, the Grid, beacons, the Followspot, arches, booths (bible 3.4-3.15, 15.3) */
 /* ===================================================================== */
 /* Logic runs from PREG.tick (inside purgatory, never during a purgatory CUT) and PREG.onBreak. Visuals (the Grid, beacons, spots,
-   reveals, collapses, props) are built lazily inside purgatory only and stepped once per frame from mpSky (OG) and from the tick
-   (Hyperreal owns the sky through hrSky, so mpSky may not run there). Never a new THREE light: every glow is an additive mesh.
+   reveals, collapses, props) are built lazily inside purgatory only and stepped once per frame from mpSky and from the tick.
+   Never a new THREE light: every glow is an additive mesh.
    World edits that must not reach the save (arch openings, the EXIT doors, tree limps and regrowth, flat topples, sheet
    re-tension) regenerate the loaded chunk from genChunk + its edits instead of calling setBlock. */
 var MWR=mwRulesFresh();
@@ -87,8 +87,7 @@ function mwLampMul(){let m=1;const c=mwCue();
     else if(fx.k==='flash3')m*=(t%0.6)<0.22?2.2:0.7;}
   return m;}
 function mpSky(dt){if(!scene||!scene.background||!scene.fog)return;
-  if(CUT.on&&CUT.script)mwVisual(dt);   /* PZ: only in cutscenes; in a running frame mwTick draws it AFTER MP.clock advances (from here it
-   lagged a frame, and the updateSky(0) at the Hyperreal->OG switch redrew the bulbs one tick later: the OG->HR->OG hash changed) */
+  if(CUT.on&&CUT.script)mwVisual(dt);   /* PZ: only in cutscenes; in a running frame mwTick draws it AFTER MP.clock advances */
   const key=mwSkyKey(),T=MW_SKY[key],S=MWR.sky||(MWR.sky={bg:T.bg.slice(),n:T.n,f:T.f,amb:T.amb,ac:T.ac.slice(),dir:T.dir,key});
   const snap=key==='blackout'||key==='work'||S.key==='blackout'&&key!=='blackout';S.key=key;
   const k=1-Math.exp(-dt*(snap?16:2.6)),L=(a,b)=>a+(b-a)*k;

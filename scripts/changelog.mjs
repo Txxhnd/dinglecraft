@@ -31,10 +31,7 @@ const DEFAULT_TOP = [
   '> screenshots (F2). Each cut has its own entry below.',
   '>',
   '> **The move into this repository (v6.3, 2026-10-08).** DINGLECRAFT moved out of its old "splice" build pipeline into this',
-  '> repository: per-system source files in `src/` and `html/`, the Hyperreal art as individual WebP files in',
-  '> `assets/packed/`, and a Node-only build (`npm run build`) and test gate (`npm run gate`). The build reproduced the shipped',
-  '> `dinglecraft_v6.3.html` byte for byte (md5 `e0d781ad02350580f027d9452ba67e28`), so nothing about the game changed in',
-  '> the move. See `docs/PARITY.md` for the proof.',
+  '> repository: per-system source files in `src/` and `html/`, and a Node-only build (`npm run build`) and test gate (`npm run gate`).',
 ].join('\n');
 
 const DEFAULT_OLDER = [

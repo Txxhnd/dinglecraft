@@ -155,11 +155,11 @@ PREG.brain.pgshand=function(e,dt){e.vx=e.vy=e.vz=0;hnDanKTick(dt);const S=HN.str
     case 'away':e.y+=dt*10;e.x+=dt*12;if(e.hT>=5){e.hst='gone';e.hT=0;}break;
     case 'recoil':e.y+=Math.sin(e.hT*30)*0.05+dt*2;if(e.hT>=4){e.hst='gone';e.hT=0;}break;
     case 'gone':e.y+=dt*16;if(e.hT>1.6&&!HN.danK){if(S.hand===e)S.hand=null;removeEnt(e);return;}break;}
-  {const s=e.hrS||(e.hrS={});s.grip=(e.hst==='slam'||e.hst==='lift'||e.hst==='carry')?1:0;s.reach=e.hst==='shadow'?Math.min(1,e.hT/1.2):0;s.bandage=Math.min(4,MP.knuckles|0);
+  {const s=e.rigS||(e.rigS={});s.grip=(e.hst==='slam'||e.hst==='lift'||e.hst==='carry')?1:0;s.reach=e.hst==='shadow'?Math.min(1,e.hT/1.2):0;s.bandage=Math.min(4,MP.knuckles|0);
     s.recoil=e.hst==='recoil'?1:0;}
   if(e.mesh){e.mesh.position.set(e.x,e.y,e.z);e.mesh.rotation.y=Math.PI;const pl=L.palm;if(pl&&L.fingers){
     // Leave room for the fingertips at impact, then curl fully as the palm rises.
-    const close=e.hrS.grip?Math.min(0.9,0.26+Math.max(0,e.y-at[1])*0.26):0.1;
+    const close=e.rigS.grip?Math.min(0.9,0.26+Math.max(0,e.y-at[1])*0.26):0.1;
     for(const f of L.fingers)f.f.rotation.x=close;}}};
 
 /* ---- Traveler GO walls: one closes across each arch as Dan comes within 40 m of it, with a single 3-wide gap within 8 of x 0 ---- */

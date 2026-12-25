@@ -13,7 +13,6 @@ tile('lava',c=>{c.fillStyle='#e2641e';c.fillRect(0,0,16,16);
 /* ----- third person camera + player model ----- */
 let camMode=0,plModel=null,plAnim=0;
 function mkPlayerModel(){
-  if(HRE.on&&P){const M=hrPlayerModel();if(M)return M;}
   if(typeof voPlayerModel==='function')return voPlayerModel();
   const G=new THREE.Group();
   const mat=c=>new THREE.MeshLambertMaterial({color:c});
@@ -51,7 +50,6 @@ function updatePlayerMesh(dt){
   M.G.position.set(P.x,P.y,P.z);
   const bs2=(P.bigT||0)>0?1.45:1;M.G.scale.set(bs2,bs2,bs2);
   M.G.rotation.y=P.yaw;
-  if(M.hr){hrPlayerTick(M,paused?0:dt);return;}
   M.head.rotation.x=P.pitch*0.55;
   if(typeof voTickCharExtras==='function')voTickCharExtras(M,paused?0:dt);
   if(M._hat!==(P.cos&&P.cos.hat||null))applyHat(M);

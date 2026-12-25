@@ -1,6 +1,7 @@
 /* ----- customizable keybindings + gamepad ----- */
-const KEYBINDS_DEF={fwd:'KeyW',back:'KeyS',left:'KeyA',right:'KeyD',jump:'Space',sneak:'ShiftLeft',sprint:'ControlLeft',inv:'KeyE',drop:'KeyQ',cam:'KeyF',pow:'KeyP',sort:'KeyR',debug:'F3',photo:'F2'};
-const KEYBIND_LABELS=[['fwd','Forward'],['back','Backward'],['left','Strafe Left'],['right','Strafe Right'],['jump','Jump'],['sneak','Sneak'],['sprint','Sprint'],['inv','Inventory'],['drop','Drop Item'],['cam','Camera View'],['pow','Superpowers'],['sort','Sort Inv'],['debug','Debug HUD'],['photo','Photo Mode']];
+const KEYBINDS_DEF={fwd:'KeyW',back:'KeyS',left:'KeyA',right:'KeyD',jump:'Space',sneak:'ShiftLeft',sprint:'ControlLeft',inv:'KeyE',drop:'KeyQ',cam:'KeyF',pow:'KeyP',sort:'KeyR',debug:'F3',photo:'F2',zoom:'KeyC'};
+const KEYBIND_LABELS=[['fwd','Forward'],['back','Backward'],['left','Strafe Left'],['right','Strafe Right'],['jump','Jump'],['sneak','Sneak'],['sprint','Sprint'],['inv','Inventory'],['drop','Drop Item'],['cam','Camera View'],['pow','Superpowers'],['sort','Sort Inv'],['debug','Debug HUD'],['photo','Photo Mode'],['zoom','Zoom (Hold)']];
+let zoomHeld=false,zoomLvl=1.0;
 const KEYBINDS={...KEYBINDS_DEF};
 const _KB_MOVE=['fwd','back','left','right','jump','sneak','sprint'];
 const _RAWKEY={};
@@ -132,7 +133,7 @@ function setupInput(){
       return;
     }
     if(typeof photoOpen!=='undefined'&&photoOpen&&typeof photoKey==='function'&&e.code!=='Escape'){photoKey(e);return;}
-    if(typeof document!=='undefined'&&document.activeElement&&document.activeElement.id==='rsearch'&&e.code!=='Escape')return;
+    if(typeof document!=='undefined'&&document.activeElement&&(document.activeElement.id==='rsearch'||document.activeElement.id==='csearch')&&e.code!=='Escape')return;
     if(chatKey(e))return;
     if(crOn&&crKey(e))return;
     if(e.code==='Tab'){tabHeld=true;if(playing&&!paused&&!modalOpen())e.preventDefault();}   /* menus keep Tab for keyboard focus */
@@ -167,7 +168,11 @@ function setupInput(){
     }
     if(e.code===KEYBINDS.drop&&!modalOpen()&&!paused)dropSel(KEY.ControlLeft);
     if(e.code===KEYBINDS.debug){e.preventDefault();debugOn=!debugOn;}
-    if(e.code===KEYBINDS.sort&&MODAL.kind==='inv')sortInv();
+    if(e.code==='Slash'&&MODAL.kind==='creative'){
+      const cs=$('csearch');
+      if(cs&&cs.focus){e.preventDefault();cs.focus();if(cs.select)cs.select();return;}
+    }
+    if(e.code===KEYBINDS.sort&&(MODAL.kind==='inv'||MODAL.kind==='creative'))sortInv();
     if(e.code===KEYBINDS.pow&&playing&&!P.dead&&!paused){if(powOpen)closePow();else if(!modalOpen())openPow();}
     if(e.code==='Escape'){
       if(helpOpen){showToast('There is no escape from Controls. Read. Learn. Click Close.');}
@@ -239,8 +244,21 @@ function setupInput(){
       cc.style.left=e.clientX+'px';cc.style.top=e.clientY+'px';
     }
   });
+  addEventListener('keydown',e=>{
+    if(typeof KEYBINDS!=='undefined'&&e.code===KEYBINDS.zoom&&playing&&!modalOpen()&&!paused){
+      if(!zoomHeld){zoomHeld=true;zoomLvl=1.0;}
+    }
+  });
+  addEventListener('keyup',e=>{
+    if(typeof KEYBINDS!=='undefined'&&e.code===KEYBINDS.zoom){zoomHeld=false;zoomLvl=1.0;}
+  });
+  addEventListener('blur',()=>{zoomHeld=false;zoomLvl=1.0;});
   addEventListener('wheel',e=>{
     if(!playing||modalOpen()||paused)return;
+    if(zoomHeld){
+      zoomLvl=clamp(zoomLvl*(e.deltaY>0?1.15:0.87),0.35,1.8);
+      return;
+    }
     P.sel=(P.sel+(e.deltaY>0?1:-1)+9)%9;
     redrawHotbar();
   },{passive:true});

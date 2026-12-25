@@ -5,8 +5,8 @@
 //   npm test                          = node scripts/gate.mjs --once (every suite once), ~9 min
 //   npm run test:quick                = node scripts/gate.mjs --tier quick (repo checks, statics, test.js, og_trace over), ~1 min
 //   node scripts/gate.mjs [--once] [--tier NAME] [--group G[,G]] [--only NAME[,NAME]] [--keep-going] [--jobs N] [--no-build] [--list]
-//     --group       run only these groups (repo core texpacks purgatory pilot creativity malgorath og_trace); CI runs one per job
-//     --only        run only these entries (by gate name, e.g. smoke.js,m4_hr.js)
+//     --group       run only these groups (repo core purgatory pilot creativity malgorath og_trace); CI runs one per job
+//     --only        run only these entries (by gate name, e.g. smoke.js,p_static.js)
 //     --keep-going  report every failure instead of stopping at the first one (exit 1 at the end)
 //     --jobs N      run up to N static/fake-clock entries at once; real-clock smokes always run alone (they budget by wall time)
 //     --no-build    test the existing build (default: scripts/build.mjs --strict first)

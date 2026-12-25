@@ -220,20 +220,24 @@ function hlF3(dbg,H,k){
   if(c&&lg&&c.top<fb+8)log.style.maxHeight=(Math.max(0,lg.height-(fb+8-c.top))/k)+'px';
   return {left:d.left,top:d.top,right:d.right,bottom:fb};
 }
+let _hlSig='';
 function hudLayout(){
   if(!UIS.live)return;
   const tst=$('toast'),dbg=$('debug'),tab=$('tablist');
   const f3on=!!(playing&&debugOn&&dbg&&dbg.style.display!=='none');
   const tabon=!!(playing&&tab&&tab.style.display==='block');
   const toaston=!!(tst&&String(tst.style.opacity)==='1');
-  if(!f3on&&!tabon&&!toaston&&!HL.dirty&&!HL.push)return;
+  if(!f3on&&!tabon&&!toaston&&!HL.dirty&&!HL.push){_hlSig='';return;}
+  const W=innerWidth,H=innerHeight,k=UIS.hud||1;
+  const sig=W+'|'+H+'|'+k+'|'+(f3on?1:0)+'|'+(tabon?1:0)+'|'+(toaston?tst.textContent:'')+'|'+(HL.push?1:0)+'|'+(typeof frameCount==='number'?(frameCount>>4):0);
+  if(sig===_hlSig)return;
+  _hlSig=sig;
   /* back to the CSS places (a fading toast keeps where it is) */
   for(const id of ['boss','mgbar','tablist']){const e=$(id);if(e){e.style.left='';e.style.maxWidth='';e.style.width='';}}
   if(dbg)dbg.style.maxHeight='';
   const log=$('chatlog');if(log)log.style.maxHeight='';
   for(const id of HL.hid){const e=$(id);if(e)e.style.visibility='';}
   HL.hid=[];
-  const W=innerWidth,H=innerHeight,k=UIS.hud||1;
   let f3=null;
   if(f3on){f3=hlF3(dbg,H,k);for(const id of ['boss','mgbar','tablist'])hlLane($(id),f3,W,k);}
   /* a pushed menu stays pushed while the same toast is on screen (fading out included) and the menu is open */

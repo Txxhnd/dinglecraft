@@ -164,7 +164,6 @@ function genChunkAether(cx,cz){
 }
 const ENT_STASH={};
 function stashEnts(){
-  hrClearCorpses();
   const out=[];
   for(const e of entities){
     if(e.dead)continue;

@@ -43,15 +43,13 @@ Every other mesh in `WPN3D` was modelled for DINGLECRAFT and is covered by LICEN
 | Component | Licence | How it is used |
 |---|---|---|
 | [three.js](https://threejs.org) r128 | MIT, copyright 2010-2021 three.js authors (full text: [`assets/vendor/three.LICENSE`](assets/vendor/three.LICENSE)) | bundled verbatim as `assets/vendor/three.r128.min.js` (byte-identical to the official r128 `three.min.js`, its MIT header kept) and inlined into the built html, with the full licence text in a comment just before it, so the game needs no internet |
-| three.js ACES filmic tone-mapping formula | MIT (three.js) | re-implemented in the Hyperreal composite pass (`src/texpacks/tB_post.js`) |
 
 The game itself has no npm dependencies.
 
 ## Everything else
 
-Original to DINGLECRAFT and covered by [LICENSE](LICENSE): the code, the OG art (drawn in code at runtime), every sound
-and piece of music (synthesised in code), the title logo, and the Hyperreal textures (generated with AI image models for
-this project and edited locally; see LICENSE for what that means). No fonts are shipped: the game uses the fonts already
+Original to DINGLECRAFT and covered by [LICENSE](LICENSE): the code, the procedural art (drawn in code at runtime), every sound
+and piece of music (synthesised in code), the title logo, and the sculpted Blender 3D models. No fonts are shipped: the game uses the fonts already
 on your computer.
 
 DINGLECRAFT is an independent fan-made game, inspired by Minecraft. It is not an official Minecraft product and is not

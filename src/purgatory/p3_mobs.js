@@ -42,14 +42,14 @@ function pmBlackout(){return pmCue()==='blackout';}
 function pmNm(e){return PM_NAMES[e.mt]||mobNameOf(e.mt);}
 function pmLog(e,k){if(!PMS.logOn)return;PMS.log.push({id:e.pid,mt:e.mt,k,t:+MP.clock.toFixed(3),f:frameCount});if(PMS.log.length>600)PMS.log.splice(0,200);}
 function pmInit(e){e.pi=1;const ud=(e.mesh&&e.mesh.userData)||{};e.pr=ud.pr||null;
-  if(ud.pmats&&ud.pmats.length&&!e.hrM){e.pmats=ud.pmats;e.pdisp=1;}
-  e.pid=++PMS.seq;e.seed=(e.pid*2.399)%6.283;e.hrS=e.hrS||{};e.pt0=MP.clock;if(e.pr&&e.pr.googly)e.googly=1;e.plock=e.plock||0;}
+  if(ud.pmats&&ud.pmats.length){e.pmats=ud.pmats;e.pdisp=1;}
+  e.pid=++PMS.seq;e.seed=(e.pid*2.399)%6.283;e.rigS=e.rigS||{};e.pt0=MP.clock;if(e.pr&&e.pr.googly)e.googly=1;e.plock=e.plock||0;}
 /* every P3 brain starts here: init, the shared flight step, pins, poses */
-function pmPre(e,dt){if(!e.pi)pmInit(e);if(PMS.flF!==frameCount)pmFlightStep(dt);e.hrS.fired=false;
+function pmPre(e,dt){if(!e.pi)pmInit(e);if(PMS.flF!==frameCount)pmFlightStep(dt);e.rigS.fired=false;
   if(e.ppin>0)e.ppin-=dt;
   /* P2's Pig Mitt: a caught hen or pig hangs in Dan's mitt (P2 moves it), a thrown one flies ballistic until it lands */
-  if(e.pheld){e.vx=e.vy=e.vz=0;if(e.mesh)e.mesh.position.set(e.x,e.y,e.z);if(e.pr)pmJaw(e.pr,0.5+0.5*Math.abs(Math.sin(MP.clock*20)),dt);e.hrS.held=1;return true;}
-  e.hrS.held=0;
+  if(e.pheld){e.vx=e.vy=e.vz=0;if(e.mesh)e.mesh.position.set(e.x,e.y,e.z);if(e.pr)pmJaw(e.pr,0.5+0.5*Math.abs(Math.sin(MP.clock*20)),dt);e.rigS.held=1;return true;}
+  e.rigS.held=0;
   if(e.pthrown){e.pthrT=(e.pthrT||0)+dt;e.vy-=GRAV*dt;if(e.vy<-40)e.vy=-40;const w=moveBody(e,e.vx*dt,e.vy*dt,e.vz*dt,false);if(e.mesh)e.mesh.position.set(e.x,e.y,e.z);
     if(!((e.onGround||w)&&e.pthrT>0.15))return true;e.pthrown=null;e.pthrT=0;e.vx*=0.2;e.vz*=0.2;}
   return e.pose?pmPoseTick(e,dt):false;}
@@ -61,7 +61,7 @@ function pmFoe(e,range,opt){opt=opt||{};if(e.pblind>MP.clock)return null;     /*
     range=Math.min(range,8);}
   return purgFoe(e,range,opt);}
 function pmTele(e,dur,tgt){e.plock=dur;e.ptgt=tgt||null;e.ptel=MP.clock;pmLog(e,'lock');}
-function pmStrike(e,t,dmg,how,opt){if(!t)return false;opt=opt||{};e.phit=MP.clock;pmLog(e,'hit');e.hrS.fired=true;
+function pmStrike(e,t,dmg,how,opt){if(!t)return false;opt=opt||{};e.phit=MP.clock;pmLog(e,'hit');e.rigS.fired=true;
   return purgHit(t,dmg,opt.who||pmNm(e),how,Object.assign({src:{x:e.x,z:e.z}},opt));}
 function pmTurn(e,dx,dz,dt,rate){if(Math.abs(dx)+Math.abs(dz)<1e-6)return;const w=Math.atan2(dx,dz);e.yaw+=(((w-e.yaw+Math.PI*3)%(Math.PI*2))-Math.PI)*Math.min(1,dt*(rate||8));}
 /* ground movement: the generic brain's lerp, gravity and 1-block hop */
@@ -74,16 +74,16 @@ function pmWalk(e,dt,mx,mz,spd,o){o=o||{};if(e.ppin>0){mx=mz=0;}
 /* kinematic steer (puppets on arms, flights): straight at (tx,ty,tz) at most spd m/s, collisions kept */
 function pmSteer(e,dt,tx,ty,tz,spd){const dx=tx-e.x,dy=ty-e.y,dz=tz-e.z,d=Math.hypot(dx,dy,dz);if(d<1e-3){e.vx=e.vy=e.vz=0;return;}
   const s=Math.min(spd,d/Math.max(dt,1e-3));e.vx=dx/d*s;e.vy=dy/d*s;e.vz=dz/d*s;moveBody(e,e.vx*dt,e.vy*dt,e.vz*dt,false);}
-/* visuals + the Hyperreal s-fields (hrPgTick copies e.hrS into the model each frame) */
+/* visuals + rig animation state */
 function pmPost(e,dt,o){o=o||{};if(e.dead)return;e.mesh.position.set(e.x,e.y,e.z);e.mesh.rotation.y=e.yaw;
   const pr=e.pr,sp=Math.hypot(e.vx,e.vz);
   if(pr){const L=o.look;pmEyes(e,pr,L?L[0]:null,L?L[1]:null,L?L[2]:null,!!o.lock,dt);pmJaw(pr,o.jaw!=null?o.jaw:0.08,dt);
     if(o.legs!==false)pmAnimLegs(e,dt,o.legSp!=null?o.legSp:Math.min(1.4,sp/Math.max(0.5,(MOBT[e.mt].spd||1)*2.2)));
     if(pr.bob&&pr.root&&!o.noBob)pr.root.position.y=Math.max(e.onGround?0:-0.05,Math.sin((MP.clock+e.seed)*3.1)*0.05)+(o.bobY||0);}
-  const s=e.hrS;s.speed=Math.min(1.3,sp/Math.max(0.5,(MOBT[e.mt].spd||1)*2.2));s.hurt=e.hurtT/0.5;s.attack=e.plock>0?1-e.plock/Math.max(0.3,e.plockD||0.6):(s.attack||0)*0.85;
+  const s=e.rigS;s.speed=Math.min(1.3,sp/Math.max(0.5,(MOBT[e.mt].spd||1)*2.2));s.hurt=e.hurtT/0.5;s.attack=e.plock>0?1-e.plock/Math.max(0.3,e.plockD||0.6):(s.attack||0)*0.85;
   if(o.look){const dx=o.look[0]-e.x,dz=o.look[2]-e.z;s.near=Math.hypot(dx,dz);s.yaw=clamp(((Math.atan2(dx,dz)-e.yaw+Math.PI*3)%(Math.PI*2))-Math.PI,-1.1,1.1);}
   else{s.yaw=(s.yaw||0)*0.9;}
-  if(o.hr)Object.assign(s,o.hr);}
+  if(o.rig)Object.assign(s,o.rig);}
 /* hurt flash for custom brains (updateMob clears it at hurtT<0.2; nothing else to do) */
 
 /* a wandering passive (hen, Chorus Pig, a calm Lab Rat) never strolls into a headliner's arena */
@@ -125,21 +125,21 @@ function pmHitY(e){if(!P)return e.y+e.h*0.6;const E=eyePos(),L=lookDir();
 /* tethered puppets: the Blank and the Comic live on an arm out of an Arm Hole (e.hole = the block cell, e.reach)             */
 /* ===================================================================== */
 function pmTetherBase(e){const H=e.hole;return [H.x+0.5,H.y+1,H.z+0.5];}
-/* the Blank family's felt colour (0xRRGGBB) and googly flag for P7's model (the OG rig picks them at mesh time) */
-function pmFeltHr(e){if(e.pcolI==null){const c=e.pr&&e.pr.col||PM_FELT[(e.pid||0)%4];e.pcolI=parseInt(String(c).slice(1),16)||0x4ca82b;
+/* the Blank family's felt colour (0xRRGGBB) and googly flag */
+function pmFeltState(e){if(e.pcolI==null){const c=e.pr&&e.pr.col||PM_FELT[(e.pid||0)%4];e.pcolI=parseInt(String(c).slice(1),16)||0x4ca82b;
     if(!e.pr)e.googly=e.googly||(((e.pid||0)*37+11)%10<3?1:0);}return {col:e.pcolI,googly:e.googly?1:0};}
 /* move the puppet toward (tx,ty,tz), clamped to its reach (+slack while lunging), and pose its arm */
 function pmTetherMove(e,dt,tx,ty,tz,spd,rigid){const A=pmTetherBase(e),R=(e.reach||6)+(e.lungeT>0?0.7:0);
   let dx=tx-A[0],dz=tz-A[2];const d=Math.hypot(dx,dz);if(d>R){tx=A[0]+dx/d*R;tz=A[2]+dz/d*R;}
   ty=clamp(ty,A[1]+0.4,A[1]+2.6);pmSteer(e,dt,tx,ty,tz,spd);
   const hx=e.x-A[0],hz=e.z-A[2],hd=Math.hypot(hx,hz);if(hd>R+0.2){e.x=A[0]+hx/hd*R;e.z=A[2]+hz/hd*R;}
-  const G=pmArmFor(e);if(e.hrM){G.visible=false;}else if(G&&G.userData.parts&&e.pwd==null)pmArmPose(G.userData.parts,A[0],A[1]-0.02,A[2],e.x,e.y+0.25,e.z,rigid);
+  const G=pmArmFor(e);if(G&&G.userData.parts&&e.pwd==null)pmArmPose(G.userData.parts,A[0],A[1]-0.02,A[2],e.x,e.y+0.25,e.z,rigid);
   e.parm={hx:A[0],hy:A[1],hz:A[2],bx:e.x,by:e.y,bz:e.z,reach:e.reach||6,strain:rigid?1:0};}
 /* withdraw: the arm slides down its hole carrying the puppet (Arm Hole broken); the kill lands when it is under */
 function pmWithdraw(e,who){if(e.pwd!=null||e.dead)return;e.pwd=0.7;e.pwdKill=()=>{purgHit(e,9999,who||null,'armhole',{force:1});};
   mwS('pg_squeak',e.x,e.y,e.z);}
 function pmTetherWithdrawTick(e,dt){e.y-=dt*4.6;e.mesh.position.set(e.x,e.y,e.z);if(e.pr)pmJaw(e.pr,0.5+0.5*Math.abs(Math.sin(MP.clock*16)),dt);
-  e.hrS.withdraw=clamp(1-(e.pwd||0)/0.7,0,1);e.hrS.flap=1;}
+  e.rigS.withdraw=clamp(1-(e.pwd||0)/0.7,0,1);e.rigS.flap=1;}
 /* a puppet spawned without a hole (spawnMob from anywhere) wears an arm straight out of the floor under it */
 function pmVirtHole(e){if(!e.hole){const y=pmSurfY(e.x,e.z);e.hole={x:Math.floor(e.x),y:Math.min(Math.floor(e.y)-1,y),z:Math.floor(e.z),id:'v'+e.pid,virt:1};e.reach=e.reach||(e.mt==='pgcomic'?5:6);}}
 PREG.brain.pgwhat=function(e,dt,T){if(pmPre(e,dt))return;pmVirtHole(e);
@@ -159,7 +159,7 @@ PREG.brain.pgwhat=function(e,dt,T){if(pmPre(e,dt))return;pmVirtHole(e);
   if(e.lungeT>0){e.lungeT-=dt;const L=e.lungeT>0.12?1.1:0.4;tx+=e.lungeDir[0]*L;tz+=e.lungeDir[1]*L;spd=14;e.strain=1;}
   pmTetherMove(e,dt,tx,ty,tz,spd,e.strain>0);
   if(look)pmTurn(e,look[0]-e.x,look[2]-e.z,dt,10);else pmTurn(e,e.vx,e.vz,dt,3);
-  pmPost(e,dt,{look,lock,jaw,hr:Object.assign({strain:e.strain,lunge:e.lungeT>0?1:0,flap:jaw,limp:0,possessed:0,withdraw:0,hole:e.hrM?A:undefined},pmFeltHr(e))});};
+  pmPost(e,dt,{look,lock,jaw,rig:Object.assign({strain:e.strain,lunge:e.lungeT>0?1:0,flap:jaw,limp:0,possessed:0,withdraw:0},pmFeltState(e))});};
 /* the Comic: grabs your wrist, does his whole routine at you, a beat of stillness, then the balcony's barrage lands on both */
 PREG.brain.pgcomic=function(e,dt,T){if(pmPre(e,dt))return;pmVirtHole(e);
   const g=e.grab;
@@ -187,14 +187,14 @@ PREG.brain.pgcomic=function(e,dt,T){if(pmPre(e,dt))return;pmVirtHole(e);
   if(e.lungeT>0){e.lungeT-=dt;tx+=e.lungeDir[0];tz+=e.lungeDir[1];}
   pmTetherMove(e,dt,tx,ty,tz,e.lungeT>0?12:4,!!e.grab||e.lungeT>0);
   if(look)pmTurn(e,look[0]-e.x,look[2]-e.z,dt,10);
-  pmPost(e,dt,{look,lock,jaw,bobY,hr:{routine:g&&g.t<5?1:0,grab:g?1:0,still:g&&g.t>=5&&g.t<6?1:0,louder:e.louder?1:0,withdraw:0,hole:e.hrM?A:undefined}});};
+  pmPost(e,dt,{look,lock,jaw,bobY,rig:{routine:g&&g.t<5?1:0,grab:g?1:0,still:g&&g.t>=5&&g.t<6?1:0,louder:e.louder?1:0,withdraw:0}});};
 function pmFozRelease(e){const g=e.grab;if(!g)return;e.grab=null;e.cd=MP.clock+90;if(g.who&&g.who.A&&g.who.A.pgrab&&g.who.A.pgrab.by==='the Comic')g.who.A.pgrab=null;}
 PM_HURT.pgcomic=(e,dmg)=>{if(e.grab&&e.grab.t<5){e.louder=1;e.grab.t=Math.max(e.grab.t,3.4);mwS('pg_honk',e.x,e.y,e.z);}return dmg;};
 
 /* ===================================================================== */
 /* Hollows, the Hands and Possessed Hollows                                                                                  */
 /* ===================================================================== */
-PREG.brain.pghollow=function(e,dt,T){if(pmPre(e,dt))return;pmWalk(e,dt,0,0,0,{hop:false});pmPost(e,dt,{legs:false,noBob:1,hr:Object.assign({limp:1,possessed:0},pmFeltHr(e))});};
+PREG.brain.pghollow=function(e,dt,T){if(pmPre(e,dt))return;pmWalk(e,dt,0,0,0,{hop:false});pmPost(e,dt,{legs:false,noBob:1,rig:Object.assign({limp:1,possessed:0},pmFeltState(e))});};
 function pmUnder(x,y,z){return y<pmSurfY(x,z)-3;}
 function pmHandsBelow(t){let n=0;for(const m of entities)if(!m.dead&&m.t==='mob'&&m.mt==='pghand'&&pmUnder(m.x,m.y,m.z)&&Math.hypot(m.x-t.x,m.z-t.z)<40)n++;return n;}
 /* the face wrap: the screen becomes the inside of a puppet; 1 a second until 3 attack presses or an ally's hit */
@@ -216,25 +216,28 @@ function pmWrapTick(dt){const W=PMS.wrap;if(!W)return;const e=W.e;
 PM_HURT.pghand=(e,dmg,by,how,st)=>{if(e.pwrap&&PMS.wrap&&PMS.wrap.e===e){if(by==='Dan')return -1;pmWrapEnd(true);return dmg;}
   if(e.wrapA&&by===e.wrapA.name){e.wrapA=null;e.st='seek';}return dmg;};
 PREG.brain.pghand=function(e,dt,T){if(pmPre(e,dt))return;const doc=pmDocile(),blk=pmBlackout(),und=pmUnder(e.x,e.y,e.z);
+  if(e.hol&&(doc||!blk||e.hol.dead||e.hol.pclaim!==e)){
+    if(e.hol.pclaim===e)e.hol.pclaim=null;
+    e.hol=null;
+  }
   if(e.pwrap){e.mesh.position.set(e.x,e.y,e.z);e.mesh.rotation.y=e.yaw;if(e.pr&&e.pr.fingers)for(const f of e.pr.fingers)f.a.rotation.x=0.9+Math.sin(MP.clock*20+f.ph)*0.2;
-    e.hrS.grip=1;e.hrS.wrap=1;return;}
+    e.rigS.grip=1;e.rigS.wrap=1;return;}
   if(e.st==='flee'||(!blk&&!und&&!(e.ptgtHold>MP.clock))){if(e.st!=='flee'){e.st='flee';e.fleeT=1.0;}           /* SHOW: surface Hands go back down a hole */
     e.fleeT-=dt;e.y-=dt*2.2;e.mesh.position.set(e.x,e.y,e.z);if(e.fleeT<=0)removeEnt(e);return;}
   if(e.wrapA){const a=e.wrapA,b=a&&a.e;if(!a||a.dead||!b||!a.online||MP.clock>e.wrapEnd){e.wrapA=null;e.st='seek';e.atkT=2;}
     else{e.x=b.x;e.z=b.z;e.y=b.y+1.25;e.wrapAcc=(e.wrapAcc||0)+dt;if(e.wrapAcc>=1){e.wrapAcc-=1;purgHit(b,1,'The Hands','hand',{});}
-      e.mesh.position.set(e.x,e.y,e.z);e.hrS.wrap=1;e.hrS.grip=1;return;}}
+      e.mesh.position.set(e.x,e.y,e.z);e.rigS.wrap=1;e.rigS.grip=1;return;}}
   let mx=0,mz=0,spd=T.spd*2.2,look=null,lock=false;
   if(e.st==='leap'){e.leapT-=dt;e.vy-=GRAV*dt;moveBody(e,e.vx*dt,e.vy*dt,e.vz*dt,false);const t=e.ptgt;
     if(t&&!t.dead&&Math.hypot(t.x-e.x,t.z-e.z)<0.95&&e.y>t.y-0.4&&e.y<t.y+1.9){
       if(t===P&&!PMS.wrap){pmWrapStart(e);e.st='wrap';}
       else if(t.A){e.wrapA=t.A;e.wrapEnd=MP.clock+3;e.st='wrap';pmStrike(e,t,1,'hand');}}
     else if((e.onGround&&e.leapT<0.35)||e.leapT<-0.6){e.st='seek';e.atkT=1.4;}
-    pmPost(e,dt,{look:t?[t.x,t.y+1.5,t.z]:null,legs:false,hr:{reach:1,grip:0.6,leap:1,crouch:0,wrap:0,scale:1}});pmHandFingers(e,dt,0.2);return;}
+    pmPost(e,dt,{look:t?[t.x,t.y+1.5,t.z]:null,legs:false,rig:{reach:1,grip:0.6,leap:1,crouch:0,wrap:0,scale:1}});pmHandFingers(e,dt,0.2);return;}
   if(!doc){
     /* (a) BLACKOUT: a Hollow within 16 m gets worn */
-    if(blk&&!e.ptgt){let h=null,hd=16;for(const m of entities)if(!m.dead&&m.mt==='pghollow'&&!m.pclaim){const d=Math.hypot(m.x-e.x,m.z-e.z);if(d<hd){hd=d;h=m;}}
+    if(blk&&!e.ptgt&&!e.hol){let h=null,hd=16;for(const m of entities)if(!m.dead&&m.mt==='pghollow'&&!m.pclaim){const d=Math.hypot(m.x-e.x,m.z-e.z);if(d<hd){hd=d;h=m;}}
       if(h){e.hol=h;h.pclaim=e;}}
-    if(e.hol&&(e.hol.dead||!blk)){if(e.hol.pclaim===e)e.hol.pclaim=null;e.hol=null;}
     if(e.hol){const h=e.hol,dx=h.x-e.x,dz=h.z-e.z,d=Math.hypot(dx,dz)||1;mx=dx/d;mz=dz/d;look=[h.x,h.y,h.z];
       if(d<0.9){pmPossess(e,h);return;}}
     else{let t=e.ptgt&&!e.ptgt.dead&&e.ptgtHold>MP.clock?e.ptgt:pmFoe(e,16);
@@ -247,7 +250,7 @@ PREG.brain.pghand=function(e,dt,T){if(pmPre(e,dt))return;const doc=pmDocile(),bl
         else{mx=dx/d;mz=dz/d;}}}}
   pmWalk(e,dt,mx,mz,spd,{hopV:7.2});
   if(look)pmTurn(e,look[0]-e.x,look[2]-e.z,dt,10);else pmTurn(e,e.vx,e.vz,dt,8);
-  pmPost(e,dt,{look,lock,legs:false,hr:{reach:lock?0.3:0,grip:lock?0.8:0,crouch:lock?1:0,leap:0,wrap:0,scale:1}});pmHandFingers(e,dt,Math.hypot(e.vx,e.vz)/4,lock);};
+  pmPost(e,dt,{look,lock,legs:false,rig:{reach:lock?0.3:0,grip:lock?0.8:0,crouch:lock?1:0,leap:0,wrap:0,scale:1}});pmHandFingers(e,dt,Math.hypot(e.vx,e.vz)/4,lock);};
 function pmHandFingers(e,dt,sp,crouch){const pr=e.pr;if(!pr||!pr.fingers)return;e.anim=(e.anim||0)+dt*(2+sp*12);
   for(const f of pr.fingers){f.a.rotation.x=(crouch?0.75:0.35)+Math.sin(e.anim+f.ph)*0.35*Math.min(1,sp);f.b.rotation.x=(crouch?-0.9:-0.35)-Math.sin(e.anim+f.ph)*0.2*Math.min(1,sp);}
   if(pr.palm)pr.palm.position.y=crouch?0.3:0.42;}
@@ -271,7 +274,7 @@ PREG.brain.pgposs=function(e,dt,T){if(pmPre(e,dt))return;
     else{mx=dx/d;mz=dz/d;}}
   pmWalk(e,dt,mx,mz,T.spd*2.2*1.25);if(look)pmTurn(e,look[0]-e.x,look[2]-e.z,dt,9);
   if(e.pr&&e.pr.lump){e.pr.lump.position.x=Math.sin(MP.clock*5+e.seed)*0.1;e.pr.lump.position.y=0.3+Math.sin(MP.clock*7)*0.08;}
-  pmPost(e,dt,{look,lock,jaw,hr:Object.assign({possessed:1,strain:0,flap:jaw,limp:0},pmFeltHr(e))});};
+  pmPost(e,dt,{look,lock,jaw,rig:Object.assign({possessed:1,strain:0,flap:jaw,limp:0},pmFeltState(e))});};
 /* collapse where it stands: loot (a Possessed Hollow) or nothing (Felt Dan walks again next BLACKOUT) */
 function pmCollapse(e,loot){if(e.dead)return;burstParticles(e.x,e.y+0.4,e.z,B.PG_FLEECE,10,0.6);mwS('pg_squeak',e.x,e.y,e.z);
   if(loot){const h=HIT_BY,w=HIT_HOW;HIT_BY=null;HIT_HOW='collapse';try{e.hurtT=0;e.pfloor=null;pmHurtMob0(e,99999,0,0);}finally{HIT_BY=h;HIT_HOW=w;}}
@@ -330,7 +333,7 @@ PREG.brain.pgpig=function(e,dt,T){if(pmPre(e,dt))return;let mx=0,mz=0,spd=T.spd*
     else{e.tT=(e.tT||0)-dt;if(e.tT<=0){e.tT=2+((e.pid*7+frameCount)%30)*0.1;e.wdir=e.seed+MP.clock;e.wander=!e.wander;}if(e.wander){mx=Math.sin(e.wdir);mz=Math.cos(e.wdir);spd*=0.5;if(pmArenaAhead(e,mx,mz)){e.wdir+=Math.PI;mx=-mx;mz=-mz;}}}}
   pmWalk(e,dt,mx,mz,spd);if(mx||mz)pmTurn(e,mx,mz,dt,6);
   if(e.posing&&e.pr&&e.pr.head){e.pr.head.rotation.x=-0.4;e.yaw+=dt*0.6;}else if(e.pr&&e.pr.head)e.pr.head.rotation.x=e.admire?-0.15:0;
-  pmPost(e,dt,{look:e.admire&&P?[P.x,P.y+1,P.z]:null,hr:{roll:0,squeal:e.mode==='flee'?1:0,dazed:0}});};
+  pmPost(e,dt,{look:e.admire&&P?[P.x,P.y+1,P.z]:null,rig:{roll:0,squeal:e.mode==='flee'?1:0,dazed:0}});};
 /* a Dressing Mirror block within 3 in front, or a raised Vanity Mirror (Dan holding it up) within 3 */
 function pmMirrorAhead(e,fx,fz){for(let k=1;k<=3;k++)for(let h=0;h<=1;h++){const id=getBlock(Math.floor(e.x+fx*k),Math.floor(e.y+0.3+h),Math.floor(e.z+fz*k));if(id===B.PG_MIRROR)return 1;}
   if(P&&!P.dead){const st=heldStack();if(st&&st.id===IT.PG_VMIRROR&&(MB.r||(typeof MPF!=='undefined'&&MPF.vmirror))){const dx=P.x-e.x,dz=P.z-e.z,d=Math.hypot(dx,dz);if(d<3.2&&(dx*fx+dz*fz)/(d||1)>0.2){e.yaw=Math.atan2(dx,dz);return 2;}}}
@@ -349,7 +352,7 @@ PREG.brain.pgfrog=function(e,dt,T){if(pmPre(e,dt))return;const doc=pmDocile();le
   e.vy-=GRAV*dt;moveBody(e,e.vx*dt,e.vy*dt,e.vz*dt,false);
   if(look&&!e.carry)pmTurn(e,look[0]-e.x,look[2]-e.z,dt,8);
   if(pr&&pr.tongueG){if(e.tongueT>0){e.tongueT-=dt;const k=Math.sin(Math.min(1,(0.35-e.tongueT)/0.35)*Math.PI);pr.tongueG.visible=true;pr.tongueG.scale.z=Math.max(0.01,k*4);}else pr.tongueG.visible=false;}
-  pmPost(e,dt,{look,lock,legs:false,jaw:e.tongueT>0?1:0,hr:{tongue:e.tongueT>0?1:0,aim:e.tongueT>0&&P?[P.x,P.y+1,P.z]:undefined,carry:e.carry?1:0,hop:e.onGround?0:1,pinned:e.ppin>0?1:0}});};
+  pmPost(e,dt,{look,lock,legs:false,jaw:e.tongueT>0?1:0,rig:{tongue:e.tongueT>0?1:0,aim:e.tongueT>0&&P?[P.x,P.y+1,P.z]:undefined,carry:e.carry?1:0,hop:e.onGround?0:1,pinned:e.ppin>0?1:0}});};
 /* the tongue takes the stack in your selected slot if it is a material, food or ammo (never a tool, weapon, armour or the Programme) */
 function pmStealable(st){if(!st)return false;const d=DEFS[st.id];if(!d)return false;
   if(st.id===IT.PG_PROGRAMME||d.tool||d.armor||d.gun)return false;
@@ -388,7 +391,7 @@ function pmLewHand(e){return [e.x+Math.sin(e.yaw+0.6)*0.45,e.y+1.2,e.z+Math.cos(
 function pmLewThrow(e,t){const h=pmLewHand(e),dx=t.x-h[0],dz=t.z-h[2],d=Math.hypot(dx,dz)||1,s=13,side=((e.pid+(e.thrN=(e.thrN||0)+1))%2)?1:-1;
   const a0=Math.atan2(dx,dz)+side*0.45*(d/s),ty=(t.y+1.0-h[1])/(d/s);   /* the curve turns 0.9 rad/s: start half of it the other way */
   const f=puSpawn('fish',h[0],h[1],h[2],Math.sin(a0)*s,clamp(ty,-3,3),Math.cos(a0)*s,'the Pelican',{src:e,pelican:e,ph:'out',gone:0,hitOut:0,hitBack:0,g:0,ox:h[0],oz:h[2],side});
-  if(f){(e.fishes||(e.fishes=[])).push(f);e.thrownT=0.3;e.hrS.fired=true;pmLog(e,'hit');mwS('pg_swish',h[0],h[1],h[2]);}}
+  if(f){(e.fishes||(e.fishes=[])).push(f);e.thrownT=0.3;e.rigS.fired=true;pmLog(e,'hit');mwS('pg_swish',h[0],h[1],h[2]);}}
 /* steer each fish: 12 m out in a slight curve, then home on the Pelican's hand; a return that missed hits the Pelican (6, staggered 1 s) */
 function pmLewFish(e,dt){const L=e.fishes;if(!L||!L.length)return;
   for(let i=L.length-1;i>=0;i--){const f=L[i];if(f.dead){L.splice(i,1);continue;}
@@ -413,7 +416,7 @@ function pmChainPose(e,taut){const C=pmChainFor(e),S=e.stake;C.stake.position.se
   const ax=S[0],ay=S[1]+0.8,az=S[2],bx=e.x,by=e.y+1.25,bz=e.z,n=C.links.length,d=Math.hypot(bx-ax,bz-az),sag=taut?0:Math.max(0,(8-d)*0.18);
   let px=ax,py=ay,pz=az;for(let i=0;i<n;i++){const u=(i+1)/n,qx=ax+(bx-ax)*u,qz=az+(bz-az)*u,qy=ay+(by-ay)*u-Math.sin(u*Math.PI)*sag;
     pmSeg(C.links[i],px,py,pz,qx,qy,qz,0.08,0.12);C.links[i].visible=!e.free;px=qx;py=qy;pz=qz;}
-  C.G.visible=!e.hrM;}                                         /* Hyperreal draws the chain when it gets e.hrS.stake */
+  C.G.visible=true;}
 function pmAnimalProps(e){if(!e.pkit&&e.kit){e.pkit=pmProp('kit');e.pkit.position.set(e.kit[0],e.kit[1],e.kit[2]);pmAdd(e.pkit);PMS.ownP.add(e);}}
 function pmAnimalDrop(e){if(e.pchain){pmDel(e.pchain.G);e.pchain=null;}if(e.pkit){pmDel(e.pkit);e.pkit=null;}}
 PREG.brain.pgdrummer=function(e,dt,T){if(pmPre(e,dt))return;if(!e.stake)e.stake=[e.x,e.y,e.z];if(!e.kit)e.kit=[e.stake[0],e.stake[1],e.stake[2]+2.2];
@@ -423,7 +426,7 @@ PREG.brain.pgdrummer=function(e,dt,T){if(pmPre(e,dt))return;if(!e.stake)e.stake=
   if(st==='yanked'||st==='sleep'){e.stun-=dt;if(e.onGround&&st==='yanked'){e.vx*=Math.exp(-dt*6);e.vz*=Math.exp(-dt*6);}
     if(pr&&pr.root)pr.root.rotation.x=st==='yanked'?Math.min(1.5,(pr.root.rotation.x||0)+dt*9):-1.5;
     if(e.stun<=0){e.st=st==='sleep'?'return':'up';e.upT=0.6;e.free=0;if(pr&&pr.root)pr.root.rotation.x=0;}
-    e.vy-=GRAV*dt;moveBody(e,e.vx*dt,e.vy*dt,e.vz*dt,false);pmChainPose(e,false);pmPost(e,dt,{jaw:st==='sleep'?0:0.9,legs:false,hr:{yank:st==='yanked'?1:0,stun:st==='yanked'?1:0,sleep:st==='sleep'?1:0,drum:0,charge:0,berserk:0,stake:e.hrM?S:undefined}});return;}
+    e.vy-=GRAV*dt;moveBody(e,e.vx*dt,e.vy*dt,e.vz*dt,false);pmChainPose(e,false);pmPost(e,dt,{jaw:st==='sleep'?0:0.9,legs:false,rig:{yank:st==='yanked'?1:0,stun:st==='yanked'?1:0,sleep:st==='sleep'?1:0,drum:0,charge:0,berserk:0}});return;}
   if(st==='up'){e.upT-=dt;if(e.upT<=0)e.st='drum';}
   if(e.free>0){e.free-=dt;let t=doc?null:purgFoe(e,20);let tm=null,td=t?Math.hypot(t.x-e.x,t.z-e.z):20;
     for(const m of entities)if(m!==e&&!m.dead&&m.t==='mob'&&!m.bot&&MOBT[m.mt]&&!MOBT[m.mt].prop&&!MOBT[m.mt].npc){const d=Math.hypot(m.x-e.x,m.z-e.z);if(d<td){td=d;tm=m;}}
@@ -454,7 +457,7 @@ PREG.brain.pgdrummer=function(e,dt,T){if(pmPre(e,dt))return;if(!e.stake)e.stake=
   else if(pr&&pr.armL){pr.armL.rotation.x=e.st==='charge'?-1.4:0;pr.armR.rotation.x=e.st==='charge'?-1.4:0;}
   if(pr&&pr.sticks){pr.sticks[0].visible=pr.sticks[1].visible=drum;}
   pmWalk(e,dt,mx,mz,spd);if(look)pmTurn(e,look[0]-e.x,look[2]-e.z,dt,10);else if(mx||mz)pmTurn(e,mx,mz,dt,8);
-  pmChainPose(e,taut||sd>7.6);pmPost(e,dt,{look,lock,jaw:drum?0.3+0.3*Math.abs(Math.sin(MP.clock*11)):jaw,hr:{yank:0,stun:0,sleep:0,drum:drum?1:0,charge:e.st==='charge'?1:0,berserk:e.free>0?1:0,stake:e.hrM?S:undefined}});};
+  pmChainPose(e,taut||sd>7.6);pmPost(e,dt,{look,lock,jaw:drum?0.3+0.3*Math.abs(Math.sin(MP.clock*11)):jaw,rig:{yank:0,stun:0,sleep:0,drum:drum?1:0,charge:e.st==='charge'?1:0,berserk:e.free>0?1:0}});};
 PM_HURT.pgdrummer=(e,dmg)=>{if(e.st==='yanked')return dmg*1.5;if(e.st==='sleep')return dmg*2;return dmg;};
 function pmBandState(i){const s=PMS.band[i|0]||{};return {drum:!!s.drum,beat:!!s.beat,awake:s.awake!==false};}
 /* Wire Snips on the Drummer's stake (an attack press with snips held, looking at the stake within 2.6 m) frees him: berserk 30 s */
@@ -475,7 +478,15 @@ function pmRatSplit(e,by){const nx=PM_BKSPLIT[e.mt];if(!nx)return false;const g=
   if(pmRatCount()>=16)return false;
   if(MOBT[e.mt].drop&&Math.random()<0.5)mpDrop(x,y+0.5,z,{id:IT.PG_COPPER,count:1},(agByName(by)||by==='Dan')?by:null,0,2,0);
   e.pnodrop=1;removeEnt(e);burstParticles(x,y+0.6,z,B.PG_LINO,8,0.5);mwS('pg_alarm',x,y,z);
-  for(const s of [-1,1]){spawnMob(nx,x+s*0.3,y+0.05,z+s*0.1);const c=entities[entities.length-1];c.grp=g;c.vx=s*3;c.vy=4;c.hurtT=0.35;c.pangry=MP.clock+40;}
+  const child=MOBT[nx];
+  // Try both axes, then use the parent's footprint in a tight corner.
+  const [dx,dz]=[[.3,.1],[.1,.3],[child.hw,0],[0,child.hw]].find(([dx,dz])=>
+    !boxCollides(x-dx,y+.05,z-dz,child.hw,child.h)&&
+    !boxCollides(x+dx,y+.05,z+dz,child.hw,child.h))||[0,0];
+  for(const s of [-1,1]){
+    const c=pmSpawnAt(nx,x+s*dx,y+.05,z+s*dz,{grp:g});
+    c.vx=s*dx*10;c.vz=s*dz*10;c.vy=4;c.hurtT=.35;c.pangry=MP.clock+40;
+  }
   if(g!=null)PMS['bkg'+g]=MP.clock+40;return true;}
 PM_HURT.pgrat=(e,dmg,by,how)=>{if(how==='tesla'){pmRatPop(e);return -1;}if(pmRatSplit(e,by))return -1;return dmg;};
 PM_HURT.pgrat2=PM_HURT.pgrat;
@@ -493,7 +504,7 @@ function pmRatBrain(e,dt,T){if(pmPre(e,dt))return;const doc=pmDocile(),small=e.m
     if(((e.pid*31+frameCount)%400)===0)mwS('pg_alarm',e.x,e.y,e.z);}
   pmWalk(e,dt,mx,mz,spd);if(look)pmTurn(e,look[0]-e.x,look[2]-e.z,dt,9);else if(mx||mz)pmTurn(e,mx,mz,dt,7);
   const pr=e.pr;if(pr&&pr.armL){const up=small||lock?-2.6:0;pr.armL.rotation.x=up+(small?Math.sin(MP.clock*18)*0.3:0);pr.armR.rotation.x=up-(small?Math.sin(MP.clock*18)*0.3:0);}
-  pmPost(e,dt,{look,lock,hr:{split:0,burn:0,panic:small?1:0,squeak:((e.pid*31+frameCount)%400)<12?1:0,pinned:0,empty:0,zap:0}});}
+  pmPost(e,dt,{look,lock,rig:{split:0,burn:0,panic:small?1:0,squeak:((e.pid*31+frameCount)%400)<12?1:0,pinned:0,empty:0,zap:0}});}
 PREG.brain.pgrat=pmRatBrain;PREG.brain.pgrat2=pmRatBrain;PREG.brain.pgrat4=pmRatBrain;
 
 /* ===================================================================== */
@@ -501,7 +512,7 @@ PREG.brain.pgrat=pmRatBrain;PREG.brain.pgrat2=pmRatBrain;PREG.brain.pgrat4=pmRat
 /* ===================================================================== */
 PREG.brain.pgyeti=function(e,dt,T){if(pmPre(e,dt))return;const pr=e.pr,doc=pmDocile();let mx=0,mz=0,spd=2.0,look=null,lock=false,jaw=0.1;
   if(e.trip>0){e.trip-=dt;if(pr&&pr.root)pr.root.rotation.x=Math.min(1.5,(pr.root.rotation.x||0)+dt*8);pmWalk(e,dt,0,0,0,{hop:false});
-    if(e.trip<=0&&pr&&pr.root)pr.root.rotation.x=0;pmPost(e,dt,{legs:false,jaw:0.6,hr:{trip:1}});return;}
+    if(e.trip<=0&&pr&&pr.root)pr.root.rotation.x=0;pmPost(e,dt,{legs:false,jaw:0.6,rig:{trip:1}});return;}
   if(pr&&pr.root)pr.root.rotation.x=0;
   const hs=pmHn(),watch=hs&&hs.name==='bigpig'&&hs.live;
   if(watch){const r=pmRopeSpot(e);const dx=r[0]-e.x,dz=r[2]-e.z,d=Math.hypot(dx,dz);
@@ -517,7 +528,7 @@ PREG.brain.pgyeti=function(e,dt,T){if(pmPre(e,dt))return;const pr=e.pr,doc=pmDoc
   pmWalk(e,dt,mx,mz,spd,{hopV:8});if(look)pmTurn(e,look[0]-e.x,look[2]-e.z,dt,5);else if(mx||mz)pmTurn(e,mx,mz,dt,5);
   if(pr&&pr.armL){const up=lock?-2.9:Math.sin(e.anim||0)*0.3;pr.armL.rotation.x=up;pr.armR.rotation.x=lock?-2.9:-up;}
   if(e.sit&&pr&&pr.root){pr.root.position.y=-0.55;}else if(pr&&pr.root)pr.root.position.y=0;
-  pmPost(e,dt,{look,lock,jaw,legs:!e.sit,hr:{sit:e.sit?1:0,trip:0,grab:lock?1:0,throw:e.atkT>2.2?1:0}});};
+  pmPost(e,dt,{look,lock,jaw,legs:!e.sit,rig:{sit:e.sit?1:0,trip:0,grab:lock?1:0,throw:e.atkT>2.2?1:0}});};
 /* where the Yeti sits during the Pig's fight: beside the velvet rope at the staircase base, facing the stairs */
 function pmRopeSpot(e){const z=MPC.ARENA.bigpig.z0-4,x=MPC.ARENA.bigpig.x0-3-((e.pid%2)*2);const y=pmSurfY(x,z)+1;return [x+0.5,y,z+0.5];}
 function pmYetiThrow(e,t){const fx=Math.sin(e.yaw),fz=Math.cos(e.yaw);pmStrike(e,t,MOBT.pgyeti.dmg,'yeti',{force:1});
@@ -542,13 +553,13 @@ PREG.brain.pgdare=function(e,dt,T){if(pmPre(e,dt))return;const pr=e.pr,doc=pmDoc
       else{e.st='stuck';e.stuck=3;mpSay('THE DAREDEVIL','Nailed it!',2);mwS('pg_thump',e.x,e.y,e.z);pmLog(e,'stuck');
         for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){const by=getBlock(x+dx,y,z+dz);if(by===B.PG_SHEET)try{mwTearSheet(x+dx,y,z+dz,'the Daredevil');}catch(err){}}}
       e.vx=e.vz=0;}
-    e.mesh.position.set(e.x,e.y,e.z);e.mesh.rotation.y=e.yaw;e.hrS.launch=1;return;}
-  e.hrS.launch=0;
+    e.mesh.position.set(e.x,e.y,e.z);e.mesh.rotation.y=e.yaw;e.rigS.launch=1;return;}
+  e.rigS.launch=0;
   if(e.st==='stuck'){e.stuck-=dt;if(pr&&pr.root){pr.root.rotation.x=Math.PI;pr.root.position.y=1.7;}
     if(pr&&pr.legL){pr.legL.rotation.x=Math.sin(MP.clock*20)*0.8;pr.legR.rotation.x=-Math.sin(MP.clock*20)*0.8;}
     pmWalk(e,dt,0,0,0,{hop:false});if(e.stuck<=0){e.st='walk';if(pr&&pr.root){pr.root.rotation.x=0;pr.root.position.y=0;}}
-    e.mesh.position.set(e.x,e.y,e.z);e.hrS.stuck=1;return;}
-  e.hrS.stuck=0;
+    e.mesh.position.set(e.x,e.y,e.z);e.rigS.stuck=1;return;}
+  e.rigS.stuck=0;
   const t=doc?null:pmFoe(e,32);
   if(t){const dx=t.x-e.x,dz=t.z-e.z,d=Math.hypot(dx,dz)||1;look=[t.x,t.y+1.2,t.z];
     if(e.st==='setup'){lock=true;e.plock-=dt;mx=mz=0;const C=pmDareCannon(e),piv=C.userData.piv;C.position.set(e.x,e.y,e.z);C.rotation.y=Math.atan2(dx,dz);
@@ -563,7 +574,7 @@ PREG.brain.pgdare=function(e,dt,T){if(pmPre(e,dt))return;const pr=e.pr,doc=pmDoc
     else if(e.atkT<=0&&e.onGround){e.st='setup';e.atkT=4;e.plockD=1.5;pmTele(e,1.5,t);}}
   if(e.st!=='setup'&&e.pcan&&!e.stagger){pmDareDrop(e);}
   pmWalk(e,dt,mx,mz,spd);if(look)pmTurn(e,look[0]-e.x,look[2]-e.z,dt,8);else if(mx||mz)pmTurn(e,mx,mz,dt,6);
-  pmPost(e,dt,{look,lock,jaw:lock?0.2:0.1,hr:{climb:e.st==='setup'?1:0,launch:0,stuck:0}});};
+  pmPost(e,dt,{look,lock,jaw:lock?0.2:0.1,rig:{climb:e.st==='setup'?1:0,launch:0,stuck:0}});};
 PM_HURT.pgdare=(e,dmg)=>e.st==='stuck'?dmg*2:dmg;
 /* fired in from the nearest wing in an arc at `target` (the hen rule; the Frog's P2 cue) */
 function pmFireDare(target){if(DIM!=='puppet'||!target)return null;const side=target.x>=0?1:-1,wx=side*90,wz=clamp(target.z,MPC.WALK.z0+4,MPC.WALK.z1-4);

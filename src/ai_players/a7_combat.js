@@ -64,8 +64,7 @@ function agDie(a,by,how){
   else if(!GR.keepInv)for(let i=0;i<a.inv.length;i++){const st=a.inv[i];if(!st)continue;dropped+=st.count;
     spawnDrop(x,y+1,z,st,(Math.random()-0.5)*4,Math.random()*3+2,(Math.random()-0.5)*4);a.inv[i]=null;agLed(a,'used',st.id,st.count);}
   a.lastDeath={x:Math.round(x),y:Math.round(y),z:Math.round(z),t:AG_T,items:dropped};
-  if(a.e&&a.e.hrM&&hrCorpse(a.e,B.WOOL))a.e=null;
-  else{burstParticles(x,y+0.9,z,B.WOOL,10,0.6);agDropBody(a);}
+  burstParticles(x,y+0.9,z,B.WOOL,10,0.6);agDropBody(a);
   a.bjob=null;a.sk=null;a.q=[];a.rx=null;a.path=null;a.pf=null;a.typing=[];a.typingT=0;
   a.stats.d++;
   chatPush({k:'death',txt:agDeathMsg(a.name,by,how,how==='fall'||how==='lava'?recent:null)});
@@ -121,14 +120,16 @@ function mobBotTarget(e,T,pd){
   if(!AG_ACTIVE)return null;
   const range=typeof mobSenseCfg==='function'?mobSenseCfg(T).sight:(T.boss?26:(T.nuke?22:16));
   const pOK=P&&!P.dead&&(P.mode!=='c'||T.nuke);
+  const focus=e.mt==='zombie'||e.mt==='skel'?e.focus:null;
   let best=null,bd=range;
   for(const a of AGENTS){
     const b=a.e;if(!b||b.dead||a.dead||!a.online||a.dim!==DIM)continue;
     const d=Math.hypot(b.x-e.x,b.z-e.z);
-    if(d<bd){bd=d;best=b;}
+    const score=d-(focus===b?0.5:0);
+    if(d<range&&score<bd){bd=score;best=b;}
   }
   if(!best)return null;
-  if(pOK&&pd<=bd)return null;
+  if(pOK&&pd-(focus===P?0.5:0)<=bd)return null;
   return best;
 }
 function mobHitBot(b,e,T,dmg,dx,dz){

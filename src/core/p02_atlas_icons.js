@@ -1,7 +1,7 @@
 /* ===================================================================== */
 /* PART 2: TEXTURE ATLAS, ICONS                                          */
 /* ===================================================================== */
-const ATLAS=32, TPX=16, ATPX=ATLAS*TPX;
+const ATLAS=32, TPX=32, ATPX=ATLAS*TPX;
 const Tl={}, TILE_FNS=[]; let _tn=0;
 function tile(n,f){Tl[n]=_tn++;TILE_FNS.push([n,f]);}
 function hexRGB(h){const n=parseInt(h.slice(1),16);return[n>>16&255,n>>8&255,n&255];}
@@ -223,29 +223,35 @@ function buildAtlas(){
   atlasCanvas.width=ATPX;atlasCanvas.height=ATPX;
   const g=atlasCanvas.getContext('2d');
   g.imageSmoothingEnabled=false;
+  const tSc=TPX/16;
   for(const tf of TILE_FNS){const i=Tl[tf[0]];
     g.save();g.translate((i%ATLAS)*TPX,((i/ATLAS)|0)*TPX);
-    g.beginPath();g.rect(0,0,16,16);g.clip();
+    g.beginPath();g.rect(0,0,TPX,TPX);g.clip();
+    if(tSc!==1)g.scale(tSc,tSc);
     tf[1](g,mulberry32(((i*2654435761)^0x9e3779b9)>>>0));
     g.restore();}
-  const data=g.getImageData(0,0,ATPX,ATPX).data;
   for(const idS in DEFS){const id=+idS,d=DEFS[id];
     if(d.item||!d.tiles)continue;
     const t=d.tiles;
     d._t=(typeof t==='string')?{top:Tl[t],side:Tl[t],bot:Tl[t]}
       :{top:Tl[t.top],side:Tl[t.side],bot:Tl[t.bot]};
-    const ti=d._t.side,tx=(ti%ATLAS)*16,ty=((ti/ATLAS)|0)*16;
+  }
+  if(typeof voEnrichAtlas==='function')voEnrichAtlas(g);
+  const data=g.getImageData(0,0,ATPX,ATPX).data;
+  for(const idS in DEFS){const id=+idS,d=DEFS[id];
+    if(d.item||!d.tiles||!d._t)continue;
+    const ti=d._t.side,tx=(ti%ATLAS)*TPX,ty=((ti/ATLAS)|0)*TPX;
     let r=0,gg=0,b=0,n=0;
-    for(let y=0;y<16;y++)for(let x=0;x<16;x++){
+    for(let y=0;y<TPX;y++)for(let x=0;x<TPX;x++){
       const o=((ty+y)*ATPX+(tx+x))*4;
       if(data[o+3]>40){r+=data[o];gg+=data[o+1];b+=data[o+2];n++;}}
     AVGCOL[id]=n?[r/n|0,gg/n|0,b/n|0]:[128,128,128];
   }
-  if(typeof voEnrichAtlas==='function')voEnrichAtlas(g);
   atlasTex=new THREE.CanvasTexture(atlasCanvas);
   atlasTex.magFilter=THREE.NearestFilter;
   atlasTex.minFilter=THREE.NearestFilter;
   atlasTex.generateMipmaps=false;
+  if(typeof voBuildAtlasNormals==='function')voBuildAtlasNormals(atlasCanvas);
   TILE_FNS.length=0; /* release 226 tile-painter closures after atlas bake */
 }
 const _tileUV=[];
@@ -260,17 +266,17 @@ function tileUV(i){
 const ICONS={};
 let _ftC=null,_ftG=null;
 function drawIso(g,id,s){
-  if(!_ftC){_ftC=document.createElement('canvas');_ftC.width=_ftC.height=16;
+  if(!_ftC){_ftC=document.createElement('canvas');_ftC.width=_ftC.height=TPX;
     _ftG=_ftC.getContext('2d');_ftG.imageSmoothingEnabled=false;}
-  const d=DEFS[id],S=s*.47,k=S/16,cx=s/2,y0=s*.03;
+  const d=DEFS[id],S=s*.47,k=S/TPX,cx=s/2,y0=s*.03;
   function face(ti,dark,a,b,c2,d2,e,f){
-    _ftG.clearRect(0,0,16,16);
+    _ftG.clearRect(0,0,TPX,TPX);
     _ftG.globalCompositeOperation='source-over';
-    _ftG.drawImage(atlasCanvas,(ti%ATLAS)*16,((ti/ATLAS)|0)*16,16,16,0,0,16,16);
+    _ftG.drawImage(atlasCanvas,(ti%ATLAS)*TPX,((ti/ATLAS)|0)*TPX,TPX,TPX,0,0,TPX,TPX);
     if(dark>0){_ftG.globalCompositeOperation='source-atop';
-      _ftG.fillStyle='rgba(0,5,25,'+dark+')';_ftG.fillRect(0,0,16,16);
+      _ftG.fillStyle='rgba(0,5,25,'+dark+')';_ftG.fillRect(0,0,TPX,TPX);
       _ftG.globalCompositeOperation='source-over';}
-    g.setTransform(a,b,c2,d2,e,f);g.drawImage(_ftC,0,0,16,16,0,0,16,16);
+    g.setTransform(a,b,c2,d2,e,f);g.drawImage(_ftC,0,0,TPX,TPX,0,0,TPX,TPX);
     g.setTransform(1,0,0,1,0,0);
   }
   const lx=cx-S*.866,ly=y0+S*.5;
@@ -294,9 +300,9 @@ function getIcon(id){
     g.drawImage(_ipCv,0,0,16,16,4,4,40,40);
   }
   else if(d.item){const ti=Tl[d.icon];
-    g.drawImage(atlasCanvas,(ti%ATLAS)*16,((ti/ATLAS)|0)*16,16,16,4,4,40,40);}
+    g.drawImage(atlasCanvas,(ti%ATLAS)*TPX,((ti/ATLAS)|0)*TPX,TPX,TPX,4,4,40,40);}
   else if(d.cross){const ti=d._t.side;
-    g.drawImage(atlasCanvas,(ti%ATLAS)*16,((ti/ATLAS)|0)*16,16,16,4,4,40,40);}
+    g.drawImage(atlasCanvas,(ti%ATLAS)*TPX,((ti/ATLAS)|0)*TPX,TPX,TPX,4,4,40,40);}
   else drawIso(g,id,48);
   ICONS[id]=cv;return cv;
 }

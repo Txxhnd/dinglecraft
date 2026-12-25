@@ -15,8 +15,8 @@ function addWallTorch(b,x,y,z,d){
   const uvr=tileUV(d._t.side);
   const u0=uvr[0],v0=uvr[1],u1=uvr[2],v1=uvr[3];
   const nx=d.wt[0],nz=d.wt[1];
-  const cx=x+0.5-nx*0.30,cz=z+0.5-nz*0.30,sh=0.42,sy=0.62,by=0.14;
-  const qs=[[[-.34,-.34],[.34,.34]],[[.34,-.34],[-.34,.34]]];
+  const cx=x+0.5-nx*0.30,cz=z+0.5-nz*0.30,sh=0.378,sy=0.558,by=0.14;
+  const qs=[[[-.306,-.306],[.306,.306]],[[.306,-.306],[-.306,.306]]];
   for(const q of qs){
     const pts=[[q[0][0],0,q[0][1]],[q[1][0],0,q[1][1]],[q[1][0],1,q[1][1]],[q[0][0],1,q[0][1]]];
     const uvs=[[u0,v0],[u1,v0],[u1,v1],[u0,v1]];
@@ -38,9 +38,15 @@ function popTorch(x,y,z){
   burstParticles(x+0.5,y+0.4,z+0.5,B.TORCH,4,0.3);
 }
 function checkTorchPop(x,y,z){
-  const up=getBlock(x,y+1,z);
+  const up=getBlock(x,y+1,z),ud=DEFS[up];
   if(up===B.TORCH)popTorch(x,y+1,z);
-  else if(isDoorId(up)&&DEFS[up].door.half===0)popDoor(x,y+1,z);
+  else if(isDoorId(up)&&ud&&ud.door.half===0)popDoor(x,y+1,z);
+  else if(ud&&(ud.rail||ud.railup||(ud.cross&&!ud.light&&!ud.crm&&!ud.pg))){
+    setBlock(x,y+1,z,B.AIR);
+    const dropId=ud.drop!==undefined?ud.drop:up;
+    if(dropId)spawnDrop(x+0.5,y+1.3,z+0.5,{id:dropId,count:1},0,1.4,0);
+    burstParticles(x+0.5,y+1.35,z+0.5,up,4,0.3);
+  }
   const D4=[[1,0],[-1,0],[0,1],[0,-1]];
   for(const dd of D4){
     const id=getBlock(x+dd[0],y,z+dd[1]);

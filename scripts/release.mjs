@@ -60,7 +60,7 @@ fs.copyFileSync(built, playFile + '.tmp'); fs.renameSync(playFile + '.tmp', play
 console.log(`copied v${VER} to DINGLECRAFT.html (the download at the top of the repo)`);
 fs.rmSync(tmp, { recursive: true, force: true });
 
-shipped[VER] = { label: LABEL, bytes: info.html.bytes, md5: info.html.md5, date: new Date().toISOString().slice(0, 10), parts: info.parts, assets: info.assets };
+shipped[VER] = { label: LABEL, bytes: info.html.bytes, md5: info.html.md5, date: new Date().toISOString().slice(0, 10), parts: info.parts };
 shippedDoc.shipped = shipped;
 fs.writeFileSync(SHIPPED_FILE, JSON.stringify(shippedDoc, null, 2) + '\n');
 console.log(`recorded v${VER} (${LABEL}) in tests/fixtures/shipped.json: ${info.html.bytes} B md5 ${info.html.md5} (frozen from now on)`);

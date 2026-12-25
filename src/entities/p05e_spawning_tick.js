@@ -67,12 +67,14 @@ function mobsTick(dt){
   }
 }
 const AETHER_VOID_DESPAWN={mob:1,car:1,skate:1,cart:1,boat:1,plane:1,drop:1};
+let _mobLodSeq=1;
 function updateEntities(dt){
-  if(TP.hr)hrEntFrame(dt);
-  const farD2=(typeof GFX!=='undefined'&&GFX.preset==='laptop')?2304:3136;
-  let _mi=0;
+  const eco=typeof GFX!=='undefined'&&(GFX.preset==='laptop'||GFX.preset==='fast');
+  const ls=typeof lodScale==='function'?lodScale():1.0;
+  const nearD=(eco?20:24)*ls,farD=(eco?56:68)*ls,nearD2=nearD*nearD,maxInt=eco?0.095:0.075;
+  const camX=(typeof camera!=='undefined'&&camera&&camera.position)?camera.position.x:(P?P.x:0);
+  const camZ=(typeof camera!=='undefined'&&camera&&camera.position)?camera.position.z:(P?P.z:0);
   for(const e of entities){
-    _mi++;
     if(e.dead)continue;
     /* the aether has no floor: things that tumble into the void are lost to it,
        not left standing on the invisible bottom of the world */
@@ -115,17 +117,15 @@ function updateEntities(dt){
       if(e.bot)agBodyTick(e,dt);
       else{
         const mt=MOBT[e.mt];
-        if(mt&&!mt.boss&&!mt.pmob&&!mt.pnc){
-          const dx=e.x-P.x,dz=e.z-P.z,d2=dx*dx+dz*dz;
-          if(d2>farD2){
+        if(mt&&!mt.boss&&!mt.pmob&&!mt.pnc&&!e.showcase){
+          const dx=e.x-camX,dz=e.z-camZ,d2=dx*dx+dz*dz;
+          const hot=(e.hurtT>0)||(e.fuse>0)||(e.atkT>0);
+          if(!hot&&d2>nearD2){
+            const t=clamp((Math.sqrt(d2)-nearD)/(farD-nearD),0,1);
+            const interval=(t*t*(3-2*t))*maxInt;
             e._dtAcc=(e._dtAcc||0)+dt;
-            if(((frameCount+_mi)&3)!==0)continue;
+            if(e._dtAcc<interval)continue;
             const adt=Math.min(e._dtAcc,0.2);e._dtAcc=0;
-            updateMob(e,adt);
-          }else if(d2>1024){
-            e._dtAcc=(e._dtAcc||0)+dt;
-            if(((frameCount+_mi)&1)!==0)continue;
-            const adt=Math.min(e._dtAcc,0.1);e._dtAcc=0;
             updateMob(e,adt);
           }else{
             if(e._dtAcc){const adt=Math.min(dt+e._dtAcc,0.1);e._dtAcc=0;updateMob(e,adt);}
@@ -135,7 +135,6 @@ function updateEntities(dt){
       }
     }
   }
-  if(HRE.corpses.length)hrTickCorpses(dt);
   pruneEnts();
 }
 

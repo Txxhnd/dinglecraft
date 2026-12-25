@@ -170,8 +170,5 @@ purgatory/p4_bigpig.js
 purgatory/p4_strike.js
 purgatory/p5_bots.js
 
-# PART 54: OG only (Hyperreal removed)
-boot/og_only.js
-
 # export branch + boot
 boot/export_boot.js

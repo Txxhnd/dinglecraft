@@ -11,7 +11,6 @@ New here? Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) first, then come bac
 ## Setup
 
 - Node.js 20 or newer (22 recommended, see `.nvmrc`). No `npm install` is needed for the game, the build or the tests.
-- Python 3 only if you repack the Hyperreal art ([docs/ASSETS.md](docs/ASSETS.md)).
 - For browser checks: Google Chrome (headless is fine). See [docs/QA.md](docs/QA.md).
 
 ```

@@ -185,7 +185,10 @@ function alienBrain(e,dt,pd,pdx,pdz){
   }
   if(e.mood==='h'){
     e.calmT+=dt;
-    if(e.calmT>45||P.dead){e.mood='c';e.calmT=0;e.insults=0;}
+    if(e.calmT>45||P.dead){
+      e.mood='c';e.calmT=0;e.insults=0;
+      e.mode='idle';e.tT=1;e.alert=e.memT=0;e.focus=null;
+    }
   }else{
     if(e.mode==='wander'&&e.hx!=null){
       const hd=Math.hypot(e.hx-e.x,e.hz-e.z);

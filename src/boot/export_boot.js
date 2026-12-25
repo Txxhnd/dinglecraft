@@ -4,7 +4,7 @@ if(typeof window==='undefined'||typeof __VOXTEST!=='undefined'){
     breakTime,canHarvest,blockDrop,terrainInfo,hashSeed,MOBT,setSeed:s=>{SEED=s;COLM.clear();},
     colInfo:( x,z)=>colInfo(x,z),rollOffers,enchCost};
 }else{
-  window.__vox={...CREX,...PGEX,...MGEX,...TPEX,...VOEX,AGENTS,agByName,agJoinAll,agLeaveAll,tickBots,getAG:()=>({active:AG_ACTIVE,t:AG_T,epoch:AG_EPOCH}),
+  window.__vox={...CREX,...PGEX,...MGEX,...VOEX,AGENTS,agByName,agJoinAll,agLeaveAll,tickBots,getAG:()=>({active:AG_ACTIVE,t:AG_T,epoch:AG_EPOCH}),
     setAgT:v=>{AG_T=v;},setBrainMock:f=>{BRAIN.mock=f;BRAIN.ok=!!f;BRAIN.off=!f;AG_EPOCH++;for(const a of AGENTS){if(a.bs){a.bs.actFly=false;a.bs.mindFly=false;}if(a.bjob)a.bjob.inflight=false;}},BRAIN,chatSubmit,CHAT,agStructs,BOWN,OWNC,
     bjView,bjValidate,bjNew,bjTick,agPlaceBlock,agBreakBlock,agObs,agGut,pcmpCycle,getPC:()=>P.pcmpT,FLOWER_IDS,bioFlower,
     agHurt,agSay,agHear,agRel,SK,TICKETS,DEFER,ticketHeld,mobBotTarget,agEvent,agThink,agApplyAct,agApplyMind,openChat,
@@ -19,6 +19,7 @@ if(typeof window==='undefined'||typeof __VOXTEST!=='undefined'){
     /* Release 1.0 seams: the menu music, the volume buses, the player's name */
     tmusStart,tmusStop,getTMUS:()=>TMUS,acVol,setVols:(s,m)=>{SFXVOL=s;MUSVOL=m;acVol();},getVols:()=>({sfx:SFXVOL,mus:MUSVOL}),getAC:()=>AC,pnBack,pnText,pnSet,pnValid,pnClean,
     getPName:()=>PNAME,setPName:n=>{PNAME=n;},getPNSet:()=>PNAME_SET,setPNSet:v=>{PNAME_SET=!!v;},setSound:v=>{soundOn=!!v;},getSettingsP:()=>SETTINGS_P,
-    tgrOpen,tgrSave,getTGR:()=>TGR,syncSetUI,mg2HudHide:()=>{if(typeof mg2HudHide==='function')mg2HudHide();}};
+    tgrOpen,tgrSave,getTGR:()=>TGR,syncSetUI,mg2HudHide:()=>{if(typeof mg2HudHide==='function')mg2HudHide();},
+    CREATIVE_TABS,creativeCatOf,creativeAllIds,creativeList,setCreativeTab,clearCreativeInv,getCreativeState:()=>({tab:_cTab,q:_cQuery,shown:_cShown,tabs:_cTabBtns.length})};
   boot();
 }

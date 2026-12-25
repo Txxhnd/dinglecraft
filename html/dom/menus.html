@@ -87,7 +87,7 @@
 
         <div class="ssec">Lighting &amp; Shadows</div>
         <div class="mlabel">Shadow quality</div>
-        <div id="s_shq" class="seg" role="group" aria-label="Shadow Quality"><button class="mc-btn on" data-shq="0">Off</button><button class="mc-btn" data-shq="1">Low</button><button class="mc-btn" data-shq="2">Medium</button><button class="mc-btn" data-shq="3">High</button></div>
+        <div id="s_shq" class="seg" role="group" aria-label="Shadow Quality"><button class="mc-btn" data-shq="0">Off</button><button class="mc-btn" data-shq="1">Low</button><button class="mc-btn on" data-shq="2">Medium</button><button class="mc-btn" data-shq="3">High</button></div>
         <div class="mlabel">Ambient occlusion</div>
         <div id="s_ao" class="seg" role="group" aria-label="Ambient Occlusion"><button class="mc-btn" data-ao="0">Off</button><button class="mc-btn" data-ao="1">Classic</button><button class="mc-btn on" data-ao="2">Strong</button></div>
         <div class="mlabel">Dynamic torch lights</div>
@@ -100,12 +100,14 @@
         <div id="s_cld" class="seg" role="group" aria-label="Clouds"><button class="mc-btn" data-cld="0">Off</button><button class="mc-btn" data-cld="1">Fast</button><button class="mc-btn on" data-cld="2">Fancy 3D</button></div>
         <div class="mlabel">Weather particles</div>
         <div id="s_wth" class="seg" role="group" aria-label="Weather Particles"><button class="mc-btn" data-wth="0">Off</button><button class="mc-btn" data-wth="1">Reduced</button><button class="mc-btn on" data-wth="2">Full</button></div>
+        <div class="mlabel">Level of detail (LOD) <span class="sinfo">(flora, outlines, mob tick)</span></div>
+        <div id="s_lod" class="seg" role="group" aria-label="Level of Detail"><button class="mc-btn" data-lod="0">Aggressive</button><button class="mc-btn on" data-lod="1">Balanced</button><button class="mc-btn" data-lod="2">Quality</button></div>
 
         <div class="ssec">Post-Processing &amp; Toggles</div>
         <div class="sgrid">
           <button id="s_shaders" class="mc-btn">✨ Shaders: Off</button>
           <button id="s_aa" class="mc-btn">FXAA: On</button>
-          <button id="s_wat" class="mc-btn">Water: Translucent</button>
+          <button id="s_wat" class="mc-btn" title="Toggle depth-based translucent water shading">Water: Translucent</button>
           <button id="s_vegsway" class="mc-btn">🌿 Veg Sway: Off</button>
           <button id="p_bright" class="mc-btn">Fullbright: Off</button>
           <button id="s_msaa" class="mc-btn" title="Hardware antialiasing takes effect after reloading the page">MSAA: On (reload)</button>

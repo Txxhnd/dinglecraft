@@ -21,6 +21,7 @@ function _voBox(parent, w, h, d, col, x, y, z, opts) {
         toon: o.toon,
         rimCol: o.rimCol,
         rimStr: o.rimStr,
+        norm: o.norm,
       });
   if (o.mats && !o.emissiveOnly && !o.noFlash) o.mats.push(m);
   const mesh = new THREE.Mesh(voUnitBox(), m);

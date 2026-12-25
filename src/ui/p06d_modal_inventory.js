@@ -4,6 +4,14 @@ let cursorStack=null,_hovSlot=null,_rDrag=false,_rDragSeen=null,_lastSlotClick=n
 function invTipHide(){const el=$('invtip');if(el)el.style.display='none';}
 function invTipShow(s,ev){
   const el=$('invtip');if(!el||!s)return;
+  if(s.kind==='trash'){
+    el.innerHTML='<b>Trash</b>\nClick with item: delete · Shift+Click: clear inventory';
+    el.style.display='block';
+    const x=Math.min((ev?ev.clientX:0)+14,(typeof innerWidth==='number'?innerWidth:1280)-260);
+    const y=Math.min((ev?ev.clientY:0)+14,(typeof innerHeight==='number'?innerHeight:720)-90);
+    el.style.left=Math.max(8,x)+'px';el.style.top=Math.max(8,y)+'px';
+    return;
+  }
   const st=s.get();
   if(!st||!DEFS[st.id]){el.style.display='none';return;}
   const d=DEFS[st.id];
@@ -15,16 +23,27 @@ function invTipShow(s,ev){
     const es=Object.entries(st.ench).map(([k,v])=>k+' '+v).join(', ');
     if(es)txt+='\n✦ '+es;
   }
-  if(s.home==='inv'||s.home==='be')txt+='\nShift+Click: move · 1–9: hotbar';
+  if(s.kind==='palette'){
+    const cat=creativeCatLabel(creativeCatOf(st.id));
+    if(cat)txt+='\n'+cat;
+    txt+='\nClick: 1 · Right-Click: stack · Shift: to inv · 1–9: hotbar';
+  }else if(s.home==='inv'||s.home==='be')txt+='\nShift+Click: move · 1–9: hotbar';
   el.innerHTML=txt;
   el.style.display='block';
-  const x=Math.min((ev?ev.clientX:0)+14,(typeof innerWidth==='number'?innerWidth:1280)-250);
+  const x=Math.min((ev?ev.clientX:0)+14,(typeof innerWidth==='number'?innerWidth:1280)-260);
   const y=Math.min((ev?ev.clientY:0)+14,(typeof innerHeight==='number'?innerHeight:720)-90);
   el.style.left=Math.max(8,x)+'px';el.style.top=Math.max(8,y)+'px';
 }
 function invHotbarSwap(hbIdx){
   if(!_hovSlot||!P||hbIdx<0||hbIdx>8)return false;
-  if(_hovSlot.kind==='result'||_hovSlot.kind==='palette'||_hovSlot.kind==='trash'||_hovSlot.kind==='armor')return false;
+  if(_hovSlot.kind==='palette'){
+    const st=_hovSlot.get();
+    if(!st||!DEFS[st.id])return false;
+    P.inv[hbIdx]={id:st.id,count:stackMax(st.id)};
+    playS('click');redrawHotbar();redrawModal();invTipHide();
+    return true;
+  }
+  if(_hovSlot.kind==='result'||_hovSlot.kind==='trash'||_hovSlot.kind==='armor')return false;
   if(_hovSlot.home==='inv'&&_hovSlot.idx===hbIdx)return true;
   const cur=_hovSlot.get(),hb=P.inv[hbIdx];
   _hovSlot.set(hb||null);
@@ -72,7 +91,7 @@ function mkSlot(parent,getf,setf,kind){
     if(ev.button===2&&cursorStack&&s.kind==='n'){
       _rDrag=true;_rDragSeen=new Set([s]);
     }
-    slotClick(s,ev.button===2,ev.shiftKey);
+    slotClick(s,ev.button===2||ev.button===1,ev.shiftKey);
     redrawModal();
     invTipShow(s,ev);
   });
@@ -163,13 +182,20 @@ function slotClick(s,right,shift){
   if(s.kind==='result'){takeResult(s,shift);return;}
   if(s.kind==='palette'){
     const st=s.get();
-    if(shift){invAddTo(P.inv,{id:st.id,count:stackMax(st.id)});redrawHotbar();return;}
-    if(!cursorStack)cursorStack={id:st.id,count:right?1:1};
-    else if(cursorStack.id===st.id&&cursorStack.count<stackMax(st.id))cursorStack.count++;
+    if(!st)return;
+    const mx=stackMax(st.id);
+    if(shift){invAddTo(P.inv,{id:st.id,count:mx});playS('click');redrawHotbar();return;}
+    if(right){cursorStack={id:st.id,count:mx};playS('click');return;}
+    if(!cursorStack)cursorStack={id:st.id,count:1};
+    else if(cursorStack.id===st.id&&cursorStack.count<mx)cursorStack.count++;
     else cursorStack=null;
+    playS('click');
     return;
   }
-  if(s.kind==='trash'){cursorStack=null;return;}
+  if(s.kind==='trash'){
+    if(shift){clearCreativeInv();return;}
+    cursorStack=null;playS('click');return;
+  }
   if(s.kind==='armor'){
     const cur=s.get();
     if(cursorStack){
@@ -261,8 +287,8 @@ function openModal(kind,bek){
   document.exitPointerLock&&document.exitPointerLock();
   const M=$('modal'),body=$('mbody'),panel=M&&M.querySelector?M.querySelector('.panel'):null;
   body.innerHTML='';
-  if(body.classList)body.classList.remove('has-rbook');
-  if(panel&&panel.classList)panel.classList.remove('rbook-open');
+  if(body.classList){body.classList.remove('has-rbook');body.classList.remove('has-creative');}
+  if(panel&&panel.classList){panel.classList.remove('rbook-open');panel.classList.remove('creative-open');}
   $('mtitle').textContent={inv:'Inventory',craft:'Crafting Table',furnace:'Furnace',chest:'Chest',creative:'Creative',pcan:'The Bin',plab:'Lab Bench',ptrans:'Transmogrifier'}[kind];
   if(kind==='inv'||kind==='craft'||kind==='pcan'||kind==='plab'||kind==='ptrans'){
     const gw=kind==='inv'?2:3;
@@ -361,21 +387,263 @@ function openModal(kind,bek){
     }
     addInvSlots(body);
   }else if(kind==='creative'){
-    const pal=document.createElement('div');pal.className='palette';
-    const ids=Object.keys(DEFS).map(Number).filter(id=>id!==B.AIR&&id!==B.BEDROCK&&!DEFS[id].hide&&(!DEFS[id].pg)===(DIM!=='puppet'));
-    for(const id of ids){
-      const s=mkSlot(pal,()=>({id,count:1}),()=>{},'palette');
-      s.el.classList.add('pslot');
-    }
-    body.appendChild(pal);
-    const tr=document.createElement('div');tr.className='mlabel';tr.textContent='Trash \u2193  (click with item to delete)';
-    body.appendChild(tr);
-    const trow=gridRow(body);
-    mkSlot(trow,()=>null,()=>{},'trash').el.classList.add('tslot');
-    addInvSlots(body);
+    if(body.classList)body.classList.add('has-creative');
+    if(panel&&panel.classList)panel.classList.add('creative-open');
+    buildCreativeBody(body);
   }
   M.style.display='flex';
   redrawModal();
+}
+/* ----- creative inventory categories, ordering & UI ----- */
+const CREATIVE_TABS=[
+  {id:'all',    label:'All',     icon:'✦', title:'All items and blocks'},
+  {id:'build',  label:'Blocks',  icon:'🧱', title:'Building & structural blocks'},
+  {id:'nature', label:'Nature',  icon:'🌿', title:'Terrain, ores, foliage & flowers'},
+  {id:'func',   label:'Stations',icon:'⚙', title:'Workstations, lighting, rails & decor'},
+  {id:'tools',  label:'Tools',   icon:'⛏', title:'Tools, armor & utility gear'},
+  {id:'combat', label:'Combat',  icon:'⚔', title:'Weapons, guns, ammo & explosives'},
+  {id:'gadgets',label:'Gadgets', icon:'🚀', title:'Vehicles, mobility gadgets & toys'},
+  {id:'items',  label:'Items',   icon:'🍖', title:'Food & crafting materials'},
+  {id:'eggs',   label:'Eggs',    icon:'🥚', title:'Mob, boss & structure spawn eggs'}
+];
+const _CREATIVE_CAT_MAP=(()=>{
+  const m=Object.create(null);
+  const add=(cat,ids)=>{for(const id of ids)m[id]=cat;};
+  /* Overworld / Nether / Aether */
+  add('build',[5,6,7,10,11,12, 3,4,27,28,73,23,37,16,26,97,98,60, 84,80,81,82,83, 86,87,88,89, 65,66,78,94]);
+  add('nature',[1,2,24,8,9,38,22, 17,18,19,20, 13,14,15,25,34, 35,36,140,141,142,143,144,145,146,147,148]);
+  add('func',[29,30,31,76,77, 33,197,92,93,213,214,215,279, 32,91,68,69, 64,79,67,95,96,74,75]);
+  add('tools',[120,121,122, 124,125,126, 128,129,130, 136,137,138, 132,133,134,
+    230,231,232,233, 234,235,236,237, 238,239,240,241, 242,243,244,245,
+    228,229,246, 275,276, 226,284]);
+  add('combat',[123,127,131,139,135, 116,109,192,
+    200,201,202,203, 204,205,206,207, 208,209,210,211, 190,191]);
+  add('gadgets',[194,193,198,223,221,283,
+    265,266,267,268,269,270,271,272,273,274,281, 362,363,364, 227,195,199,282]);
+  add('items',[110,111,112,113,114,277,278,280,115,
+    100,101,102,103,104,105,106,107,108,224,225]);
+  add('eggs',[250,251,252, 253,254,255,256,257,259,260, 258,261,262,263,264, 220,222]);
+  /* Puppet Purgatory */
+  add('build',[149,151,152,153,154,155,162,163,164,165,166,167,172,176,178,179,180,181,161]);
+  add('nature',[117,118,156,157,158,159,160,168,169,170,171,174,175,182,183]);
+  add('func',[99,119,150,173,177,184,185,186,187,188,189,247]);
+  add('tools',[310,311,312, 314,315,316, 318,319,320, 322,323,324,
+    340,341,342,343, 344,345,346,347, 348,349,350, 285]);
+  add('combat',[313,317,321,325,326,335, 333,334, 331,337]);
+  add('gadgets',[327,328,329,332,336,338,353]);
+  add('items',[290,330,351,352,354,355,356,357,358,359,360,361,
+    286,287,288,289,291,292,293,294,295,296,297,298,299,300,301,302,303,304,305,306,307,308]);
+  return m;
+})();
+const _CREATIVE_ORDER=(()=>{
+  const m=Object.create(null);
+  let k=0;
+  const seq=[
+    /* build */
+    5,6,7,10,11,12, 3,4,27,28,73,23,37,16,26,97,98,60, 84,80,81,82,83, 86,87,88,89, 65,66,78,94,
+    149,151,152,153,154,155,162,163,164,165,166,167,172,176,178,179,180,181,161,
+    /* nature */
+    1,2,24,8,9,38,22, 17,18,19,20, 13,14,15,25,34, 35,36,140,141,142,143,144,145,146,147,148,
+    117,118,156,157,158,159,160,168,169,170,171,174,175,182,183,
+    /* func */
+    29,30,31,76,77, 33,197,92,93,213,214,215,279, 32,91,68,69, 64,79,67,95,96,74,75,
+    99,119,150,173,177,184,185,186,187,188,189,247,
+    /* tools */
+    120,121,122, 124,125,126, 128,129,130, 136,137,138, 132,133,134,
+    230,231,232,233, 234,235,236,237, 238,239,240,241, 242,243,244,245,
+    228,229,246, 275,276, 226,284,
+    310,311,312, 314,315,316, 318,319,320, 322,323,324,
+    340,341,342,343, 344,345,346,347, 348,349,350, 285,
+    /* combat */
+    123,127,131,139,135, 116,109,192,
+    200,201,202,203, 204,205,206,207, 208,209,210,211, 190,191,
+    313,317,321,325,326,335, 333,334, 331,337,
+    /* gadgets */
+    194,193,198,223,221,283,
+    265,266,267,268,269,270,271,272,273,274,281, 362,363,364, 227,195,199,282,
+    327,328,329,332,336,338,353,
+    /* items */
+    110,111,112,113,114,277,278,280,115,
+    100,101,102,103,104,105,106,107,108,224,225,
+    290,330,351,352,354,355,356,357,358,359,360,361,
+    286,287,288,289,291,292,293,294,295,296,297,298,299,300,301,302,303,304,305,306,307,308,
+    /* eggs */
+    250,251,252, 253,254,255,256,257,259,260, 258,261,262,263,264, 220,222
+  ];
+  for(const id of seq)m[id]=k++;
+  return m;
+})();
+const _CREATIVE_CAT_RANK={build:0,nature:1,func:2,tools:3,combat:4,gadgets:5,items:6,eggs:7};
+function creativeCatOf(id){
+  if(_CREATIVE_CAT_MAP[id])return _CREATIVE_CAT_MAP[id];
+  const d=DEFS[id];
+  if(!d)return 'items';
+  if(d.egg||d.degg)return 'eggs';
+  if(d.armor)return 'tools';
+  if(d.gun||d.bow||d.grenade)return 'combat';
+  if(d.tool)return d.tool.type==='sword'?'combat':'tools';
+  if(d.gadget||d.car||d.skate||d.boat||d.cart||d.plane||d.subbtn||d.ball)return 'gadgets';
+  if(d.food)return 'items';
+  if(d.item)return 'items';
+  if(d.interact||d.light||d.rail||d.railup||d.bed)return 'func';
+  if(d.cross||d.replace||d.pore||d.pliquid)return 'nature';
+  return 'build';
+}
+function creativeCatLabel(catId){
+  for(const t of CREATIVE_TABS)if(t.id===catId)return t.label;
+  return '';
+}
+function creativeAllIds(){
+  const wantPg=DIM==='puppet';
+  const ids=Object.keys(DEFS).map(Number).filter(id=>id!==B.AIR&&id!==B.BEDROCK&&DEFS[id]&&!DEFS[id].hide&&!!DEFS[id].pg===wantPg);
+  ids.sort((a,b)=>{
+    const ca=_CREATIVE_CAT_RANK[creativeCatOf(a)]??99;
+    const cb=_CREATIVE_CAT_RANK[creativeCatOf(b)]??99;
+    if(ca!==cb)return ca-cb;
+    const oa=_CREATIVE_ORDER[a]!=null?_CREATIVE_ORDER[a]:10000+a;
+    const ob=_CREATIVE_ORDER[b]!=null?_CREATIVE_ORDER[b]:10000+b;
+    return oa-ob;
+  });
+  return ids;
+}
+function creativeList(tab,query){
+  const all=creativeAllIds();
+  const q=(query||'').trim().toLowerCase();
+  if(q){
+    return all.filter(id=>{
+      const d=DEFS[id];
+      const nm=(d&&d.name?d.name:'').toLowerCase();
+      const cl=creativeCatLabel(creativeCatOf(id)).toLowerCase();
+      return nm.includes(q)||cl.includes(q);
+    });
+  }
+  if(!tab||tab==='all')return all;
+  return all.filter(id=>creativeCatOf(id)===tab);
+}
+let _cTab='all',_cQuery='',_cPalEl=null,_cBaseSlots=0,_cTabBtns=[],_cShown=0,_cSrEl=null,_cClrEl=null,_cCtEl=null;
+function clearCreativeInv(){
+  if(!P||!P.inv)return;
+  for(let i=0;i<P.inv.length;i++)P.inv[i]=null;
+  cursorStack=null;
+  playS('click');redrawHotbar();redrawModal();
+  showToast('Inventory cleared');
+}
+function refreshCreativePalette(){
+  if(MODAL.kind!=='creative'||!_cPalEl)return;
+  /* remove previous palette slots from MODAL.slots, keep armor/trash/inv slots */
+  MODAL.slots.length=_cBaseSlots;
+  _cPalEl.innerHTML='';
+  const q=_cQuery.trim();
+  const ids=creativeList(_cTab,q);
+  _cShown=ids.length;
+  for(const id of ids){
+    const s=mkSlot(_cPalEl,()=>({id,count:1}),()=>{},'palette');
+    s.el.classList.add('pslot');
+  }
+  if(!ids.length){
+    const emp=document.createElement('div');emp.className='cempty';
+    emp.textContent=q?('No items matching "'+q+'"'):'No items in this category';
+    _cPalEl.appendChild(emp);
+  }
+  if(_cCtEl){
+    const total=creativeAllIds().length;
+    _cCtEl.textContent=q?(ids.length+' / '+total+' matches'):(ids.length+' items');
+  }
+  if(_cClrEl&&_cClrEl.style)_cClrEl.style.display=q?'inline-flex':'none';
+  for(const b of _cTabBtns){
+    const on=!q&&b.dataset&&b.dataset.cat===_cTab;
+    if(b.classList&&typeof b.classList.toggle==='function')b.classList.toggle('on',on);
+  }
+  redrawModal();
+}
+function setCreativeTab(tab){
+  _cTab=tab||'all';
+  _cQuery='';
+  if(_cSrEl)_cSrEl.value='';
+  refreshCreativePalette();
+}
+function buildCreativeBody(body){
+  _cTabBtns=[];
+  const all=creativeAllIds();
+  const counts=Object.create(null);
+  counts.all=all.length;
+  for(const id of all){const c=creativeCatOf(id);counts[c]=(counts[c]||0)+1;}
+  if(!counts[_cTab])_cTab='all';
+
+  /* search + count bar */
+  const bar=document.createElement('div');bar.className='cbar';
+  const sr=document.createElement('input');sr.id='csearch';sr.className='mc-in csearch';
+  sr.placeholder='Search items & blocks… (press /)';sr.value=_cQuery;
+  if(sr.addEventListener)sr.addEventListener('input',e=>{_cQuery=(e.target&&e.target.value)||'';refreshCreativePalette();});
+  bar.appendChild(sr);
+  _cSrEl=sr;
+  const clr=document.createElement('button');clr.id='csearch_clr';clr.className='mc-btn small cclr';clr.textContent='✕';
+  clr.title='Clear search';
+  if(clr.style)clr.style.display=_cQuery.trim()?'inline-flex':'none';
+  clr.onclick=()=>{_cQuery='';sr.value='';refreshCreativePalette();if(sr.focus)sr.focus();};
+  bar.appendChild(clr);
+  _cClrEl=clr;
+  const ct=document.createElement('span');ct.id='ccount';ct.className='ccount';
+  bar.appendChild(ct);
+  _cCtEl=ct;
+  body.appendChild(bar);
+
+  /* category tabs */
+  const tabs=document.createElement('div');tabs.className='ctabs';tabs.id='ctabs';
+  for(const t of CREATIVE_TABS){
+    if(t.id!=='all'&&!counts[t.id])continue;
+    const b=document.createElement('button');
+    b.className='mc-btn small ctab'+(!_cQuery.trim()&&_cTab===t.id?' on':'');
+    b.textContent=t.label;
+    b.title=t.title+' ('+counts[t.id]+')';
+    if(b.dataset)b.dataset.cat=t.id;
+    b.onclick=()=>setCreativeTab(t.id);
+    tabs.appendChild(b);
+    _cTabBtns.push(b);
+  }
+  body.appendChild(tabs);
+
+  /* scrollable item palette */
+  const pal=document.createElement('div');pal.className='palette';pal.id='cpalette';
+  body.appendChild(pal);
+  _cPalEl=pal;
+
+  /* compact utility strip: Armor + Trash + Sort + Clear */
+  const util=document.createElement('div');util.className='cutil';
+  const armGrp=document.createElement('div');armGrp.className='cutil-grp';
+  const armLbl=document.createElement('span');armLbl.className='cutil-lbl';armLbl.textContent='Armor';
+  armGrp.appendChild(armLbl);
+  const arow=gridRow(armGrp);
+  for(let as=0;as<4;as++){
+    const sl=mkSlot(arow,
+      ((i)=>()=>P.armor[i]?{id:P.armor[i].id,count:1,...(P.armor[i].dur!=null?{dur:P.armor[i].dur}:{})}:null)(as),
+      ((i)=>v=>{P.armor[i]=v?{id:v.id,...(v.dur!=null?{dur:v.dur}:{})}:null;
+        updateArmorHud();if(plModel)syncArmorModel(plModel);})(as),
+      'armor');
+    sl.armSlot=as;sl.home='armor';
+  }
+  util.appendChild(armGrp);
+
+  const actGrp=document.createElement('div');actGrp.className='cutil-acts';
+  const sortB=document.createElement('button');sortB.className='mc-btn small';sortB.textContent='Sort (R)';
+  sortB.title='Sort backpack items (R)';
+  sortB.onclick=()=>sortInv();
+  actGrp.appendChild(sortB);
+  const clrInvB=document.createElement('button');clrInvB.className='mc-btn small cclear-btn';clrInvB.textContent='Clear Inv';
+  clrInvB.title='Clear all items from your inventory (or Shift+Click Trash)';
+  clrInvB.onclick=()=>clearCreativeInv();
+  actGrp.appendChild(clrInvB);
+  const trSlot=mkSlot(actGrp,()=>null,()=>{},'trash');
+  trSlot.el.classList.add('tslot');
+  trSlot.el.title='Trash — click with item to delete, Shift+Click to clear inventory';
+  const trBadge=document.createElement('span');trBadge.className='tbadge';trBadge.textContent='🗑';
+  trSlot.el.appendChild(trBadge);
+  util.appendChild(actGrp);
+  body.appendChild(util);
+
+  addInvSlots(body);
+  _cBaseSlots=MODAL.slots.length;
+  refreshCreativePalette();
 }
 function closeModal(skipLock){
   if(!MODAL.kind)return;
@@ -391,7 +659,7 @@ function closeModal(skipLock){
   }
   if(DIM==='puppet'||(MODAL.be&&MODAL.be.t==='stash'))mpOnModalClose(MODAL.kind,MODAL.be,MODAL.bek);
   MODAL.kind=null;MODAL.slots=[];MODAL.grid=null;MODAL.be=null;
-  _hovSlot=null;_rDrag=false;_rDragSeen=null;_rRows=[];invTipHide();
+  _hovSlot=null;_rDrag=false;_rDragSeen=null;_rRows=[];_cPalEl=null;_cBaseSlots=0;_cTabBtns=[];_cShown=0;_cSrEl=null;_cClrEl=null;_cCtEl=null;invTipHide();
   $('modal').style.display='none';
   redrawHotbar();
   if(!skipLock)tryLock();

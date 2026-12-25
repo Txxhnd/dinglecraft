@@ -22,6 +22,9 @@ let MSENS=1,INVERT_Y=false,CAM_SMOOTH=0,TOGGLE_SNEAK=false,REDUCED_MOTION=false,
 function look(dx,dy,sens){
   if(!P)return;
   sens*=MSENS;
+  if(typeof zoomHeld!=='undefined'&&zoomHeld&&typeof curFov==='number'&&typeof FOVB==='number'&&FOVB>0){
+    sens*=clamp(curFov/FOVB,0.18,1);
+  }
   const sy=INVERT_Y?-1:1;
   if(GAMESPD<1){
     /* slow the mouse by the same factor as time, and buffer it for smoothing */
@@ -543,8 +546,8 @@ function doUse(dt){
   /* a torch against obsidian lights a nether portal */
   if(rEdge&&st&&st.id===B.TORCH&&hit&&getBlock(hit.x,hit.y,hit.z)===B.OBSIDIAN){
     if(tryIgnitePortal(hit.x,hit.y,hit.z,B.OBSIDIAN,B.PORTAL_N)){
-      st.count--;if(st.count<=0)P.inv[P.sel]=null;
-      redrawHotbar();playS('jackpot');P.swing=1;
+      if(P.mode!=='c'){st.count--;if(st.count<=0)P.inv[P.sel]=null;redrawHotbar();}
+      playS('jackpot');P.swing=1;
       showToast('The obsidian catches. Something hot answers.');
       rEdge=false;return;
     }
@@ -573,18 +576,24 @@ function doUse(dt){
     if(P.mode==='c'||invCount(P.inv,IT.ARROW)>0)P.bowT=Math.min(1.1,P.bowT+dt);
     rEdge=false;return;
   }
-  /* place a ramp (faces away from you) */
+  /* place a ramp or sloped rail (faces away from you) */
   if(st&&DEFS[st.id]&&DEFS[st.id].ramp&&rEdge&&hit){
     rEdge=false;
     let tx=hit.x+hit.nx,ty=hit.y+hit.ny,tz=hit.z+hit.nz;
     if(DEFS[hit.id].replace){tx=hit.x;ty=hit.y;tz=hit.z;}
-    const cur=getBlock(tx,ty,tz);
-    if(ty>0&&ty<WH&&(cur===B.AIR||DEFS[cur].replace)){
-      const l2=lookDir();
-      let di;
-      if(Math.abs(l2[0])>Math.abs(l2[2]))di=l2[0]>0?0:1;
-      else di=l2[2]>0?2:3;
-      setBlock(tx,ty,tz,B.RAMP+di);
+    const cur=getBlock(tx,ty,tz),isRailUp=!!DEFS[st.id].railup;
+    const okCur=cur===B.AIR||DEFS[cur].replace||(!isRailUp&&cur===B.WATER);
+    const okSup=!isRailUp||fullSupportAt(tx,ty-1,tz);
+    const l2=lookDir();
+    let di;
+    if(Math.abs(l2[0])>Math.abs(l2[2]))di=l2[0]>0?0:1;
+    else di=l2[2]>0?2:3;
+    const pid=(isRailUp?B.RAILUP:B.RAMP)+di;
+    let ok=ty>0&&ty<WH&&okCur&&okSup;
+    if(ok&&DIM==='puppet'&&!mpPlaceOK(tx,ty,tz,pid))ok=false;
+    if(ok&&MGP_ON&&!mgPlaceOK(tx,ty,tz,pid))ok=false;
+    if(ok){
+      setBlock(tx,ty,tz,pid);
       if(P.mode!=='c'){st.count--;if(st.count<=0)P.inv[P.sel]=null;redrawHotbar();}
       playS('place');P.useT=0.25;P.swing=1;
     }
@@ -597,14 +606,21 @@ function doUse(dt){
     if(DEFS[hit.id].replace){tx=hit.x;ty=hit.y;tz=hit.z;}
     const c0=getBlock(tx,ty,tz),c1=getBlock(tx,ty+1,tz);
     const free=v=>v===B.AIR||DEFS[v].replace;
-    const pover=P.x+P.hw>tx&&P.x-P.hw<tx+1&&P.y+P.h>ty&&P.y<ty+2&&P.z+P.hw>tz&&P.z-P.hw<tz+1;
-    if(ty>0&&ty+1<WH&&solidAt(tx,ty-1,tz)&&free(c0)&&free(c1)&&!pover){
-      const l2=lookDir();
-      let di;
-      if(Math.abs(l2[0])>Math.abs(l2[2]))di=l2[0]>0?1:0;
-      else di=l2[2]>0?3:2;
-      setBlock(tx,ty,tz,doorId(0,0,di));
-      setBlock(tx,ty+1,tz,doorId(0,1,di));
+    let pover=P.x+P.hw>tx&&P.x-P.hw<tx+1&&P.y+P.h>ty&&P.y<ty+2&&P.z+P.hw>tz&&P.z-P.hw<tz+1;
+    if(!pover)for(const en of entities){
+      if(en.mob&&!en.dead&&en.x+en.hw>tx&&en.x-en.hw<tx+1&&en.y+en.h>ty&&en.y<ty+2&&en.z+en.hw>tz&&en.z-en.hw<tz+1){pover=true;break;}
+    }
+    const l2=lookDir();
+    let di;
+    if(Math.abs(l2[0])>Math.abs(l2[2]))di=l2[0]>0?1:0;
+    else di=l2[2]>0?3:2;
+    const d0=doorId(0,0,di),d1=doorId(0,1,di);
+    let ok=ty>0&&ty+1<WH&&fullSupportAt(tx,ty-1,tz)&&free(c0)&&free(c1)&&!pover;
+    if(ok&&DIM==='puppet'&&(!mpPlaceOK(tx,ty,tz,d0)||!mpPlaceOK(tx,ty+1,tz,d1)))ok=false;
+    if(ok&&MGP_ON&&(!mgPlaceOK(tx,ty,tz,d0)||!mgPlaceOK(tx,ty+1,tz,d1)))ok=false;
+    if(ok){
+      setBlock(tx,ty,tz,d0);
+      setBlock(tx,ty+1,tz,d1);
       if(P.mode!=='c'){st.count--;if(st.count<=0)P.inv[P.sel]=null;redrawHotbar();}
       playS('place');P.useT=0.3;P.swing=1;
     }else showToast('Doors need solid ground and two clear blocks');
@@ -687,13 +703,16 @@ function doUse(dt){
       }
       let pid=st.id;
       if(st.id===B.TORCH){
-        if(DEFS[hit.id].replace||hit.ny===1){
-          if(!solidAt(tx,ty-1,tz))blocked=true;
-        }else if(hit.ny===0&&DEFS[hit.id].solid!==false){
+        if(cur===B.WATER){blocked=true;}
+        else if(DEFS[hit.id].replace||hit.ny===1){
+          if(!fullSupportAt(tx,ty-1,tz))blocked=true;
+        }else if(hit.ny===0&&fullSupportAt(hit.x,hit.y,hit.z)){
           pid=wallTorchId(hit.nx,hit.nz);
-        }else if(solidAt(tx,ty-1,tz)){
-          /* clicked ceiling/odd face but target cell has floor: stand it */
+        }else if(fullSupportAt(tx,ty-1,tz)){
+          /* clicked ceiling/non-full side but target cell has full floor: stand it */
         }else blocked=true;
+      }else if(def.rail||(def.cross&&!def.light&&!def.crm)){
+        if(cur===B.WATER||!fullSupportAt(tx,ty-1,tz))blocked=true;
       }
       if(!blocked&&DIM==='puppet'&&!mpPlaceOK(tx,ty,tz,pid))blocked=true;
       if(!blocked&&MGP_ON&&!mgPlaceOK(tx,ty,tz,pid))blocked=true;
@@ -711,6 +730,13 @@ function doUse(dt){
     rEdge=false;return;
   }
   rEdge=false;
+}
+function fullSupportAt(x,y,z){
+  const id=getBlock(x,y,z),d=DEFS[id];
+  if(!d||d.solid===false||id===B.AIR)return false;
+  if(d.bed||d.door||d.ramp||d.rail||d.railup||d.cross)return false;
+  if(id===B.JAR||id===B.SHELF||id===B.ENCH||id===B.TRAMP)return false;
+  return true;
 }
 function aabbOverlap(bx,by,bz,x0,y0,z0,x1,y1,z1){
   return bx+1>x0&&bx<x1&&by+1>y0&&by<y1&&bz+1>z0&&bz<z1;

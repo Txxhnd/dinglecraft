@@ -136,3 +136,63 @@ Use `src/malgorath/m2_core.js`, `m2_r1.js` through `m2_r3.js` and `m2_adds.js`. 
 - [ ] Run `npm run test:regression`, `npm run test:quick` and finally `npm test`. Smoke-test the built HTML. Keep each family independently revertible.
 
 **Done when** every roster entry has recorded behavior and animation results for each supported rig, every boss has a verified win and reset, and no new test failures or unexplained performance regressions remain.
+
+## Execution record, 22 December 2026
+
+The showcase registered 68 MOBT keys and 40 PREG.brain handlers. All 40 handlers correspond to the pg-prefixed keys below. The 58 gallery entries overlap 51 registry keys. The remaining gallery entries are mg_jaw, esnail, ghost, twin, snake_head, snake_seg and blockling_foot. The last three are components. The gallery alone omits 17 registered actors and variants.
+
+### Live roster and test coverage
+
+The table maps the live keys to repeatable encounters. “Suite” indicates automated coverage of the encounter. It does not certify every pose, transition or rig. The ordinary ground actors use p05d, with spawning in p05e or the named encounter. They despawn at distance unless persistent or a boss. Purgatory uses p3_spawn for ambient groups and structure occupancy, p3_mobs for combat and p3_npcs for assigned routines. Scripted props follow their encounter owner.
+
+| Keys | Owner and scenario | Behavior, interruption and evidence |
+| --- | --- | --- |
+| pig, cow, sheep, hellhog | Ambient herd, p37 in the Nether | Short pig walks, forward cow turns, loose sheep groups and local footing checks. Hits trigger flight. Regression covers sheep and the edge of a platform. Crowded pens remain open. |
+| alien | p13 village | Dialogue faces the player. Hostility expires on death or timeout. Regression checks return to idle. A distinct pre-pursuit pose remains open. |
+| blockling, snake | p40 living blocks and p42 apple drops | Blockling flees and hops. Snake follows the nearest apple and lays a tail trail. Both have range cleanup. Existing tongue and trail checks pass. Blocked apple choice and capture need playtesting. |
+| bot | a1 body and a7 combat | Online actors in the current dimension. Real bot bodies participate in the target-switch and Titan tests. P5 checks Purgatory participation. |
+| zombie, skel | Open lane, sealed wall, offset doorway and bot crossing | Last-known position, bounded navigation, committed single-target strikes and cancellation on lost reach or cover. Skeleton backs away while aiming. Both rigs recorded below. |
+| spider, imp, cherub | Field, Nether and Aether | Spider winds up a rush and brakes on cover. Imp withdraws after contact. Cherub alternates approach sides. Rush interruption tested. Mixed groups remain open. |
+| boomer, creep, nuker | Field and p26 kegs | Fuse starts inside 3 or 3.6 blocks respectively. Moving out drains it. Loss of aggro clears the warning. Nuker adds a click and faster flashes. Regression checks target death. Terrain blasts remain unverified. |
+| boss, infernis | p16 dungeon and p37 fortress | Warden faces a committed swing. Infernis rushes along a fixed heading. New cover produces a recovery window in regression. Full wins and arena boundaries remain open. |
+| titan | p23 core summon | Raises one arm to throw or two to slam. Bot crossing ranges during the warning does not redirect the rock. Slam dodge and progression still need live checks. |
+| dragon, dking, valkyra | p19 flight, p23 roost and p37 island | Rider takeover cancels autonomous passes. Dragon climbs after fire, King recovers toward home and Valkyra dives after a hover. Regression checks cover, mount cancellation and release counts. Island recovery and complete boss runs remain open. |
+| pgtrans, pgfly, pgcharge | p2 crafting and gear | Stationary crafting interaction, timed fly and owner-triggered explosive. These are item handlers. Dedicated expiry and collision replay remains open. |
+| pgwhat, pgcomic, pghollow, pghand, pgposs | Tether sites, Hollow heaps and blackout | Blank and Comic stay tethered. A Hand can claim one limp Hollow. Removal and SHOW release claims. P3 checks possession, collapse and wrapping. |
+| pgfeltdan, pghen, pgpelican, pgdrummer | Blackout, woods, soup and band sites | P3 checks pursuit, hen kills, fish volleys and severing the drum chain. Combined performances still need visual review. |
+| pgrat, pgrat2, pgrat4, pgyeti, pgdare | Labs, palace and fourth hen kill | Rat splits try a clear axis. P3 checks half and quarter bodies, wall clearance, Tesla, sneaker trip and Daredevil attack. |
+| pgfrog, pgpig | Swamp and pens | P3 covers theft, group behavior, mirrors and held actors. Repeated crowded handoffs need review. |
+| pgcook, pgprof, pgratb, pgoldgoat, pgoldergoat, pgweather | Assigned NPC sites | Cooking, lab scenes, seated heckles and forecasts use scripted pauses. P3 covers routines. Pairwise dialogue priority remains open. |
+| pgbomber, pgstation, pgcleat, pgbigone, pgbundle | p4_bomber | Boss chooses a station. The other keys follow the network, fuse and carrier. P4 checks cord edits, passing and the Foam Bat. The reflection fixture now uses a clear lane because a Comic intercepted the original throw. |
+| pgbigpig, pgpiglet, pgtoss, pghog, pgspot | p4_bigpig | Lane attacks, catches, thrown and rolling actors and the stationary marker. P4 checks phase transitions and victory. |
+| pgbigfrog, pgfinger, pgtip, pgelbow | p4_bigfrog | The attack owns its tongue and swallow controls. P4 checks escape and victory. Independent viewing of warning alignment remains open. |
+| pgshand | p4_strike | Exit chase with the broom. P4 smoke covers catches, reload, retries and control restoration. |
+| demon, mgeye, mgpart | p24 registration, m2 rounds and m3 poses | Table, Plate and Maw share the fight state. Eyes and parts are encounter hit targets. M2 skilled run won in 378.4 simulated seconds with one death. |
+| mgmorsel, mghusk, mgbloat | m2_adds waves and m3 body animation | Morsels feed, Husks fight or build, Bloats fuse. The archer is a Husk flag. The rig owns the gait clock. Regression checks one advance per frame. |
+
+### Replay and verification
+
+[Undead replay](undead-pilot.gif) shows Blender zombie and skeleton followed by their procedural counterparts. The camera follows each actor separately. The floor is at Y 59. The survival player stands at (0.5, 60, 0.5), with mobs at Z −2.5 and −7.5 facing +Z. Each starts chasing with 0.35 seconds of cooldown. The clip samples two seconds of a 60 Hz simulation. A second animation writer previously held the procedural skeleton's arm up during pursuit.
+
+| Simulation steps per second | Zombie damage tick | Skeleton release tick |
+| --- | --- | --- |
+| 30 | 30 | 27 |
+| 60 | 59 | 53 |
+| 120 | 118 | 102 |
+
+Both rigs produced one event per trial. These are one-based simulation ticks. The separate hitch test covers a 0.4 second step and a dying target. The navigation fixture opens an offset doorway after 1.8 seconds behind a sealed wall. The bounded search uses the existing bot planner with 64 expansions and no digging or building.
+
+The 640 × 360 SwiftShader comparison ran 24 actors in a ring on a flat platform, with random seed 1337 for the trial. Two batches of 30 frames each followed five warm-up frames per batch. The frame measurement includes pixel readback. Animation alone was timed in groups of 20 updates.
+
+| Measure | Original batches | Updated batches |
+| --- | --- | --- |
+| Frame p95, ms | 72.7, 77.9 | 50.2, 41.9 |
+| Mob update including physics and poses p95, ms | 0.9, 0.7 | 1.9, 0.6 |
+| Pose update alone p95, ms | 0.165, 0.040 | 0.170, 0.050 |
+| Draw calls | 423, 421 | 423, 421 |
+
+The first updated CPU batch was slower. The second did not reproduce it. The runs are too short to establish hardware performance or a speedup.
+
+Compatibility build and 28 core regressions passed. Visual checks passed 422. P3 passed 172, P4 boss 134, P4 smoke 39, P5 bots 77 and P8 saves 29. M2 fight passed 35, M3 model 34 and M3 smoke 42. The harnesses skipped one P4 smoke case, one P5 case and two M2 cases. Both quick and full gates stopped at the existing four release and Hyperreal asset failures in r_build.js. No release metadata or Hyperreal placeholders were created.
+
+Open work includes independent playtesting, gameplay-distance clips for each remaining variant, repeatable wins and resets for the five non-Purgatory arena bosses, and full water, stair, unload, freeze and save coverage. The Purgatory and Malgorath harnesses provide encounter evidence. They do not establish that a new player can read every cue.

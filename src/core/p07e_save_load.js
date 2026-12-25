@@ -277,7 +277,6 @@ function resetWorld(){
   if(dlgOpen)closeDlg();
   if(casOpen)closeCas();
   bjReset();
-  hrClearCorpses();
   for(const e of entities)removeEnt(e);
   entities.length=0;
   if(typeof DC_RT!=='undefined')DC_RT.resources.disposeTransient();

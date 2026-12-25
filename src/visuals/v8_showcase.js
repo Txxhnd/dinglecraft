@@ -74,7 +74,13 @@ function _voScMob(mt, x, y, z, yaw, label, extra) {
   if (!e) return null;
   e.yaw = yaw;
   e.mode = 'idle';
-  e.showcase = 1;
+  if (extra && extra.testLod) {
+    e.showcase = 0;
+    e.pkeep = 1;
+    e.lodTest = 1;
+  } else {
+    e.showcase = 1;
+  }
   if (mt === 'titan' && e.mesh) e.mesh.scale.set(1.65, 1.55, 1.65);
   if (extra && extra.blockId && typeof voApplyBlocklingTex === 'function') {
     e.blockId = extra.blockId;
@@ -177,13 +183,20 @@ function voLaunchShowcase() {
     GR.ghosts = false;
   }
   if (typeof timeOfDay !== 'undefined') timeOfDay = 0.16; // bright morning sun hitting North/West faces!
+  if (typeof GFX !== 'undefined') {
+    if (GFX.shq < 2) GFX.shq = 2;
+    if (GFX.ao < 2) GFX.ao = 2;
+    GFX.wat = 1;
+    if (typeof applyGfxSettings === 'function') applyGfxSettings();
+  }
+  if (typeof setVegSway === 'function') setVegSway(true);
   if (typeof P !== 'undefined' && P) {
     P.mode = 'c';
     P.fly = false;
   }
 
   const OX = 0, OY = 40, OZ = 0;
-  // Pre-load flat plaza chunks around (0,0) AND South Promenades (z=32..56) so every setBlock lands cleanly!
+  // Pre-load flat plaza chunks around (0,0), South Promenades (z=32..56), AND East LOD Test Runway (x=56..136)!
   if (typeof forceChunksNear === 'function') {
     forceChunksNear(0, 0);
     forceChunksNear(0, 32);
@@ -192,6 +205,9 @@ function voLaunchShowcase() {
     forceChunksNear(0, 52);
     forceChunksNear(-24, 52);
     forceChunksNear(24, 52);
+    forceChunksNear(56, 0);
+    forceChunksNear(88, 0);
+    forceChunksNear(120, 0);
   }
 
   const S_BRICK = B.SBRICK || B.STONEBRICK || B.STONE;
@@ -421,15 +437,57 @@ function voLaunchShowcase() {
   });
   _voScLabel('CUSTOM 3D BLOCKS (JAR · SHELF · ENCH · BED · TORCH)', OX, OY + 2.5, OZ - 7, '#6ce5ff', 3.8);
 
-  // Animated Water & Lava Pools flanking Dan's spawn
-  for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
-    setBlock(OX - 6 + dx, OY - 2, OZ - 1 + dz, A_BRICK);
-    setBlock(OX - 6 + dx, OY - 1, OZ - 1 + dz, B.WATER);
-    setBlock(OX + 6 + dx, OY - 2, OZ - 1 + dz, B.OBSIDIAN || S_BRICK);
-    if (B.LAVA) setBlock(OX + 6 + dx, OY - 1, OZ - 1 + dz, B.LAVA);
+  // Tiered Depth-Based Water Lagoon (1 -> 3 -> 6 blocks deep) + Shadow Arch + Slower Animated Lava Pool!
+  const lagX = OX - 7, lagZ = OZ + 2;
+  for (let dx = -3; dx <= 3; dx++) for (let dz = -3; dz <= 3; dz++) {
+    const ad = Math.max(Math.abs(dx), Math.abs(dz));
+    const depth = ad === 3 ? 1 : (ad === 2 ? 3 : 6);
+    const floorY = OY - 1 - depth;
+    setBlock(lagX + dx, floorY, lagZ + dz, ad >= 2 ? (B.SAND || A_BRICK) : A_BRICK);
+    for (let y = floorY + 1; y <= OY - 1; y++) setBlock(lagX + dx, y, lagZ + dz, B.WATER);
+    if (ad === 3) {
+      // Sandy shoreline rim around the lagoon
+      if (Math.abs(dx) === 3) setBlock(lagX + dx + Math.sign(dx), OY - 1, lagZ + dz, B.SAND || A_BRICK);
+      if (Math.abs(dz) === 3) setBlock(lagX + dx, OY - 1, lagZ + dz + Math.sign(dz), B.SAND || A_BRICK);
+    }
   }
-  _voScLabel('ANIMATED WATER', OX - 6, OY + 1.8, OZ - 1, '#58c4ff', 1.8);
+  // Wooden Shadow Arch spanning the lagoon to showcase directional soft shadows on water
+  for (let y = 0; y <= 2; y++) {
+    setBlock(lagX - 4, OY + y, lagZ, S_BRICK);
+    setBlock(lagX + 4, OY + y, lagZ, S_BRICK);
+  }
+  for (let dx = -4; dx <= 4; dx++) setBlock(lagX + dx, OY + 3, lagZ, PLANK);
+  _voScLabel('SLW DEPTH WATER · SOFT SHADOWS (DIVE IN!)', lagX, OY + 4.4, lagZ, '#4de3d8', 2.4);
+
+  // Slower Animated Lava Pool on the East side of the courtyard
+  for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
+    setBlock(OX + 6 + dx, OY - 3, OZ - 1 + dz, B.OBSIDIAN || S_BRICK);
+    if (B.LAVA) {
+      setBlock(OX + 6 + dx, OY - 2, OZ - 1 + dz, B.LAVA);
+      setBlock(OX + 6 + dx, OY - 1, OZ - 1 + dz, B.LAVA);
+    }
+  }
   _voScLabel('ANIMATED LAVA', OX + 6, OY + 1.8, OZ - 1, '#ff7b29', 1.8);
+
+  // Baked Ambient Occlusion & 90% Torch Alcove (stepped stone-brick corner + standing & wall torch)
+  const aoX = OX + 6, aoZ = OZ + 4;
+  for (let dx = -1; dx <= 1; dx++) {
+    setBlock(aoX + dx, OY, aoZ - 1, S_BRICK);
+    setBlock(aoX + dx, OY + 1, aoZ - 1, S_BRICK);
+    setBlock(aoX + dx, OY + 2, aoZ - 1, S_BRICK);
+  }
+  for (let dz = 0; dz <= 1; dz++) {
+    setBlock(aoX + 1, OY, aoZ + dz, S_BRICK);
+    setBlock(aoX + 1, OY + 1, aoZ + dz, S_BRICK);
+  }
+  setBlock(aoX, OY, aoZ, S_BRICK);
+  setBlock(aoX - 1, OY, aoZ, B.TORCH);
+  if (typeof B.TORCH_NZ === 'number') setBlock(aoX, OY + 1, aoZ, B.TORCH_NZ);
+  if (typeof torches !== 'undefined' && torches && typeof bkey === 'function') {
+    torches.add(bkey(aoX - 1, OY, aoZ));
+    if (typeof B.TORCH_NZ === 'number') torches.add(bkey(aoX, OY + 1, aoZ));
+  }
+  _voScLabel('BAKED AO · 90% TORCHES', aoX, OY + 3.4, aoZ, '#ffd74a', 2.0);
 
   // Nether & Aether swirling portals
   if (B.OBSIDIAN && B.NPORTAL) {
@@ -464,10 +522,92 @@ function voLaunchShowcase() {
   if (typeof redrawHotbar === 'function') redrawHotbar();
   if (typeof refreshHand === 'function') refreshHand();
 
+  /* ---- ZONE 8: EAST LOD TEST RUNWAY (x = +31..+145, 115m straight sightline!) ---- */
+  // Lets you test EVERY Continuous LOD feature live: flora sink-fade, wind sway, water detail fade,
+  // mob/boss outline taper, animation LOD, shadow filter LOD, and chunk shadow-caster culling!
+  const rwStart = 31, rwEnd = 144;
+  const SAND = B.SAND || A_BRICK;
+  const WOOD = B.WOOD_O || PLANK;
+  const LEAF = B.LEAF_O || B.GRASS;
+  // Clear runway corridor & lay floor: center stone walkway (z=-2..2), North flora meadow (z=-11..-3), South water canal (z=3..11)
+  for (let x = rwStart; x <= rwEnd; x++) {
+    for (let z = -11; z <= 11; z++) {
+      for (let y = OY; y <= OY + 10; y++) setBlock(OX + x, y, OZ + z, B.AIR);
+      if (z >= -2 && z <= 2) {
+        const stripe = ((x - rwStart) % 16 === 0);
+        setBlock(OX + x, OY - 1, OZ + z, stripe ? GLOW : (((x + z) & 1) ? S_BRICK : PLANK));
+      } else if (z <= -3) {
+        setBlock(OX + x, OY - 1, OZ + z, B.GRASS);
+        // Lush dense ground flora strip (tall grass & flowers) for testing continuous matDec sink-fade & culling!
+        if (x >= rwStart + 3 && x <= rwEnd - 4 && z >= -9 && z <= -4) {
+          const h = ((x * 73 + z * 31) & 15);
+          if (h < 9 && B.TALLGRASS) setBlock(OX + x, OY, OZ + z, B.TALLGRASS);
+          else if (h === 10 && B.FLOWER_R) setBlock(OX + x, OY, OZ + z, B.FLOWER_R);
+          else if (h === 11 && B.FLOWER_Y) setBlock(OX + x, OY, OZ + z, B.FLOWER_Y);
+        }
+      } else {
+        // South Water Canal (z = 4..10): sandy shoreline at z=4 & 10, tiered 1->3->5 depth water in z=5..9!
+        if (z === 3 || z === 11 || x === rwStart || x === rwEnd) {
+          setBlock(OX + x, OY - 1, OZ + z, S_BRICK);
+        } else if (z === 4 || z === 10) {
+          setBlock(OX + x, OY - 1, OZ + z, SAND);
+        } else {
+          const depth = (z === 5 || z === 9) ? 1 : ((z === 6 || z === 8) ? 3 : 5);
+          const fy = OY - 1 - depth;
+          setBlock(OX + x, fy, OZ + z, depth <= 1 ? SAND : A_BRICK);
+          for (let y = fy + 1; y <= OY - 1; y++) setBlock(OX + x, y, OZ + z, B.WATER);
+        }
+      }
+    }
+  }
+  // Runway Entry Gate & Signpost at x = 30
+  _voScLabel('→ LOD TEST RUNWAY (115m: FLORA · WATER · OUTLINES · SHADOWS) →', OX + 30, OY + 5.2, OZ, '#7affb2', 5.4);
+  _voScLabel('FLORA SINK-FADE & TREE SILHOUETTE LANE', OX + 37, OY + 3.2, OZ - 7, '#9dff70', 2.6);
+  _voScLabel('WATER WAVE / CAUSTIC / FOAM LOD CANAL', OX + 37, OY + 3.2, OZ + 7, '#4de3d8', 2.6);
+
+  // Distance Marker Pillars + Shadow-Casting Stone Arches every 16 blocks (16m .. 112m from overlook x=30)
+  for (let d = 16; d <= 112; d += 16) {
+    const mx = OX + 30 + d;
+    for (let y = 0; y <= 4; y++) {
+      setBlock(mx, OY + y, OZ - 3, S_BRICK);
+      setBlock(mx, OY + y, OZ + 3, S_BRICK);
+    }
+    for (let z = -3; z <= 3; z++) setBlock(mx, OY + 5, OZ + z, PLANK);
+    setBlock(mx, OY + 6, OZ - 3, GLOW);
+    setBlock(mx, OY + 6, OZ + 3, GLOW);
+    _voScLabel(d + 'm', mx, OY + 7.2, OZ, '#ffd74a', 2.4);
+  }
+
+  // Oak Trees along North meadow edge (z = -10) every 18 blocks — verify leaves stay visible while ground flora fades!
+  for (let tx = 40; tx <= 134; tx += 18) {
+    for (let y = 0; y < 5; y++) setBlock(OX + tx, OY + y, OZ - 10, WOOD);
+    for (let dx = -2; dx <= 2; dx++) for (let dz = -2; dz <= 2; dz++) {
+      if (Math.abs(dx) === 2 && Math.abs(dz) === 2) continue;
+      setBlock(OX + tx + dx, OY + 4, OZ - 10 + dz, LEAF);
+      setBlock(OX + tx + dx, OY + 5, OZ - 10 + dz, LEAF);
+    }
+    for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
+      setBlock(OX + tx + dx, OY + 6, OZ - 10 + dz, LEAF);
+    }
+  }
+
+  // Live LOD Test Mobs (testLod=true => showcase=0, pkeep=1) spaced along center walkway so outlines & anims taper live!
+  const lodMobs = [
+    ['pig',      46, 'LOD PIG · 16m (Full)'],
+    ['zombie',   58, 'LOD ZOMBIE · 28m (Mid Taper)'],
+    ['skel',     70, 'LOD SKEL · 40m (Outline Gone)'],
+    ['sheep',    84, 'LOD SHEEP · 54m (Far Stride)'],
+    ['infernis', 102, 'LOD BOSS · 72m (Long Outline)'],
+  ];
+  lodMobs.forEach(([mt, mx, lbl]) => {
+    setBlock(OX + mx, OY, OZ, S_BRICK);
+    _voScMob(mt, OX + mx + 0.5, OY + 1.0, OZ + 0.5, -Math.PI * 0.5, lbl, { testLod: true, labelY: mt === 'infernis' ? 4.4 : 2.35 });
+  });
+
   // Trigger a clean chunk rebuild & flag showcase active
   VO_SC.on = true;
   if (typeof updateChunks === 'function') updateChunks();
-  if (typeof showToast === 'function') showToast('Visual Showcase v7.4: ALL 10 HERO BOSSES + 175 Blender Models (100% Complete)! F5 for 3P, Double-Space to fly!');
+  if (typeof showToast === 'function') showToast('Visual Showcase v7.4: Head EAST for the 115m LOD Test Runway! Toggle Settings → LOD (Aggressive/Balanced/Quality)!');
   return true;
 }
 

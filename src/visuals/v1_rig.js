@@ -159,13 +159,70 @@ function voSquash(eOrRig, sx, sy, sz) {
 
 /* Unified cartoony procedural animation tick (idle bounce, blinks, walk/trot/scuttle/fly,
    attack anticipation/follow-through, hurt recoil, fuse balloon-swell). */
-function voAnimMob(e, dt, T) {
+function voAnimMob(e, dt, T, travel) {
   const r = e && e.mesh && e.mesh.userData && e.mesh.userData.voRig;
   if (!r || !r.sq) return false;
   const d = Math.min(dt || 0, 0.1);
   r._idleT += d;
-  const hv = Math.hypot(e.vx || 0, e.vz || 0);
+  const stride = travel == null ? d * Math.hypot(e.vx || 0, e.vz || 0)
+    : e.hurtT > 0.25 ? 0 : travel;
+  const hv = dt > 0 ? stride / dt : 0;
   const moveAmt = Math.min(1, hv / Math.max(0.6, (T && T.spd ? T.spd * 1.4 : 2.2)));
+
+  // Continuous distance-dependent LOD for outlines & animation detail (never throttles showcase mobs or headless synthetic rigs)
+  let farAnimLod = false;
+  let animLod = 1;
+  if (typeof e.x === 'number' && typeof e.z === 'number' && typeof P !== 'undefined' && P) {
+    const cx = (typeof camera !== 'undefined' && camera && camera.position) ? camera.position.x : P.x;
+    const cz = (typeof camera !== 'undefined' && camera && camera.position) ? camera.position.z : P.z;
+    const dx = e.x - cx, dz = e.z - cz;
+    const dist = Math.sqrt(dx * dx + dz * dz);
+    const ls = typeof lodScale === 'function' ? lodScale() : 1.0;
+    const isBoss = !!(T && T.boss);
+    const outNear = (isBoss ? 44 : 22) * ls, outFar = (isBoss ? 72 : 40) * ls;
+    const ot = e.showcase ? 0 : Math.min(1, Math.max(0, (dist - outNear) / (outFar - outNear)));
+    const outW = 1 - ot * ot * (3 - 2 * ot);
+    const hideOut = outW <= 0.005;
+    if (r._lodOut !== hideOut || Math.abs((r._lodOutW === undefined ? -1 : r._lodOutW) - outW) > 0.025) {
+      if (!r._outlines) {
+        r._outlines = [];
+        if (e.mesh && typeof e.mesh.traverse === 'function') {
+          e.mesh.traverse(n => {
+            if (n.isMesh && (n.name === 'vo_outline' || (n.userData && n.userData.voOutline))) r._outlines.push(n);
+          });
+        }
+      }
+      for (let oi = 0; oi < r._outlines.length; oi++) {
+        const o = r._outlines[oi];
+        const baseT = (o.userData && o.userData.voOutT) || 0.06;
+        const sc = 1 + baseT * outW;
+        if (o.scale && o.scale.set) o.scale.set(sc, sc, sc);
+        o.visible = !hideOut;
+      }
+      r._lodOut = hideOut;
+      r._lodOutW = outW;
+    }
+    if (!e.showcase && !isBoss) {
+      const at = Math.min(1, Math.max(0, (dist - 22) / 30));
+      animLod = 1 - at * at * (3 - 2 * at);
+      if (animLod <= 0.005 && !(e.hurtT > 0) && !(e.fuse > 0)) farAnimLod = true;
+    }
+  }
+  if (farAnimLod) {
+    // Lightweight far-distance stride only (skip spring squash, breathing & eye blinks)
+    if (r.legs && r.legs.length && moveAmt > 0.05) {
+      e.anim = (e.anim || 0) + stride * 2.55;
+      const swingScale = Math.min(1, moveAmt);
+      for (let i = 0; i < r.legs.length; i++) {
+        const L = r.legs[i];
+        if (!L || !L.g || !L.g.rotation) continue;
+        const sw = Math.sin(e.anim + (L.ph || 0)) * (L.amp || 0.7) * swingScale;
+        if (L.ax === 'z') L.g.rotation.z = (L.base || 0) + sw * 0.6;
+        else L.g.rotation.x = (L.base || 0) + sw;
+      }
+    }
+    return true;
+  }
 
   // Hurt recoil impulse detection
   const ht = e.hurtT || 0;
@@ -182,9 +239,9 @@ function voAnimMob(e, dt, T) {
   r._sqVY += (1 - r._sqY) * k * d; r._sqVY *= Math.max(0, 1 - damp * d); r._sqY += r._sqVY * d;
   r._sqVZ += (1 - r._sqZ) * k * d; r._sqVZ *= Math.max(0, 1 - damp * d); r._sqZ += r._sqVZ * d;
 
-  // Idle breathing + walk bounce
-  const breath = Math.sin(r._idleT * 2.6 + r._blinkPhase) * 0.032;
-  const walkBob = moveAmt > 0.05 ? Math.abs(Math.sin((e.anim || 0) * 1.0)) * 0.065 * moveAmt : 0;
+  // Idle breathing + walk bounce (continuously attenuated with distance)
+  const breath = Math.sin(r._idleT * 2.6 + r._blinkPhase) * 0.032 * animLod;
+  const walkBob = moveAmt > 0.05 ? Math.abs(Math.sin((e.anim || 0) * 1.0)) * 0.065 * moveAmt * animLod : 0;
   let fuseSwell = 1;
   let jx = 0, jz = 0;
   if (e.fuse && e.fuse > 0) {
@@ -201,10 +258,13 @@ function voAnimMob(e, dt, T) {
   );
   r.sq.position.set(jx, walkBob * 0.45, jz);
   r.sq.rotation.x = -r._recoil * 0.85;
+  if (e.mt === 'spider' || e.mt === 'infernis') {
+    r.sq.rotation.x += e.rush ? .25 : -.25 * (e.windup || 0);
+  }
 
   // Standard limb swing (legs[] pushed by rig builders; skip raw wing groups used by dragonBrain)
   const backing = e.mt === 'skel' && e.vx * Math.sin(e.yaw) + e.vz * Math.cos(e.yaw) < 0;
-  e.anim = (e.anim || 0) + d * hv * (backing ? -3.4 : 3.4);
+  e.anim = (e.anim || 0) + stride * (backing ? -3.4 : 3.4);
   for (let i = 0; i < r.legs.length; i++) {
     const L = r.legs[i];
     if (!L || !L.g || !L.g.rotation) continue;
@@ -223,7 +283,7 @@ function voAnimMob(e, dt, T) {
     const draw = e.windup || 0;
     const release = e.recover || 0;
     if (e.mt === 'zombie') {
-      // Blender arms point forward at rest, procedural arms hang from the shoulder.
+      // Preserve the authored asymmetry of the procedural shoulders.
       if (!r.armRest) r.armRest = [r.aL.rotation.x, r.aR.rotation.x];
       const swing = -0.65 * draw + 0.18 * release;
       r.aL.rotation.x = r.armRest[0] + swing;
@@ -234,6 +294,10 @@ function voAnimMob(e, dt, T) {
       r.aL.rotation.x = -1.1 * aim;
       r.aL.rotation.y = 0.55 * draw;
     }
+  } else if (e.mt === 'titan' && r.aL && r.aR) {
+    const move = e.titanMove;
+    r.aR.rotation.x = move ? -2.5 * Math.min(1, move.t / .55) : 0;
+    r.aL.rotation.x = move && move.slam ? r.aR.rotation.x : 0;
   } else if (r.kind === 'biped' && (r.aL || r.aR) && !r.fixedArms) {
     if (ap > 0.65) {
       // Windup squash & arm raise

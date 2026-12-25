@@ -2,16 +2,15 @@
 /* ===================================================================== */
 /* PART 57 — MALGORATH, THE WORLD-EATER (v6.3). m0 contract (lead).      */
 /* m1 the Bite (world, summon, compass), m2 the fight (rounds, waves,    */
-/* damage, scenes, death, loot, bar, audio, bots), m3 the OG model + OG  */
-/* VFX follow in this PART; m4 Hyperreal lives in the PART 57 HR block   */
-/* (full builds only, right before hrLoadModels).                        */
+/* damage, scenes, death, loot, bar, audio, bots), m3 the model + VFX    */
+/* follow in this PART.                                                  */
 /* Spec: the Malgorath plan and bible (not in this repository).          */
 /* FROZEN after M0: additive changes only, through the lead.             */
 /* ===================================================================== */
 /* Rules for every PART 57 file (m_static checks them):
    - no THREE constructor, Math.random, Date.now, performance.now or fetch in a top-level statement; nothing beyond 220 m of
      (1000.5, 1000.5) except tickMalg's O(1) distance check (og_trace nomalg digests the overworld with and without PART 57);
-   - PART 57 loads after PARTs 1-53 and BEFORE PART 56, PART 55 and PART 54: CR*, MP, PREG, TP, HRL, HRE, hr* are runtime-only;
+   - PART 57 loads after PARTs 1-53 and BEFORE PART 56 and PART 55: CR*, MP and PREG are runtime-only;
    - names: the lead owns MG* / mg* names declared here; packages declare only their prefixes (plan section 2.3);
    - anything a core hook reads is a var or a function (hoisted: the hooks may run before this file's top level in theory). */
 
@@ -61,9 +60,9 @@ var MALG=mgDefault();
 function mgFDefault(){return {live:0,boss:null,round:0,att:0,phase:'idle',t:0,w:0,own:new Set(),add:[],near:0,band:0,d:1e9,
   clock:0,attT:0,eye:null,hold:null,cut:0,tok:{},why:''};}
 var MGF=mgFDefault();
-/* the published look: written by M2, read by M3 (OG) and M4 (HR) every frame; never saved */
+/* the published look: written by M2, read by M3 every frame; never saved */
 var MGL={live:0,round:0,phase:'',w:0,near:0,flash:0,pulse:0,eclipse:0,dawn:0,dark:0,heart:60,light:{at:'chest',i:0,col:0xff5a22}};
-/* the shared rig state `s` (bible 5.3): M2 writes it, both skins read it (one skeleton, two skins). Field set frozen. */
+/* the shared rig state `s` (bible 5.3): M2 writes it, M3 reads it. Field set frozen. */
 function mgAnimDefault(){return {round:1,stance:'idle',heart:60,breathe:0,jaw:0,split:0,tongue:0,armL:{pose:'rest',t:0},armR:{pose:'rest',t:0},
   eyeL:0,eyeR:0,tail:{pose:'rest',t:0},cubeGlow:0,belly:{bulge:0,lift:0,glow:0,items:[]},strata:{tree:0,roof:1},tel:[0,0,0,0,0],
   crack:{hue:0,i:0},rim:0,commit:0,vuln:0,hurt:0,flinch:0,recoil:0,light:{at:'chest',i:1.6,col:0xff5a22},hat:null,heads:0,dead:0,
@@ -80,7 +79,7 @@ var MG_K={BAR:300,HIDE:0.10,HIDE_BUDGET:15,TONGUE:2.0,LASER_WEAK:0.5,BOOM_WEAK:0
   RUBBER:{4:0.85,7:0.70},DEATH_MIN_T:45,DEATH_MIN_DMG:30,DEATH_GRACE:15,GLOAT:3,BELCH:1.2,BOT_BELCH:[15,25],HEADS:5,ADDS_CAP:8};
 function mgSetK(k,v){if(!(k in MG_K))return false;MG_K[k]=v;return true;}   /* test seam (unknown names are refused: frozen) */
 
-/* ---- the registry: packages register at THEIR top level (file order m0, m1, m2, m3, then the HR block's m4) ---- */
+/* ---- the registry: packages register at THEIR top level (file order m0, m1, m2, m3) ---- */
 var MGREG={
   /* M1 · the Bite */
   stamp:null,        /* (blocks,x0,z0) -> void: writes the current layout into a generating overworld chunk that overlaps the site */
@@ -88,12 +87,10 @@ var MGREG={
   world:null,        /* the M1 API object (plan 5.1): eat, put, reset, door, safeCell, bonePile, protect, placeOK, grapNo, tick, ... */
   /* M2 · the fight */
   fight:null,        /* the M2 API object (plan 5.2): tick, wake, brain, preHurt, onKill, onDie, onRespawn, steal, egg, ... */
-  /* M3 · the OG model and VFX; M4 · Hyperreal */
-  rig:{og:null,hr:null},   /* (opts) -> rig (plan 5.3): opts.kind 'boss'|'effigy'|'proxy'; opts.skin 'og'|'hr' */
-  mesh:{},           /* mt -> (G,mats,opts) -> {G,legs,mats[,hrM]}: OG bodies of his adds/parts (M3); mesh_hr for HR (M4) */
-  mesh_hr:{},
-  fx:null,           /* the M3 VFX API object (plan 5.3): draw, burst, dress, decal, ... (M4 may wrap it for HR) */
-  hrOn:()=>false,    /* M4: true while the Hyperreal cast is live (core text never names HRE/TP.hr: tB/tC statics) */
+  /* M3 · the model and VFX */
+  rig:{og:null},     /* (opts) -> rig (plan 5.3): opts.kind 'boss'|'effigy'|'proxy' */
+  mesh:{},           /* mt -> (G,mats,opts) -> {G,legs,mats}: bodies of his adds/parts (M3) */
+  fx:null,           /* the M3 VFX API object (plan 5.3): draw, burst, dress, decal, ... */
   /* shared lists */
   tick:[],onReset:[],onLoad:[],onRound:[],onBoot:[],onFar:[],onNear:[],
   music:null         /* M2: (prev) -> new musicTick, installed by mgBoot OUTSIDE every PART's wrapper */
@@ -113,8 +110,6 @@ function mgMobMesh(mt,G,mats,opts){                                             
   if(mt==='demon'){const fig=MGF_FIG;MGF_FIG=0;const f=MGREG.rig.og;
     if(f){const r=f({kind:fig?'proxy':'effigy',skin:'og'});if(r&&r.root){r.root.userData.mgRig=r;return {G:r.root,legs:[],mats:[]};}}
     return mgFallbackMesh(G,mats,fig?0:1);}
-  const fh=opts&&opts.hr&&MGREG.hrOn()?MGREG.mesh_hr[mt]:null;
-  if(fh){const r=fh(G,mats,opts);if(r)return r;}
   const f=MGREG.mesh[mt];if(f){const r=f(G,mats,opts);if(r)return r;}
   return mgFallbackMesh(G,mats,0);}
 function mgFallbackMesh(G,mats,light){                                                   /* never crash on a missing body */
@@ -255,7 +250,7 @@ function mgBoot(){                                                              
 function mgIsHis(e){return !!(e&&e.t==='mob'&&MOBT[e.mt]&&MOBT[e.mt].mg);}
 function mgEnt(mt,x,y,z,G,o){const T=MOBT[mt];                                             /* the spawnMob entity shape, no makeMobMesh */
   return Object.assign({t:'mob',mob:true,mt,hp:T.hp,hw:T.hw,h:T.h,hostile:!!T.hostile,x,y,z,vx:0,vy:0,vz:0,onGround:false,yaw:0,
-    mode:'idle',tT:0,dir:0,atkT:0,hurtT:0,burnAcc:0,fuse:0,hissed:false,mesh:G,legs:[],mats:[],hrM:null,anim:0,pkeep:1},o||{});}
+    mode:'idle',tT:0,dir:0,atkT:0,hurtT:0,burnAcc:0,fuse:0,hissed:false,mesh:G,legs:[],mats:[],anim:0,pkeep:1},o||{});}
 function mgAddEnt(e,ahead){MGF.add.push([e,ahead||null]);return e;}                      /* queued: inserted by tickMalg, never mid-loop */
 function mgFlushAdds(){if(!MGF.add.length)return;
   for(const [e,ah] of MGF.add.splice(0)){if(e.mesh&&!e.mesh.parent)scene.add(e.mesh);
@@ -265,11 +260,11 @@ function mgPurge(keepBoss){for(const e of entities){if(e.dead||!mgIsHis(e))conti
     if(e.mgBoss&&keepBoss)continue;removeEnt(e);}
   MGF.add.length=0;if(!keepBoss)MGF.boss=null;}
 function mgSpawnBoss(round){                                                              /* only from tickMalg (M2's fight.tick) */
-  const F=mgF(),skin=MGREG.hrOn()&&MGREG.rig.hr?'hr':'og',f=MGREG.rig[skin]||MGREG.rig.og;
+  const F=mgF(),skin='og',f=MGREG.rig.og;
   let r=null;if(f)try{r=f({kind:'boss',skin,round});}catch(err){mgFail('rig',err);}
   const G=r&&r.root?r.root:mgFallbackMesh(new THREE.Group(),[],1).G;
   const e=mgEnt('demon',MGC.X,F,MGC.Z,G,{mgBoss:1,mgRig:r,mgSkin:skin,mgNoBot:1,hp:MG_K.BAR,round:round|0||1});
-  if(typeof shadowify==='function'&&skin==='og')shadowify(G);
+  if(typeof shadowify==='function')shadowify(G);
   G.position.set(e.x,e.y,e.z);
   for(const x of entities)if(!x.dead&&x.mt==='demon'&&x.mgBoss)removeEnt(x);                /* never two */
   scene.add(G);entities.push(e);MGF.boss=e;return e;}
@@ -369,7 +364,7 @@ idef(MGC.JAW,{name:"Malgorath's Jaw",icon:'tool_3_3',stack:1,hide:true,tool:{typ
   ipaint:(c,R)=>{c.clearRect(0,0,16,16);c.fillStyle='#d8cfb8';c.fillRect(3,11,10,3);c.fillStyle='#5a1a14';c.fillRect(4,5,8,6);
     c.fillStyle='#f4ecd8';for(let i=0;i<4;i++){c.fillRect(4+i*2,5,1,2);c.fillRect(5+i*2,9,1,2);}c.fillStyle='#ff6a1a';c.fillRect(7,7,2,1);}});
 
-/* ---- exports (spread into __vox right after PGEX: TPEX and core keys win; m_static checks no key is shadowed) ---- */
+/* ---- exports (spread into __vox right after PGEX: core keys win; m_static checks no key is shadowed) ---- */
 var MGEX={mgStubs:'',getMALG:()=>MALG,getMGF:()=>MGF,getMGL:()=>MGL,getMGA:()=>MGA,mgTel:()=>MGT,mgSetK,getMGK:()=>MG_K,mgInfo,mgCore,
   mgG,mgF,mgGF,mgRw,mgPol,mgZone,mgIn,mgArena,mgSite,mgSiteCell,mgInSiteXZ,mgBand,mgNoStruct,mgLayoutAt,mgHit,mgReset,mgDefault,
   mgAddHurt,mgAddDie,mgDraw,mgTelHit,mgTelEscape,mgMech,mgSaveFields,mgLoad,mgLoadDemon,mgVerLess,mgProtect,mgWrite,mgRevertSite,mgProtected,mgPlaceOK,mgBonePile,mgSpawnBoss,mgPurge,mgPart,mgCut,mgDeathMsg,

@@ -115,13 +115,13 @@ function mg1FxWrite(it,old){const tag=it[5],x=it[0]+0.5,y=it[1]+0.5,z=it[2]+0.5;
 /* ---- pooled visuals (lazy, never at load; disposed on reset and when Dan goes far) ---- */
 function mg1Decal(x,y,z){if(MG1.decal.length>=32){const d=MG1.decal.find(q=>!q.live);if(!d)return;mg1DecalSet(d,x,y,z);return;}
   if(!MG1.decalM)MG1.decalM={g:new THREE.BoxGeometry(1.02,1.02,1.02),m:new THREE.MeshBasicMaterial({color:0x000000})};
-  const m=new THREE.Mesh(MG1.decalM.g,MG1.decalM.m);m.userData.hr=1;m.castShadow=false;m.receiveShadow=false;const d={m,live:0};MG1.decal.push(d);mg1DecalSet(d,x,y,z);}
+  const m=new THREE.Mesh(MG1.decalM.g,MG1.decalM.m);m.castShadow=false;m.receiveShadow=false;const d={m,live:0};MG1.decal.push(d);mg1DecalSet(d,x,y,z);}
 function mg1DecalSet(d,x,y,z){d.live=1;d.t=0;d.x=x;d.y=y;d.z=z;d.m.position.set(x+0.5,y+0.5,z+0.5);d.m.visible=true;if(!d.m.parent)scene.add(d.m);}
 function mg1Glows(dt){const want=[];if(MGF.live)for(const s of MG1.seen.values())if(!s.liq&&!s.q)want.push(s);
   want.sort((a,b)=>a.t-b.t);const n=Math.min(32,want.length);
   if(n&&!MG1.glowM){MG1.glowM={g:new THREE.BoxGeometry(1.08,1.08,1.08),m:new THREE.MeshBasicMaterial({color:0x9a3cff,transparent:true,opacity:0.35,depthWrite:false})};
     if(THREE.AdditiveBlending!==undefined)MG1.glowM.m.blending=THREE.AdditiveBlending;}
-  while(MG1.glow.length<n){const m=new THREE.Mesh(MG1.glowM.g,MG1.glowM.m);m.userData.hr=1;m.castShadow=false;m.receiveShadow=false;MG1.glow.push(m);}   /* no shadow rule in Hyperreal */
+  while(MG1.glow.length<n){const m=new THREE.Mesh(MG1.glowM.g,MG1.glowM.m);m.castShadow=false;m.receiveShadow=false;MG1.glow.push(m);}
   const now=MGF.clock;if(MG1.glowM)MG1.glowM.m.opacity=0.22+0.16*Math.sin(now*9);
   for(let i=0;i<MG1.glow.length;i++){const m=MG1.glow[i];
     if(i<n){const s=want[i],age=now-s.t,j=age>MG_K.M1_EAT-1?0.05*Math.sin(now*61+i):0.015*Math.sin(now*23+i);   /* it shudders, harder at the end */

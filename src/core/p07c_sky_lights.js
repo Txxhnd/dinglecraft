@@ -157,9 +157,20 @@ function _tickClouds(dt){
     }
   }
 }
+let _shSnapX=1e9,_shSnapY=1e9,_shSnapZ=1e9,_shLastFrame=-999;
+function _syncShadowDirty(tx,ty,tz){
+  if(!renderer||!renderer.shadowMap||!renderer.shadowMap.enabled||renderer.shadowMap.autoUpdate)return;
+  const dx=Math.abs(tx-_shSnapX),dy=Math.abs(ty-_shSnapY),dz=Math.abs(tz-_shSnapZ);
+  const moved=dx>0||dy>0||dz>0;
+  const age=frameCount-_shLastFrame;
+  const jumped=dx>4||dy>4||dz>4;
+  if(jumped||(moved&&age>=2)||(!moved&&age>=4)){
+    _shSnapX=tx;_shSnapY=ty;_shSnapZ=tz;_shLastFrame=frameCount;
+    renderer.shadowMap.needsUpdate=true;
+  }
+}
 function _ss(t){t=clamp(t,0,1);return t*t*(3-2*t);}
 function updateSky(dt){
-  if(TP.hr&&HRL.on&&hrSky(dt))return;
   if(DIM!=='over'){
     if(sunSpr)sunSpr.visible=(DIM==='aether');
     if(moonSpr)moonSpr.visible=false;
@@ -185,12 +196,14 @@ function updateSky(dt){
       sunL.intensity=0.52;
       if(cloudMat&&cloudMat.color)cloudMat.color.setRGB(1,1,1);
       const a2=timeOfDay*Math.PI*2-Math.PI*0.5;
-      if(SHD.on){
-        const sr=clamp(RD*CH*0.55,36,72),tex=(sr*2)/2048;
+      if(shadowsOn()){
+        const shRes=typeof shadowMapRes==='function'?shadowMapRes():1024;
+        const sr=clamp(RD*CH*(shRes<=512?0.42:0.55),30,shRes<=512?48:72),tex=(sr*2)/shRes;
         const tx=Math.floor(P.x/tex)*tex,tz=Math.floor(P.z/tex)*tex,ty=Math.floor(P.y);
         sunL.position.set(tx+Math.cos(a2)*120,Math.max(ty+Math.sin(a2)*120,ty+24),tz+36);
         if(sunL.target){sunL.target.position.set(tx,ty,tz);
           sunL.target.updateMatrixWorld&&sunL.target.updateMatrixWorld();}
+        _syncShadowDirty(tx,ty,tz);
       }else sunL.position.set(Math.cos(a2)*100,Math.sin(a2)*100,35);
       if(sunSpr)sunSpr.position.set(camera.position.x+Math.cos(a2)*380,camera.position.y+Math.sin(a2)*380,camera.position.z+30);
       _tickClouds(dt);
@@ -276,12 +289,14 @@ function updateSky(dt){
   const lx=useMoon?-sx:sx,ly=useMoon?-sy:sy;
   if(shadowsOn()){
     sunL.castShadow=ugT<0.92;
-    const shRes=typeof shadowMapRes==='function'?shadowMapRes():2048;
-    const sr=clamp(RD*CH*0.55,36,72),tex=(sr*2)/shRes;
+    const shRes=typeof shadowMapRes==='function'?shadowMapRes():1024;
+    const sr=clamp(RD*CH*(shRes<=512?0.42:0.55),30,shRes<=512?48:72),tex=(sr*2)/shRes;
     const tx=Math.floor(P.x/tex)*tex,tz=Math.floor(P.z/tex)*tex,ty=Math.floor(P.y);
-    sunL.position.set(tx+lx*120,Math.max(ty+ly*120,ty+24),tz+36);
+    sunL.position.set(tx+lx*110,Math.max(ty+ly*110,ty+28),tz+38);
+    if(sunL.shadow&&typeof shadowSoftRadius==='function')sunL.shadow.radius=shadowSoftRadius(shRes);
     if(sunL.target){sunL.target.position.set(tx,ty,tz);
       sunL.target.updateMatrixWorld&&sunL.target.updateMatrixWorld();}
+    _syncShadowDirty(tx,ty,tz);
   }else sunL.position.set(lx*100,Math.max(ly*100,20),35);
   sunSpr.position.set(camera.position.x+sx*380,camera.position.y+sy*380,camera.position.z+30);
   moonSpr.position.set(camera.position.x-sx*380,camera.position.y-sy*380,camera.position.z-30);
@@ -302,7 +317,6 @@ function setupTorchLights(){
   }
 }
 function updateTorchLights(){
-  if(TP.hr&&HRL.on){hrTorches();return;}
   const maxTL=typeof GFX!=='undefined'?Math.min(TLIGHTS.length,GFX.tlit|0):TLIGHTS.length;
   if(maxTL<=0){for(let i=0;i<TLIGHTS.length;i++)TLIGHTS[i].intensity=0;return;}
   _tClock+=0.016;

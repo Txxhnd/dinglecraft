@@ -3,13 +3,13 @@
 /* PART 56 — THE CREATIVITY UPDATE (v6.2). c0 contract (lead). c1 paintings, c2 music */
 /* ===================================================================== */
 /* FROZEN after Build S0 (the creativity build plan, section 3): additive changes only, through the lead.
-   Load rules (plan section 1): PART 56 runs after PARTs 1-53 and BEFORE PART 55 (Puppet Purgatory) and PART 54 (texture packs).
-   At top level it may use PARTs 1-53 only: MP, PREG, PGEX, TP, TPEX and every hr* name are runtime-only and typeof-guarded.
+   Load rules (plan section 1): PART 56 runs after PARTs 1-53 and BEFORE PART 55 (Puppet Purgatory).
+   At top level it may use PARTs 1-53 only: MP, PREG and PGEX are runtime-only and typeof-guarded.
    No Math.random, Date.now, performance.now, fetch or THREE constructor at top level, and nothing at all on a per-frame path
    while no creativity block entity exists and no editor is open (og_trace's nocrea parity session digests both builds).
    Tiles are registered at boot (crTiles, from hook C0-01 at the top of buildAtlas), AFTER every PART's top-level tile() calls,
    so the purgatory slots 222-284 never move; our painters are seeded by tile NAME, so a slot shift never changes a pixel. */
-const CREX={crStubs:''};CREX.__crx=CREX;           /* spread FIRST into window.__vox (PGEX, TPEX and core keys win). Every
+const CREX={crStubs:''};CREX.__crx=CREX;           /* spread FIRST into window.__vox (PGEX and core keys win). Every
    _stub/c<d>_stub.js does CREX.crStubs+='<d>'; real package files never touch it (suites skip checks that need a stubbed package) */
 
 /* ---- ids (plan 2.1; the only place symbolic creativity ids are assigned). 212 stays undefined (lootFill's latent id),

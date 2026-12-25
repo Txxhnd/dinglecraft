@@ -18,7 +18,6 @@ const md5=s=>crypto.createHash('md5').update(s).digest('hex');
 boot.run(async()=>{
   const stubs=V.mpInfo().stubs,DEFS=V.DEFS,B=V.B,IT=V.IT;
   const G=fs.readFileSync(boot.BUILD+'game.js','utf8'),HH=fs.readFileSync(boot.BUILD+'head.html','utf8');
-  const full=G.indexOf('/* ---- PART 54: t0_contract.js ---- */')>=0;
 
   /* ---- ids (plan 2.1 / 2.2) ---- */
   const BLK=[99,117,118,119,247];for(let i=149;i<=189;i++)BLK.push(i);
@@ -61,8 +60,8 @@ boot.run(async()=>{
   const hookRan=d=>true;   /* every purgatory hook is folded into the sources: the hook-dependent checks always run */
 
   /* ---- PART 55 declarations ---- */
-  const i55=G.indexOf('/* ---- PART 55: '),i54=full?G.indexOf('/* ---- PART 54: t0_contract.js ---- */'):G.search(/\nif\(typeof window==='undefined'\|\|typeof __VOXTEST/);
-  ok('PART 55 is spliced before PART 54 (or the export branch) and starts with p0_contract.js',i55>0&&i54>i55&&G.startsWith('/* ---- PART 55: p0_contract.js ---- */',i55));
+  const i55=G.indexOf('/* ---- PART 55: '),i54=G.search(/\nif\(typeof window==='undefined'\|\|typeof __VOXTEST/);
+  ok('PART 55 sits before the export branch and starts with p0_contract.js',i55>0&&i54>i55&&G.startsWith('/* ---- PART 55: p0_contract.js ---- */',i55));
   const p55=G.slice(i55,i54),core=G.slice(0,i55)+G.slice(i54);
   const decl=t=>{const out=[];const re=/^(?:async\s+)?function\s*\*?\s*([A-Za-z_$][\w$]*)|^var\s+([A-Za-z_$][\w$]*)/gm;let m;while((m=re.exec(t)))out.push(m[1]||m[2]);return out;};
   const cd=new Set(decl(core)),pd=decl(p55),dd=pd.filter((n,i)=>cd.has(n)||pd.indexOf(n)!==i);
@@ -128,10 +127,9 @@ boot.run(async()=>{
   ok('the Programme pages are '+pagesTxt.length+' chars (<= 10,000)',pagesTxt.length<=10000);
   if(stubs.indexOf('5')<0&&typeof V.purgGuide==='function'){const g=V.purgGuide({name:'honeybee_mc',dim:'puppet',inv:[],armor:[]})||'';ok('PURG_GUIDE is <= 10,000 chars ('+g.length+')',g.length<=10000);}
   else skip('PURG_GUIDE size','P5 on its stub');
-  {const paF=boot.P.TOOLS+'art/texpacks/pack_assets.py',pa=fs.existsSync(paF)?fs.readFileSync(paF,'utf8'):'',ts=fs.readFileSync(path.join(__dirname,'..','texpacks','tA_static.js'),'utf8');
-   const g55=GUARDS.sections.find(s=>s.name==='PART 55');   /* split repo: scripts/guards.json is the build's (and the gate's) cap table */
-   ok('the three HTML/asset caps are equal (scripts/guards.json html_cap, pack_assets.py std, tA_static std = 45 MB)',GUARDS.html_cap===45000000&&/'std':.*cap=45_000_000/.test(pa)&&/std:45e6/.test(ts));
-   ok('the gate guards PART 55 at 950,000 B (scripts/guards.json)',!!g55&&g55.cap===950000&&g55.from==='/* ---- PART 55: '&&g55.to==='/* ---- PART 54: t0_contract.js ---- */');}
+  {const g55=GUARDS.sections.find(s=>s.name==='PART 55');
+   ok('the HTML cap is 45 MB (scripts/guards.json)',GUARDS.html_cap===45000000);
+   ok('the gate guards PART 55 at 950,000 B (scripts/guards.json)',!!g55&&g55.cap===950000&&g55.from==='/* ---- PART 55: '&&g55.to==="\nif(typeof window==='undefined'||typeof __VOXTEST");}
 
   /* ---- spoilers (plan 8.1, audit A12) ---- */
   const P1=/\belbow\b|felt dan|\bbroom\b|\bstrike\b|hand slid|under the floor|flinch/i,ARM=/\barm\b/i;
@@ -144,10 +142,9 @@ boot.run(async()=>{
     if(P1.test(t))sp.push(p.id+':strict');if(n>=7&&ARM.test(t))sp.push(p.id+':arm');
     if(/puppeteer/i.test(t.replace(/Puppeteer Forearm|Puppeteer Knuckle|The Puppeteer's Gauntlet/g,'')))sp.push(p.id+':puppeteer');}
   ok('pages 1-12 keep the reveals (no elbow, Felt Dan, broom, Strike, hand slid, under the floor, flinch; no arm from page 7)'+(sp.length?' ('+sp.join(',')+')':''),sp.length===0);
-  if(full){const pn=V.PATCH_LOG.find(e=>e.v==='6.1')||{lines:[]},nl=pn.lines.join(' ');   /* v6.2: the 6.1 entry is no longer the newest */
+  {const pn=V.PATCH_LOG.find(e=>e.v==='6.1')||{lines:[]},nl=pn.lines.join(' ');
     ok('the v6.1 patch notes tease only (strict spoiler regex)',pn.v==='6.1'&&pn.lines.length>0&&!/\barm\b|puppeteer|felt dan|broom|strike|hand slid|elbow/i.test(nl));
     ok('the help screen is Controls only: no Puppet Purgatory blurb (the door is still found by the structure compass)',!HH.includes('<b>Puppet Purgatory</b>')&&/<h2>Controls<\/h2>/.test(HH));}
-  else skip('patch notes','DC_NO_TEX build (stage 2 did not run)');
 
   /* ---- verbatim pages (audit A10) ---- */
   const fxp=JSON.parse(fs.readFileSync(boot.FIX+'pages_fixture.json','utf8'));

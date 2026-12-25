@@ -248,7 +248,6 @@ function mpArrive(){if(DIM==='puppet')return;
   P.x=M[0]+0.5;P.z=M[2]+0.5;P.y=mpSafeY(P.x,M[1],P.z);P.yaw=Math.PI;P.pitch=0;P.vx=P.vy=P.vz=0;P.fallD=0;
   if(typeof purgBotsEnter==='function')try{purgBotsEnter();}catch(err){mpFail('purgBotsEnter',err);}
   for(const f of PREG.onEnter)try{f();}catch(err){mpFail('onEnter',err);}
-  if(typeof hrPgPrewarm==='function')try{hrPgPrewarm();}catch(err){mpFail('hrPgPrewarm',err);}
   redrawHotbar();drawStats();}
 function mpGiveProgramme(hurl){if(DIM!=='puppet'||mpHas(IT.PG_PROGRAMME))return false;
   mpGive({id:IT.PG_PROGRAMME,count:1},'programme');

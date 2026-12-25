@@ -60,17 +60,11 @@ function pmFaceEyes(R,H,o,jh,uh,seed){
    o={w,h,d,col,jaw,mouth,y,face,paint,eyes:{s,gap,y,white,pupil,pw,ph,style:'pp'|'googly'|'slit'|'lid',crook}} */
 function pmHead(R,par,o){const H=pmG(par,0,o.y||0,o.z||0),uh=o.h*(o.split||0.62),jh=o.h-uh;
   const up=pmB(R,H,o.w,uh,o.d,o.col,0,jh+uh/2,0,o.face?{face:o.face,paint:o.paint}:null);
-  const hrf=o.hrFace?pmHrFace(R,up,o.hrFace):false;
   pmB(R,H,o.w*0.84,0.05,o.d*0.84,o.mouth||'#3a0d14',0,jh,0,{shared:1});
   const jp=pmG(H,0,jh,-o.d/2);
   const jaw=pmB(R,jp,o.w*(o.jw||0.96),jh,o.d*0.96,o.jaw||o.col,0,-jh/2,o.d*0.48);
   const eyes=pmFaceEyes(R,H,o,jh,uh,PMR.n);
-  if(hrf)for(const E of eyes)E.g.visible=false;                      /* the painted face has its own eyes */
   return {H,up,jaw:jp,eyes,uh,jh};}
-/* in Hyperreal a head may wear a packed face texture (o.hrFace; only Felt Dan has one today): P7's hrPgFace gives the texture
-   (null in OG or when that id is not packed), and it goes on the head's +z side */
-function pmHrFace(R,mesh,id){if(typeof hrPgFace!=='function')return false;let tx=null;try{tx=hrPgFace(id);}catch(err){tx=null;}if(!tx)return false;
-  const fm=new THREE.MeshLambertMaterial({map:tx});R.pm.push(fm);const m=Array.isArray(mesh.material)?mesh.material[0]:mesh.material;mesh.material=[m,m,m,m,fm,m];return true;}
 /* felt mitt with a thumb and a thin black rod dangling from the wrist */
 function pmMitt(R,par,s,col,x,y,z,rod){const g=pmG(par,x,y,z);pmB(R,g,0.16,0.19,0.12,col,0,0,0);pmB(R,g,0.06,0.09,0.07,col,s*0.09,0.03,0.02);
   if(rod!==false)pmB(R,g,0.025,0.6,0.025,'#141414',0,-0.38,0,{shared:1});return g;}
@@ -137,11 +131,9 @@ PM_RIGS.pgfeltdan=(R,G,o)=>{const g='#a87e52',dk='#7a5a36';const root=pmG(G,0,0,
   const aL=pmG(root,-0.36,1.36,0),aR=pmG(root,0.36,1.36,0);
   pmB(R,aL,0.2,0.66,0.22,g,0,-0.3,0);pmB(R,aR,0.2,0.6,0.22,g,0,-0.27,0);
   const fist=pmB(R,aR,0.44,0.44,0.44,'#b88c5e',0,-0.74,0.04);
-  const hp=pmG(root,0,1.4,0);let faceMat=null;
-  if(typeof hrPgFace==='function'){try{const tx=hrPgFace('pgface_feltdan');if(tx)faceMat=new THREE.MeshLambertMaterial({map:tx});}catch(err){}}
-  const head=faceMat?pmB(R,hp,0.5,0.5,0.5,g,0,0.25,0,{}):pmB(R,hp,0.5,0.5,0.5,g,0,0.25,0,{face:'pgfd_face',paint:(c,e)=>{e(0,0,16,16,g);
+  const hp=pmG(root,0,1.4,0);
+  pmB(R,hp,0.5,0.5,0.5,g,0,0.25,0,{face:'pgfd_face',paint:(c,e)=>{e(0,0,16,16,g);
     for(let i=1;i<15;i+=3){e(i,1,2,1,'#f4f4ea');e(i,14,2,1,'#f4f4ea');}e(4,11,8,1,'#4a3018');e(3,10,1,1,'#4a3018');e(12,10,1,1,'#4a3018');}});
-  if(faceMat){const m=head.material;head.material=[m,m,m,m,faceMat,m];R.pm.push(faceMat);}
   const eyes=[];for(const s of [-1,1]){const eg=pmG(hp,s*0.12,0.3,0.26);pmB(R,eg,0.15,0.15,0.03,'#2a1e14',0,0,0,{shared:1});   /* button eyes */
     for(const [hx,hy] of [[-1,-1],[1,-1],[-1,1],[1,1]])pmB(R,eg,0.025,0.025,0.01,'#7a6448',hx*0.03,hy*0.03,0.018,{shared:1});eyes.push({g:eg,p:null,s:0.15});}
   return {root,head:hp,eyes,armL:aL,armR:aR,fist,jaw:null};};
@@ -351,7 +343,7 @@ function pmProp(kind){const R={pm:[],own:{},legs:[]},G=new THREE.Group(),S={shar
   else if(kind==='kitchenArm'){const a=pmRig({kind:'arm',segs:4,len:2.4});G.add(a.G);G.userData.arm=a.parts;}
   return G;}
 
-/* ---- per-frame rig animation helpers (called from P3 brains; every one checks the parts exist: a Hyperreal body has none) ---- */
+/* ---- per-frame rig animation helpers (called from P3 brains) ---- */
 /* pupils: lock (track hard) or wander; target point in world space */
 function pmEyes(e,pr,tx,ty,tz,lock,dt){if(!pr||!pr.eyes||!pr.eyes.length)return;
   const yw=e.yaw||0,cy=Math.cos(yw),sy=Math.sin(yw);let lx=0,ly=0;
@@ -380,8 +372,8 @@ function pmArmsTick(dt){if(!PMR.arms.length)return;
   if(!P)return;
   for(const e of L)e._ad=Math.hypot(e.x-P.x,e.z-P.z);
   L.sort((a,b)=>a._ad-b._ad);
-  for(let i=0;i<L.length;i++){const e=L[i],G=e.parmG;if(!G)continue;G.visible=i<PMR.armVis&&!e.hrM;const far=e._ad>PMR.armFar,A=G.userData.parts;
+  for(let i=0;i<L.length;i++){const e=L[i],G=e.parmG;if(!G)continue;G.visible=i<PMR.armVis;const far=e._ad>PMR.armFar,A=G.userData.parts;
     if(A)for(const s of A.segs)s.visible=!far;if(A&&A.watch)A.watch.visible=!far;}}
 
-/* the OG rigs of every P3 type (P0-32 asks PREG.mesh first; P7's Hyperreal bodies come before it for the types it models) */
+/* the rigs of every P3 type */
 for(const k in PM_NAMES)PREG.mesh[k]=(G,mats,mt)=>pmRigInto(mt,G,mats);

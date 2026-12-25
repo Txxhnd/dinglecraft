@@ -1,7 +1,7 @@
 /* ----- boot + main loop ----- */
 let autoT=0,lastT=0,_lastVig=-1,_lastWov=-1,_pausedRendered=false;
 let vegSway=false,RES_SCALE=1;
-const _vegU={uVegT:{value:0},uVegOn:{value:0}};
+const _vegU={uVegT:{value:0},uVegOn:{value:0},uDecStart:{value:52.0},uDecEnd:{value:84.0}};
 function setVegSway(on){vegSway=!!on;_vegU.uVegOn.value=vegSway?1.0:0.0;}
 function setResScale(v){
   RES_SCALE=clamp(+v||1,0.5,1);
@@ -20,28 +20,72 @@ function boot(){
     if(saved&&saved.gfx&&saved.gfx.msaa!==undefined)wantMsaa=!!saved.gfx.msaa;
     else if(typeof isLowPowerGPU==='function'&&typeof uiLive==='function'&&uiLive())wantMsaa=!isLowPowerGPU();
   }catch(e){}
-  renderer=new THREE.WebGLRenderer({canvas:$('gl'),antialias:wantMsaa,powerPreference:'low-power'});
+  renderer=new THREE.WebGLRenderer({canvas:$('gl'),antialias:wantMsaa,stencil:false,powerPreference:'low-power'});
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
   renderer.setSize(window.innerWidth,window.innerHeight);
   camera=new THREE.PerspectiveCamera(75,window.innerWidth/window.innerHeight,0.08,1200);
   camera.rotation.order='YXZ';
   scene=new THREE.Scene();
   scene.add(camera);
+  if(typeof installSoftShadowShader==='function')installSoftShadowShader();
   buildAtlas();
   matOp=new THREE.MeshLambertMaterial({map:atlasTex,vertexColors:true});
+  if(typeof voEnhanceBlockMat==='function'){
+    voEnhanceBlockMat(matOp,'opaque');
+  }else{
+    matOp.customProgramCacheKey=()=>'dc_op_greedy_v1';
+    matOp.onBeforeCompile=(sh)=>{
+      sh.vertexShader='attribute vec2 aTile;\nvarying vec2 vTile;\n'+sh.vertexShader.replace(
+        '#include <uv_vertex>',
+        '#include <uv_vertex>\nvTile=aTile;'
+      );
+      sh.fragmentShader='varying vec2 vTile;\n'+sh.fragmentShader.replace(
+        '#include <map_fragment>',
+        '#ifdef USE_MAP\n'+
+        '\tvec2 dcUv = vTile.x > 0.5 ? vec2( floor( vTile.x - 0.5 ) * 0.03125, 1.0 - floor( vTile.y + 0.5 ) * 0.03125 ) + 0.00048828125 + fract( vUv ) * 0.0302734375 : vUv;\n'+
+        '\tvec4 texelColor = texture2D( map, dcUv );\n'+
+        '\ttexelColor = mapTexelToLinear( texelColor );\n'+
+        '\tdiffuseColor *= texelColor;\n'+
+        '#endif'
+      );
+    };
+  }
   matCut=new THREE.MeshLambertMaterial({map:atlasTex,vertexColors:true,alphaTest:0.5,side:THREE.DoubleSide});
-  matCut.onBeforeCompile=(sh)=>{
-    sh.uniforms.uVegT=_vegU.uVegT;
-    sh.uniforms.uVegOn=_vegU.uVegOn;
-    sh.vertexShader='attribute float aVeg;uniform float uVegT;uniform float uVegOn;\n'+sh.vertexShader.replace(
-      '#include <begin_vertex>',
-      '#include <begin_vertex>\nif(uVegOn>0.5&&aVeg>0.0){vec4 wp=modelMatrix*vec4(transformed,1.0);float sw=sin(uVegT*1.9+wp.x*1.3+wp.z*1.1)*0.048*aVeg;transformed.x+=sw;transformed.z+=sw*0.6;}'
-    );
-  };
+  if(typeof voEnhanceBlockMat==='function'){
+    voEnhanceBlockMat(matCut,'cutout');
+  }else{
+    matCut.customProgramCacheKey=()=>'dc_cut_v2';
+    matCut.onBeforeCompile=(sh)=>{
+      sh.uniforms.uVegT=_vegU.uVegT;
+      sh.uniforms.uVegOn=_vegU.uVegOn;
+      sh.vertexShader='attribute float aVeg;uniform float uVegT;uniform float uVegOn;\n'+sh.vertexShader.replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\nif(uVegOn>0.5&&aVeg>0.0){vec4 wp=modelMatrix*vec4(transformed,1.0);float vLod=1.0-smoothstep(32.0,64.0,length(cameraPosition-wp.xyz));float sw=sin(uVegT*1.9+wp.x*1.3+wp.z*1.1)*0.048*aVeg*vLod;transformed.x+=sw;transformed.z+=sw*0.6;}'
+      );
+    };
+  }
+  matDec=new THREE.MeshLambertMaterial({map:atlasTex,vertexColors:true,alphaTest:0.5,side:THREE.DoubleSide});
+  if(typeof voEnhanceBlockMat==='function'){
+    voEnhanceBlockMat(matDec,'decor');
+  }else{
+    matDec.customProgramCacheKey=()=>'dc_dec_v2';
+    matDec.onBeforeCompile=(sh)=>{
+      sh.uniforms.uVegT=_vegU.uVegT;
+      sh.uniforms.uVegOn=_vegU.uVegOn;
+      sh.uniforms.uDecStart=_vegU.uDecStart;
+      sh.uniforms.uDecEnd=_vegU.uDecEnd;
+      sh.vertexShader='attribute float aVeg;uniform float uVegT;uniform float uVegOn;uniform float uDecStart;uniform float uDecEnd;\n'+sh.vertexShader.replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\nvec4 wpDec=modelMatrix*vec4(transformed,1.0);float cDist=length(cameraPosition-wpDec.xyz);float d0=max(uDecStart,24.0);float d1=max(uDecEnd,d0+18.0);float decFade=cDist>d0?(1.0-smoothstep(d0,d1,cDist)):1.0;if(decFade<0.999){transformed.y-=(1.0-decFade)*1.05;}if(uVegOn>0.5&&aVeg>0.0){float vLod=1.0-smoothstep(32.0,64.0,cDist);float sw=sin(uVegT*1.9+wpDec.x*1.3+wpDec.z*1.1)*0.048*aVeg*vLod*decFade;transformed.x+=sw;transformed.z+=sw*0.6;}'
+      );
+    };
+  }
   matWat=new THREE.MeshLambertMaterial({map:atlasTex,vertexColors:true,transparent:true,opacity:0.72,depthWrite:false});
   if(typeof voEnhanceWaterMat==='function')voEnhanceWaterMat(matWat);
-  TP.og={op:matOp,cut:matCut,wat:matWat};
   setupSky();setupTorchLights();
+  if(renderer&&typeof renderer.compile==='function'&&typeof uiLive==='function'&&uiLive()){
+    try{renderer.compile(scene,camera);}catch(e){}
+  }
   buildHotbar();setupInput();wireMenus();
   if(typeof voWireShowcaseBtn==='function')voWireShowcaseBtn();
   addEventListener('resize',()=>{
@@ -50,9 +94,8 @@ function boot(){
     renderer.setSize(window.innerWidth,window.innerHeight);
     camera.aspect=window.innerWidth/window.innerHeight;
     camera.updateProjectionMatrix();
-    if(TP.hr&&HRL.on)hrResize();
-    if(SHD.rt){SHD.rt.setSize(Math.round(window.innerWidth*RES_SCALE),Math.round(window.innerHeight*RES_SCALE));
-      SHD.mat.uniforms.uR.value.set(window.innerWidth,window.innerHeight);}
+    if(SHD.rt){const rw=Math.max(1,Math.round(window.innerWidth*RES_SCALE)),rh=Math.max(1,Math.round(window.innerHeight*RES_SCALE));
+      SHD.rt.setSize(rw,rh);SHD.mat.uniforms.uR.value.set(rw,rh);}
   });
   $('title').style.display='flex';
   refreshWorldList();
@@ -108,7 +151,6 @@ function renderFrame(dt){
     if(vegSway)_vegU.uVegT.value+=dt;
     if(typeof voFrame==='function')voFrame(dt);
     updateTorchLights();
-    if(TP.hr)tpFrame(dt);
     updateHand(dt);
     updateCamera();applyShake();
   }else if(_pausedRendered){
@@ -125,10 +167,29 @@ function renderFrame(dt){
   const vigMul=REDUCED_MOTION?0.45:1;
   const vig=(clamp(hurtFlash*2,0,0.55)+(P.hp<=4&&P.mode==='s'?0.12:0))*vigMul;
   if(vig!==_lastVig){_lastVig=vig;$('vignette').style.opacity=vig;}
-  const wov=P.eyeWater?(TP.hr&&HRL.on?0.12:0.35):0;
-  if(wov!==_lastWov){_lastWov=wov;$('waterov').style.opacity=wov;}
-  if(TP.hr&&HRL.on)hrRender();
-  else if(SHD.on&&SHD.rt){
+  const camUW=P.eyeWater||!!(camera&&getBlock(Math.floor(camera.position.x),Math.floor(camera.position.y),Math.floor(camera.position.z))===B.WATER);
+  const wl=(typeof voComputeWaterline==='function')?voComputeWaterline():null;
+  const anyUW=camUW||!!(wl&&wl.active);
+  if(typeof updateUnderwaterPost==='function')updateUnderwaterPost(paused?0:dt,anyUW,wl);
+  const useDomWat=anyUW&&!(SHD.on&&SHD.rt);
+  const wov=useDomWat?(wl&&wl.active&&wl.lineY<1.15?Math.max(0.42,wl.sub*0.78):0.78):0;
+  const wEl=$('waterov');
+  if(wov!==_lastWov){_lastWov=wov;wEl.style.opacity=wov;}
+  if(useDomWat&&wEl&&wEl.style){
+    if(wl&&wl.active&&wl.lineY<1.12&&wl.lineY>-0.08){
+      const wt=REDUCED_MOTION?0:(typeof VO!=='undefined'?VO._time:0);
+      let poly='polygon(0% 100%,';
+      for(let i=0;i<=8;i++){
+        const u=i/8;
+        const wv=(Math.sin(u*11.0+wt*2.8)*0.6+Math.cos(u*23.0-wt*1.9)*0.4)*wl.waveAmp;
+        const topPct=Math.max(0,Math.min(100,(1-(wl.lineY+wv))*100));
+        poly+=(u*100).toFixed(1)+'% '+topPct.toFixed(1)+'%,';
+      }
+      poly+='100% 100%)';
+      wEl.style.clipPath=poly;
+    }else if(wEl.style.clipPath){wEl.style.clipPath='';}
+  }else if(wEl&&wEl.style&&wEl.style.clipPath){wEl.style.clipPath='';}
+  if(SHD.on&&SHD.rt){
     renderer.setRenderTarget(SHD.rt);renderer.render(scene,camera);
     renderer.setRenderTarget(null);renderer.render(SHD.scn,SHD.cam);
   }else renderer.render(scene,camera);

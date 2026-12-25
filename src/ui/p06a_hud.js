@@ -157,12 +157,16 @@ function updatePerfHud(dt){
   el.innerHTML=html;
   el.style.display='block';
 }
+let _dbgAcc=0,_dbgWasOn=false;
 function drawDebug(dt){
   fpsA+=dt;fpsN++;
   if(fpsA>0.5){fpsShow=Math.round(fpsN/fpsA);fpsA=0;fpsN=0;}
   updateCoords();
   updatePerfHud(dt);
-  if(!debugOn){$('debug').style.display='none';return;}
+  if(!debugOn){if(_dbgWasOn){$('debug').style.display='none';_dbgWasOn=false;}return;}
+  _dbgAcc+=dt;
+  if(_dbgWasOn&&_dbgAcc<0.25)return;
+  _dbgAcc=0;_dbgWasOn=true;
   $('debug').style.display='block';
   const bi=colInfo(Math.floor(P.x),Math.floor(P.z));
   $('debug').textContent=

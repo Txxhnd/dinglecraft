@@ -118,13 +118,13 @@ function hnPThrowDown(e,kind,lane){const A=hnA(),lx=A.laneX[lane]+0.5,fx=lx,fy=e
   const p=puSpawn(kind,fx,fy,fz,v[0],v[1],v[2],'the Pig',opt);
   if(p&&kind==='pig'&&HN_P.tint==='next'){HN_P.tint=null;p.red=1;if(p.mesh)hnPRedPig(p.mesh,true);}
   else if(p&&p.mesh)hnPRedPig(p.mesh,false);
-  e.hrS.throwT=1;mwS('pg_whoosh',fx,fy,fz);return p;}
+  e.rigS.throwT=1;mwS('pg_whoosh',fx,fy,fz);return p;}
 function hnPHogZ(){const A=hnA();const pz=P?P.z:70;for(const L of A.landings)if(L[0]>pz+1)return (L[0]+L[1])/2;return A.landings[2][0]+2;}
 /* a fastball / storm pig at a player */
 function hnPThrowAt(e,t,mode){const tb=hnFoeBody(t),T=mode==='storm'?0.75:0.6,fx=e.x,fy=e.y+2.0,fz=e.z;
   const tx=tb.x+(tb.vx||0)*T*0.5,tz=tb.z+(tb.vz||0)*T*0.5,ty=(t===P?P.y:tb.y)+0.9,v=aimLob(fx,fy,fz,tx,ty,tz,T);
   const p=puSpawn('pig',fx,fy,fz,v[0],v[1],v[2],'the Pig',{src:e,mode:'fast',pcatch:'pig'});if(p&&p.mesh)hnPRedPig(p.mesh,false);
-  e.hrS.throwT=1;mwS('pg_whoosh',fx,fy,fz);return p;}
+  e.rigS.throwT=1;mwS('pg_whoosh',fx,fy,fz);return p;}
 
 /* ---- platform pigs (her ammunition, pgtoss props): mill, dazed 2 s after landing, scurry back; hit a scurrier and it bolts ---- */
 function hnPPlatPig(x,y,z,st){spawnMob('pgtoss',x,y,z);const m=entities[entities.length-1];Object.assign(m,{kind:'plat',pst:st||'mill',pT:0,pkeep:1,hnArena:'bigpig',yaw:0});
@@ -146,7 +146,7 @@ PREG.brain.pgtoss=function(e,dt){if(puBatMove(e,dt)){hnPPigAnim(e,dt);return;}
     if(e.pst!=='bolt'&&hnPOnPlat(e.x,e.y,e.z))e.y=A.platY+1.02;}
   hnPPigAnim(e,dt);};
 function hnPPigAnim(e,dt){if(!e.mesh)return;e.mesh.position.set(e.x,e.y,e.z);e.mesh.rotation.y=e.yaw||0;
-  {const s=e.hrS||(e.hrS={});s.squeal=(e.pst==='dazed'||e.pst==='bolt'||(HN_P.line&&HN_P.line.fallen&&e.kind==='chorus'))?1:0;s.roll=0;s.speed=(e.pst==='scurry'||e.pst==='bolt'||e.pst==='mill')?1:0;}
+  {const s=e.rigS||(e.rigS={});s.squeal=(e.pst==='dazed'||e.pst==='bolt'||(HN_P.line&&HN_P.line.fallen&&e.kind==='chorus'))?1:0;s.roll=0;s.speed=(e.pst==='scurry'||e.pst==='bolt'||e.pst==='mill')?1:0;}
   const L=e.legs;if(!L||!L.body)return;
   if(L.hat)L.hat.visible=e.kind==='chorus';
   const t=MP.clock+(e.seed||0);
@@ -292,7 +292,7 @@ PREG.mesh.pgbigpig=function(G,mats){const pink=new THREE.MeshLambertMaterial({co
   const legs=[];Object.assign(legs,{body,head,jaw,eyes,arms,gl,tell});return {G,legs,mats};};
 function hnPAnim(e,dt,tx,ty,tz,lock){if(!e.mesh)return;e.mesh.position.set(e.x,e.y,e.z);e.mesh.rotation.y=e.yaw;
   if(!e.pdisp&&e.mats){e.pdisp=1;e.pmats=e.mats.slice();}
-  const s=e.hrS;if(s){s.pose=e.st==='pose'?1:0;s.charge=e.st==='charge'||e.st==='chargeTell'?1:0;s.toss=(e.st==='tossTell'?0.3:(e.st==='lift'||e.st==='smooch')?0.7:e.st==='hurl'?1:0);
+  const s=e.rigS;if(s){s.pose=e.st==='pose'?1:0;s.charge=e.st==='charge'||e.st==='chargeTell'?1:0;s.toss=(e.st==='tossTell'?0.3:(e.st==='lift'||e.st==='smooch')?0.7:e.st==='hurl'?1:0);
     s.preen=(e.st==='preen'||e.st==='admire')?1:0;if(s.throwT>0)s.throwT=Math.max(0,s.throwT-dt*2.5);}
   const L=e.legs;if(!L||!L.head)return;const t=MP.clock;let jaw=0.05+Math.abs(Math.sin(t*7))*0.08,ar=0,al=0,bx=0,glv=0;
   switch(e.st){case 'tossTell':glv=Math.min(1,e.stT/1.0);ar=al=-0.4;break;case 'lift':case 'smooch':ar=al=-3.0;jaw=0.3;break;case 'hurl':ar=al=-2.2+e.stT*6;break;

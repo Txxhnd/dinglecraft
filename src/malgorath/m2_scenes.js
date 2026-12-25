@@ -18,7 +18,7 @@ function mg2Cut(k,o){const s=Object.assign({k,t:0,beats:o.beats||[],end:o.end,sh
   for(const t of mg2Players())if(t!==P)mg2Grace(t,s.end+1);
   /* MZ: M3's rig-framed shot lists (hard cuts, never a dolly through his body) drive the camera; M2's eased shots are the fallback */
   let f3=null;if(MGREG.fx&&typeof MGREG.fx.cam==='function')try{f3=MGREG.fx.cam(k,o.full!==false);}catch(err){mgFail('cam:'+k,err);f3=null;}
-  /* MZ: the first-person hand rides the camera; in his scenes the camera is not Dan's eye, so the hand (OG held item, the Hyperreal fist)
+  /* MZ: the first-person hand rides the camera; in his scenes the camera is not Dan's eye, so the hand
      hides while the scene runs (applyCamMode puts it back on the first ordinary frame) */
   const hide=function(){if(typeof handG!=='undefined'&&handG)handG.visible=false;};
   mgCut({lines:o.lines||[],end:o.end,cam:f3?function(t){hide();try{f3(t);}catch(err){f3=null;mgFail('cam:'+k,err);mg2Cam(s,t);}}:function(t){hide();mg2Cam(s,t);},onEnd:function(){mg2SceneDone(s);}});

@@ -48,7 +48,7 @@ function hnHSeatBlow(s,spark){const e=hnAlive('bomber'),owner=spark.owner||'the 
   if(e&&!e.dead&&hnHOnSeat(e,s)&&e.hf){const F=e.hf,demo=spark.tag==='demo';
     const by=demo?'the Demolitionist':(HN.wired[s.k]||'Dan');
     hnWin(F,4.2,demo?'demo':'seat');hnHit(e,20,by,'seat');
-    e.st='air';e.kvy=Math.sqrt(2*GRAV*10);e.stT=0;e.after=demo?'untangle':'trace';e.traceS=s.i;e.hrS.blown=1;e.dazeNext=3;
+    e.st='air';e.kvy=Math.sqrt(2*GRAV*10);e.stT=0;e.after=demo?'untangle':'trace';e.traceS=s.i;e.rigS.blown=1;e.dazeNext=3;
     hnSay(demo?'HEE HEE HEE... HUH?':'WHAT? WHO WIRED MY SEAT?',2,'seat');
     if(!demo&&by==='Dan')MP.stats.splices=(MP.stats.splices|0)+1;
     hnLog(F,demo?'selfDemo':'seatBlast',{st:s.k,by});return;}
@@ -86,7 +86,7 @@ function hnHPlungeDnp(owner){const D=hnA().dnp;hnSpark(D.cord,12,owner,hnHPlate,
    welcome mat under Dan and blows him into the air (never below 4 HP). "COME BACK WHEN YOU CAN CUT A WIRE!" */
 function hnHDemoStart(){HN_H.demoDone=true;HN_H.demoT=6.5;const D=hnA().dnp;
   spawnMob('pgbomber',D.hatch[0]+0.5,33.5,D.hatch[1]+0.5);const e=entities[entities.length-1];
-  e.demo=1;e.pinv=99;e.pkeep=1;e.st='demoPop';e.stT=0;e.yaw=Math.PI;e.hrS={};HN_H.demoE=e;hnLog(null,'demo',{});}
+  e.demo=1;e.pinv=99;e.pkeep=1;e.st='demoPop';e.stT=0;e.yaw=Math.PI;e.rigS={};HN_H.demoE=e;hnLog(null,'demo',{});}
 function hnHDemoBlast(){if(!P||P.dead)return;const A=hnA();
   if(hnHInGroup(P.x,P.z,'MAT',0.4)&&P.y<37){const dmg=Math.max(0,Math.min(6,Math.floor(P.hp-4)));
     if(dmg>0)purgHit(P,dmg,'the Demolitionist','plates',{force:1,kx:0,kz:-1});P.vy=Math.max(P.vy,11);P.fallD=0;}
@@ -96,13 +96,13 @@ function hnHDemoBlast(){if(!P||P.dead)return;const A=hnA();
 function hnHLob(e,t){const tb=hnFoeBody(t),T=1.1,lx=(tb.vx||0)*T*0.7,lz=(tb.vz||0)*T*0.7;
   const tx=tb.x+lx,ty=(t===P?P.y:tb.y)+0.2,tz=tb.z+lz,fx=e.x,fy=e.y+1.6,fz=e.z,v=aimLob(fx,fy,fz,tx,ty,tz,T);
   puSpawn('bundle',fx,fy,fz,v[0],v[1],v[2],'the Demolitionist',{src:e,r:0.45,life:6});hnRing(tx,Math.floor(ty)-0.02,tz,1.1,T);
-  e.hrS.throwT=1;mwS('pg_whoosh',fx,fy,fz);}
+  e.rigS.throwT=1;mwS('pg_whoosh',fx,fy,fz);}
 /* stick a bundle on a creature (or the floor): a pgbundle prop rides the host and the fuse burns */
 function hnHStick(host,owner,x,y,z){const B0={host,owner,fuse:host?4:3,x,y,z,e:null,cd:0,beep:0};
   spawnMob('pgbundle',x,y,z);const p=entities[entities.length-1];p.kind='bundle';p.hnB=B0;p.pkeep=1;B0.e=p;
   p.relay=(d,by)=>{const h=B0.host;if(h&&h!==P&&!h.dead&&h.t==='mob'){const pb=HIT_BY,ph=HIT_HOW;HIT_BY=by;HIT_HOW=ph;try{hurtMob(h,d,0,0);}finally{HIT_BY=pb;HIT_HOW=ph;}}};
   HN_H.bundles.push(B0);if(host===P)hnWick(true);
-  const e=hnAlive('bomber');if(host&&e&&host===e){e.st='panic';e.stT=0;e.hrS.panic=1;hnSay('NO NO NO NO HEE HEE NO',1.6,'panic');}
+  const e=hnAlive('bomber');if(host&&e&&host===e){e.st='panic';e.stT=0;e.rigS.panic=1;hnSay('NO NO NO NO HEE HEE NO',1.6,'panic');}
   return B0;}
 function hnHBundleTick(dt){const e=hnAlive('bomber');
   for(const b of HN_H.bundles){if(b.dead)continue;b.fuse-=dt;b.cd-=dt;b.beep-=dt;
@@ -122,12 +122,12 @@ function hnHTouchFoe(src,r,anyMob){const o=[];if(P&&!P.dead&&src!==P)o.push(P);
   for(const m of entities){if(m.dead||m.t!=='mob'||m===src)continue;const T=MOBT[m.mt];if(T&&T.prop)continue;if(!anyMob&&!m.bot)continue;o.push(m);}
   for(const t of o){const tx=t===P?P.x:t.x,tz=t===P?P.z:t.z,ty=t===P?P.y:t.y;if(Math.hypot(tx-src.x,tz-src.z)<r&&Math.abs(ty-src.y)<1.6)return t;}return null;}
 function hnHPass(b,t,by){b.host=t;b.owner=by;b.cd=0.6;mwS('pg_honk',b.x,b.y,b.z);
-  const e=hnAlive('bomber');if(e&&t===e){e.st='panic';e.stT=0;e.hrS.panic=1;}
+  const e=hnAlive('bomber');if(e&&t===e){e.st='panic';e.stT=0;e.rigS.panic=1;}
   if(MPF.fight)hnLog(MPF.fight,'pass',{to:hnFoeName(t)||(t.mt||'?'),by});}
 function hnHBundleBlow(b){b.dead=1;if(b.e&&!b.e.dead)removeEnt(b.e);const e=hnAlive('bomber'),h=b.host;
   burstParticles(b.x,b.y,b.z,B.TNT,22,1.1);mpShake(0.35,0.35);
   if(h&&e&&h===e){if(e.hf){const F=e.hf;hnWin(F,2.2,'bundle');hnHit(e,20,b.owner||'Dan',b.owner==='the Demolitionist'?'bundle-self':'bundle');}
-    e.st='dazed';e.stT=0;e.dazeT=2;e.dazeMul=1.5;e.hrS.panic=0;hnSay('...hee.',1.2);if(e.hf)hnLog(e.hf,'bundleOnBomber',{by:b.owner});return;}
+    e.st='dazed';e.stT=0;e.dazeT=2;e.dazeMul=1.5;e.rigS.panic=0;hnSay('...hee.',1.2);if(e.hf)hnLog(e.hf,'bundleOnBomber',{by:b.owner});return;}
   if(h&&(h===P||h.bot)){purgHit(h,7,'the Demolitionist','bundle',{force:1,kx:0,kz:0});hnPush(h,0,10,0);if(h===P)hnWick(false);return;}
   if(h&&h.t==='mob'){purgHit(h,7,b.owner||'the Demolitionist','bundle',{force:1});return;}
   pBlast(b.x,b.y,b.z,2.5,5,'the Demolitionist',{self:e,how:'bundle'});}
@@ -184,7 +184,7 @@ HN_PROPS.bomber=function(spawn){const A=hnA();
   const lv=spawn('pgcleat',A.lever[0]+0.5,36,A.lever[2]+0.5,{kind:'lever'});lv.relay=(d,by)=>hnHLever(lv,d,by);};
 function hnHLever(lv,d,by){if(lv.pulled>0)return;if(!hnShears(by,2)){hnSay('It will not budge. It wants something that cuts.',1.6,'lever');return;}
   lv.pulled=1.2;mwS('pg_trapdoor',lv.x,lv.y,lv.z);const e=hnAlive('bomber');
-  if(e&&e.hf&&!e.hf.over&&!e.hf.dying&&e.st==='bomb'&&!HN_H.leverUsed){HN_H.leverUsed=true;e.st='trapdoor';e.stT=0;e.trapBy=by;e.hrS.drop=1;
+  if(e&&e.hf&&!e.hf.over&&!e.hf.dying&&e.st==='bomb'&&!HN_H.leverUsed){HN_H.leverUsed=true;e.st='trapdoor';e.stT=0;e.trapBy=by;e.rigS.drop=1;
     hnLog(e.hf,'trapdoor',{by});}
   else{const d0=HN.deco.bomber;if(d0&&d0.parts.hatch6)d0.parts.hatch6.flip=1.0;}}
 HN_DECO.bomber=function(d){const A=hnA(),g=d.g;
@@ -263,7 +263,7 @@ PREG.mesh.pgbomber=function(G,mats){const suit=new THREE.MeshLambertMaterial({co
 function hnHAnim(e,dt,tx,ty,tz,lock){const L=e.legs,t=MP.clock;if(!e.mesh)return;
   e.mesh.position.set(e.x,e.y,e.z);e.mesh.rotation.y=e.yaw;e.mesh.visible=e.st!=='hidden'&&e.st!=='underground';
   if(!e.pdisp&&e.mats){e.pdisp=1;e.pmats=e.mats.slice();}
-  hnHHr(e,dt);if(!L||!L.head)return;
+  hnHState(e,dt);if(!L||!L.head)return;
   if(L.helmet)L.helmet.rotation.z=Math.sin(t*23)*0.03;                      /* the helmet jitters with his giggle */
   const run=e.moving?Math.sin(t*16)*0.7:0;L.lg[0].rotation.x=run;L.lg[1].rotation.x=-run;
   let jaw=0.08+Math.abs(Math.sin(t*9))*0.12,arm=0,sh=0,bodyR=0,bob=0;
@@ -276,7 +276,7 @@ function hnHAnim(e,dt,tx,ty,tz,lock){const L=e.legs,t=MP.clock;if(!e.mesh)return
   L.arms[1].rotation.x=arm;L.arms[0].rotation.x=e.st==='panic'?-2.6-Math.sin(t*20)*0.6:(e.st==='air'?-2.4:0);
   L.plunger.visible=e.st!=='panic';L.satchel.visible=!!(e.hf&&e.hf.phase>=2);
   hnLook(L.eyes,e,tx,ty,tz,lock,t);}
-function hnHHr(e,dt){const s=e.hrS;if(s){s.plunge=e.st==='windup'?0.5:(e.st==='plunge'?1:0);s.seated=(e.st==='bomb'||e.st==='lightFuse')?1:0;s.splice=(e.st==='splice'||e.st==='snip'||e.st==='trace')?1:0;
+function hnHState(e,dt){const s=e.rigS;if(s){s.plunge=e.st==='windup'?0.5:(e.st==='plunge'?1:0);s.seated=(e.st==='bomb'||e.st==='lightFuse')?1:0;s.splice=(e.st==='splice'||e.st==='snip'||e.st==='trace')?1:0;
     if(e.st!=='air')s.blown=0;if(e.st!=='panic')s.panic=0;if(e.st!=='trapdoor'&&e.st!=='underground')s.drop=0;if(s.throwT>0)s.throwT=Math.max(0,s.throwT-dt*2);}}
 
 /* ---- damage multipliers (bible 10.1): braced x0.25, running x1, dazed x1.5 (melee), back turned x2 ---- */
@@ -379,7 +379,7 @@ PREG.brain.pgbomber=function(e,dt,T){
       if(u>=1){e.y=38;e.x=B1[0]+0.5;e.z=B1[1]+0.5;e.st='bomb';e.stT=0;e.remT=12;
         if(!HN_H.fuse||HN_H.fuse.done){hnHFuseStart(0);hnSay('Lights... FUSE!',1.6);hnLog(F,'fuseLit',{});}else if(HN_H.fuse.stop&&HN_H.fuse.gap<0)HN_H.fuse.stop=false;}break;}
     case 'bomb':{e.y=38;e.yaw=Math.atan2(fx-e.x,fz-e.z);lock=0.5;e.remT=(e.remT||12)-dt;
-      if(e.remT<=0){e.remT=12;const si=blind?((MPF.tick*13)%4):hnHPick();hnHPlunge(A.st[si],'the Demolitionist',false);e.hrS.throwT=1;hnSay('BANG!',0.8,'remote');}
+      if(e.remT<=0){e.remT=12;const si=blind?((MPF.tick*13)%4):hnHPick();hnHPlunge(A.st[si],'the Demolitionist',false);e.rigS.throwT=1;hnSay('BANG!',0.8,'remote');}
       if(HN_H.fuse&&HN_H.fuse.stop&&HN_H.fuse.gap>=0){e.st='toCut';e.stT=0;e.cutIdx=HN_H.fuse.gap;}break;}
     case 'toCut':{const c=A.fuse[e.cutIdx];e.y=Math.max(35,e.y-dt*8);
       if(hnHMove(e,c[0]+0.5,c[2]+0.5+0.8,5.4,dt)||e.stT>9){e.st='splice';e.stT=0;hnWin(F,4.2,'splice');hnSay('tsk tsk tsk',1.2,'splice');}break;}
@@ -392,7 +392,7 @@ PREG.brain.pgbomber=function(e,dt,T){
     case 'underground':{e.y=31;if(e.stT>=1){mwS('pg_thump');mpShake(0.6,0.5);
         for(const h of A.hatches){hnPuff(h[0]+0.5,35.5,h[1]+0.5,0.9,1.4,2);hnHOpenHatch(h[0]+0.5,h[1]+0.5,1.6);}mwS('pg_hiss');
         const h=A.hatches[(MPF.tick*11)%A.hatches.length];e.x=h[0]+0.5;e.z=h[1]+0.5;e.y=35;
-        hnWin(F,4.6,'trapdoor');hnHit(e,20,e.trapBy||'Dan','trapdoor');e.st='air';e.kvy=Math.sqrt(2*GRAV*10);e.after=null;e.hrS.blown=1;e.dazeNext=4;
+        hnWin(F,4.6,'trapdoor');hnHit(e,20,e.trapBy||'Dan','trapdoor');e.st='air';e.kvy=Math.sqrt(2*GRAV*10);e.after=null;e.rigS.blown=1;e.dazeNext=4;
         const lv=hnProp('bomber','lever');if(lv)lv.down=1;hnLog(F,'blownOut',{});}break;}
     default:e.st='dive';e.stT=0;}
   hnHAnim(e,dt,fx,fy,fz,lock);};

@@ -294,9 +294,6 @@ function voSkelMesh() {
   }
   hp.add(jw);
   r.jaw = jw;
-  r.onAnim = (e, dt, rig) => {
-    if (e.mode === 'chase' && rig.aR) rig.aR.rotation.x = -1.35 + Math.sin(rig._idleT * 6) * 0.05;
-  };
   return voAttachRig(r);
 }
 

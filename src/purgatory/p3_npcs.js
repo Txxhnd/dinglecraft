@@ -58,7 +58,7 @@ function pmPoseTick(e,dt){const p=e.pose;p.t+=dt;if(p.dur!=null&&p.t>=p.dur){pmP
   if(p.k==='nod')return false;
   e.vx*=0.5;e.vz*=0.5;e.vy-=GRAV*dt;if(!e.pfix)moveBody(e,e.vx*dt,e.vy*dt,e.vz*dt,false);
   pmPost(e,dt,{jaw:p.k==='stapled'||p.k==='bitten'?0.5+0.5*Math.abs(Math.sin(u*16)):0.1,legs:false,noBob:1,
-    hr:{pinned:p.k==='stapled'?1:0,empty:p.k==='limp'?1:0,burn:p.k==='zap'?1:0,zap:p.k==='zap'?1:0,panic:0,admire:p.k==='admire'?1:0}});
+    rig:{pinned:p.k==='stapled'?1:0,empty:p.k==='limp'?1:0,burn:p.k==='zap'?1:0,zap:p.k==='zap'?1:0,panic:0,admire:p.k==='admire'?1:0}});
   return true;}
 /* where an NPC stands: e.post, else beside the bench P2 gave it (e.pbench), on the side it came from */
 function pmPostOf(e){if(e.post)return e.post;const b=e.pbench;if(!b)return null;const cx=b[0]+0.5,cz=b[2]+0.5;let dx=e.x-cx,dz=e.z-cz;const d=Math.hypot(dx,dz)||1;
@@ -233,7 +233,7 @@ PREG.brain.pgcook=function(e,dt,T){if(pmPre(e,dt))return;const k=pmChefLayout(e)
   if(e.yank){const Y=e.yank;Y.t+=dt;const u=clamp(Y.t/0.6,0,1);e.x=Y.x0+(post[0]-Y.x0)*u;e.z=Y.z0+(post[2]-Y.z0)*u;e.y=Y.y0+(post[1]-Y.y0)*u+Math.sin(u*Math.PI)*1.2;
     if(Y.arm){const A=Y.arm.userData.arm;Y.arm.position.set(k.cc[0],k.cc[1]+0.5-u*0.3,k.cc[2]);if(A)pmArmPose(A,0,0,0,(e.x-k.cc[0])*0.6,1.6,(e.z-k.cc[2])*0.6,false);}
     if(Y.t>=0.9){if(Y.arm)pmDel(Y.arm);e.yank=null;e.x=post[0];e.z=post[2];e.y=post[1];if(Y.then)e.cook.push(Y.then);}
-    pmPost(e,dt,{jaw:0.8,legs:false,hr:{yank:1}});return;}
+    pmPost(e,dt,{jaw:0.8,legs:false,rig:{yank:1}});return;}
   /* the live-chicken chase: he vaults the counter and chases it across the mesa for up to 8 s, cleaver swinging */
   if(e.chase){const C=e.chase,h=C.hen;C.t+=dt;
     if(!h||h.dead||C.t>8||Math.hypot(h.x-e.x,h.z-e.z)<0.9){if(h&&!h.dead){h.pnodrop=1;removeEnt(h);}
@@ -244,7 +244,7 @@ PREG.brain.pgcook=function(e,dt,T){if(pmPre(e,dt))return;const k=pmChefLayout(e)
     if(pr&&pr.armR)pr.armR.rotation.x=-1.6+Math.sin(MP.clock*16)*1.2;
     for(const t of pmPlayersNear(e.x,e.z,1.4))pmChefCut(e,t,4,'cleaver');
     for(const m of entities)if(m!==e&&m!==h&&!m.dead&&m.t==='mob'&&!m.bot&&MOBT[m.mt]&&!MOBT[m.mt].npc&&!MOBT[m.mt].prop&&Math.hypot(m.x-e.x,m.z-e.z)<1.3)pmChefCut(e,m,4,'cleaver');
-    pmWalk(e,dt,mx,mz,spd,{hopV:8.6});pmTurn(e,mx,mz,dt,10);pmPost(e,dt,{look,jaw,hr:{chop:1,vault:C.t<0.5?1:0,stir:0,yank:0,talk:1,tool:0}});return;}
+    pmWalk(e,dt,mx,mz,spd,{hopV:8.6});pmTurn(e,mx,mz,dt,10);pmPost(e,dt,{look,jaw,rig:{chop:1,vault:C.t<0.5?1:0,stir:0,yank:0,talk:1,tool:0}});return;}
   /* THE GRAB: anyone behind the counter for 1.5 s goes into the stock pot */
   const behind=pmPlayersNear(post[0],post[2],5).filter(t=>pmInHut(k,t.x,t.y,t.z)&&pmChefSide(k,t.x,t.z)<0.2&&!pmInPot(k,t.x,t.y,t.z));
   for(const t of behind){t.pchefT=(t.pchefT||0)+dt;if(t.pchefT>=1.5){t.pchefT=0;pmChefGrab(e,k,t);}}
@@ -269,7 +269,7 @@ PREG.brain.pgcook=function(e,dt,T){if(pmPre(e,dt))return;const k=pmChefLayout(e)
   else if(Math.hypot(e.x-post[0],e.z-post[2])>0.5){const dx=post[0]-e.x,dz=post[2]-e.z,d=Math.hypot(dx,dz);mx=dx/d;mz=dz/d;}
   pmWalk(e,dt,mx,mz,spd);
   if(look)pmTurn(e,look[0]-e.x,look[2]-e.z,dt,10);else if(mx||mz)pmTurn(e,mx,mz,dt,8);else pmTurn(e,k.out[0],k.out[1],dt,4);
-  pmPost(e,dt,{look,lock,jaw,hr:{chop:e.cle>0?1:0,stir:e.cook.length?1:0,vault:0,yank:0,talk:jaw>0.3?1:0,tool:e.ladleT>0?1:0}});};
+  pmPost(e,dt,{look,lock,jaw,rig:{chop:e.cle>0?1:0,stir:e.cook.length?1:0,vault:0,yank:0,talk:jaw>0.3?1:0,tool:e.ladleT>0?1:0}});};
 function pmChefCut(e,t,dmg,how){const k='pcut'+(t===P?'Dan':(t.A?t.A.name:t.pid||''));if((e[k]||0)>MP.clock)return;e[k]=MP.clock+0.7;pmStrike(e,t,dmg,how);}
 function pmChefGrab(e,k,t){const p=k.pot&&k.pot.length?k.pot[Math.min(k.pot.length-1,4)]:null;if(!p)return;
   const v=aimLob(t.x,t.y,t.z,p[0]+0.5,p[1]+0.2,p[2]+0.5,0.9);pmThrow(t,v[0],v[1],v[2],'the Cook','grab',{max:1.8,to:[p[0]+0.5,p[1],p[2]+0.5]});

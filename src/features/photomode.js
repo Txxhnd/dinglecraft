@@ -126,8 +126,12 @@ function photoRenderOnce(){
   if(!photoOpen||typeof renderer==='undefined'||!renderer||!scene||!camera)return;
   photoCam();
   if(PHOTO.skyDirty&&typeof updateSky==='function'){updateSky(0);PHOTO.skyDirty=false;}
-  if(typeof TP!=='undefined'&&TP.hr&&typeof HRL!=='undefined'&&HRL.on&&typeof hrRender==='function')hrRender();
-  else if(typeof SHD!=='undefined'&&SHD.on&&SHD.rt){
+  if(typeof updateUnderwaterPost==='function'){
+    const camUW=!!(camera&&typeof getBlock==='function'&&typeof B!=='undefined'&&getBlock(Math.floor(camera.position.x),Math.floor(camera.position.y),Math.floor(camera.position.z))===B.WATER);
+    const wl=(typeof voComputeWaterline==='function')?voComputeWaterline():null;
+    updateUnderwaterPost(0.05,camUW||!!(wl&&wl.active),wl);
+  }
+  if(typeof SHD!=='undefined'&&SHD.on&&SHD.rt){
     renderer.setRenderTarget(SHD.rt);renderer.render(scene,camera);
     renderer.setRenderTarget(null);renderer.render(SHD.scn,SHD.cam);
   }else renderer.render(scene,camera);

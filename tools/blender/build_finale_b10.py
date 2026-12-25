@@ -122,7 +122,7 @@ def build_demon():
     GRASS = 0x3e8e34
     COBBLE = 0x58545e
     # Craggy organic volcanic rock & grassy boulder clusters embedded naturally into his upper back & shoulder blades!
-    body.extend([
+    scenery = [
         # Left-back craggy summit (organic rock boulder + grassy mound cap supporting the upright oak!)
         ml.make_rock_boulder("mg_stc0", (1.10, 1.02, 0.78), (-1.14, 0.52, 3.96), col, ROCK_DK, seed=23),
         ml.make_rock_boulder("mg_stc1", (0.86, 0.82, 0.44), (-1.18, 0.54, 4.30), col, DIRT,    seed=31),
@@ -134,24 +134,28 @@ def build_demon():
         # Right-back trapezius rocky boulder (half-swallows the cracked Casino Slot Machine!)
         ml.make_rock_boulder("mg_stc6", (1.06, 0.96, 0.72), ( 1.12, 0.46, 3.90), col, ROCK_DK, seed=47),
         ml.make_icosphere("mg_stc7", 0.38, ( 1.10, 0.48, 4.20), col, GRASS, scale=(1.02, 0.95, 0.32), subdiv=2),
-    ])
+    ]
 
     # Upright Gnarled Oak Tree rooted naturally in the grassy left-back summit (slightly outboard for crisp front-view horn gap!)
-    body.extend([
+    scenery.extend([
         ml.make_icosphere("mg_ok_md", 0.28, (-1.22, 0.54, 4.54), col, DIRT, scale=(1.1, 1.0, 0.45), subdiv=1),
         ml.make_cylinder("mg_ok_t1", 0.14, 0.11, 0.48, 7, (-1.26, 0.52, 4.80), col, WOOD, rot=(0.06, -0.14, 0)),
         ml.make_cylinder("mg_ok_t2", 0.11, 0.08, 0.36, 7, (-1.34, 0.50, 5.16), col, WOOD, rot=(0.04, -0.10, 0)),
+    ])
+    canopy = [
         ml.make_icosphere("mg_ok_c1", 0.44, (-1.36, 0.48, 5.46), col, LEAF,    scale=(1.12, 1.05, 0.82), subdiv=2),
         ml.make_icosphere("mg_ok_c2", 0.32, (-1.70, 0.40, 5.30), col, LEAF_HI, scale=(1.05, 1.00, 0.85), subdiv=1),
         ml.make_icosphere("mg_ok_c3", 0.30, (-1.06, 0.58, 5.32), col, LEAF,    scale=(1.00, 1.00, 0.82), subdiv=1),
         ml.make_icosphere("mg_ok_c4", 0.26, (-1.38, 0.34, 5.66), col, LEAF_HI, scale=(1.00, 0.95, 0.78), subdiv=1),
-    ])
+    ]
+    ml.tag_part(canopy, role="canopy", piv=(-1.36, 0.48, 5.46), outline=0.068)
     # Half-Swallowed Cottage Roof emerging from the rock between his shoulder blades (plank walls + pitched brick roof + chimney!)
-    body.extend([
+    scenery.extend([
         ml.make_box("mg_ct_wl", (0.62, 0.56, 0.42), (0.32, 0.86, 4.34), col, WALL, rot=(0.24, -0.08, -0.12), bevel=0.03),
         ml.make_taper_box("mg_ct_rf", 0.78, 0.70, 0.12, 0.66, 0.40, (0.34, 0.90, 4.70), col, ROOF, rot=(0.24, -0.08, -0.12), bevel=0.03),
         ml.make_box("mg_ct_ch", (0.14, 0.14, 0.30), (0.52, 0.96, 4.88), col, 0x5c2c24, bevel=0.015),
     ])
+    ml.tag_part(scenery, role="scenery", piv=(0, 0.56, 4.40), outline=0.068)
     # Half-Swallowed Cracked Casino Slot Machine embedded in his right trapezius (Bible 5.4 signature detail!)
     body.extend([
         ml.make_box("mg_cas_bd", (0.48, 0.44, 0.58), (1.22, 0.44, 4.34), col, 0x8c1e28, rot=(0.22, -0.34, -0.18), bevel=0.035),

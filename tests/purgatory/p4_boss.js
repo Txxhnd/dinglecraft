@@ -124,10 +124,12 @@ boot.run(async()=>{
     ok('...the Demolitionist panics, flapping, and runs at the nearest player to tag him back',e.st==='panic');
     tp(e.x>0?e.x-34:e.x+34,e.z,35.05);const hp0=e.hp;const blew=wait(5,()=>log('bundleOnBomber').length>0);
     ok('the bundle blows on the Demolitionist: 20 and stunned (a window)',blew&&hp0-e.hp>=19.9&&e.st==='dazed');}
-  {/* the Foam Bat sends a bundle in flight back where it came from */wait(2.5);const P=V.P,H=V.getHNH();pin(e,'post');e.stT=-99;tp(e.x,e.z-7,35.05);
+  {/* the Foam Bat sends a bundle in flight back where it came from */wait(2.5);const P=V.P,H=V.getHNH();pin(e,'post');e.stT=-99;
+    // Use the open center lane so a Comic at the station cannot catch the outbound lob.
+    e.x=0.5;e.z=-150.5;tp(e.x,e.z-7,35.05);
     sel(IT.PG_BAT);const v=V.aimLob(e.x,e.y+1.6,e.z,P.x,P.y+1,P.z,0.8);const q=V.puSpawn('bundle',e.x,e.y+1.6,e.z,v[0],v[1],v[2],'the Demolitionist',{src:e,r:0.45,life:6});
     let swung=false;for(let i=0;i<30&&!q.dead;i++){aim(e.x,e.y+1.2,e.z);const d=Math.hypot(q.x-P.x,q.y-(P.y+1.5),q.z-P.z);if(!swung&&d<2.8){V.MB.l=true;swung=true;}else V.MB.l=false;step(1);}V.MB.l=false;
-    ok('a Foam Bat swing sends the Demolitionist\u2019s bundle straight back: it sticks to him',H.bundles.some(x=>!x.dead&&x.host===e));
+    ok('a Foam Bat swing sends the Demolitionist\u2019s bundle straight back: it sticks to him',swung&&q.batted&&H.bundles.some(x=>!x.dead&&x.host===e));
     for(const x of H.bundles)x.dead=1;wait(1);}
   {/* a pie in the face: the next plunge goes to a random station */pin(e,'windup');e.stT=0;e.tgt=0;e.pblind=MP().clock+4;step(3);
     ok('a Custard Pie blinds him: he plunges a random station',log('pied').length>0);e.pblind=0;e.st='dive';e.stT=0;wait(1);}

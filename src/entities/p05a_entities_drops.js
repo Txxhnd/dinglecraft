@@ -3,6 +3,8 @@
 /* ===================================================================== */
 const entities=[];
 function _cleanupEnt(e){
+  if(e.hol&&e.hol.pclaim===e)e.hol.pclaim=null;
+  if(e.pclaim&&e.pclaim.hol===e)e.pclaim.hol=null;
   if(e.pdisp)mpDispose(e);
   if(e.mesh){scene.remove(e.mesh);}
   if(e.mats&&e.mats.length){
@@ -19,7 +21,6 @@ function _cleanupEnt(e){
     }
     e.mats=null;
   }
-  if(e.hrM){hrFree(e.hrM);e.hrM=null;}
 }
 function removeEnt(e){
   if(!e)return;
@@ -80,9 +81,8 @@ function spawnDrop(x,y,z,st,vx,vy,vz){
     if(tp3){sp=mkTool3D(st.id,0.42,true);}
     else if(wp3&&st.id===IT.SUBBTN){sp=mkSubBtnMesh();sp.isT3D=true;sp.scale.set(0.6,0.6,0.6);}
     else if(wp3){sp=mkWpn3D(st.id,0.5);}
-    else if(TP.hr&&HRW.on&&tpCubeDrop(st.id)){sp=new THREE.Mesh(mkCubeGeo(st.id,0.25),DEFS[st.id].bucket==='cut'?matCut:matOp);sp._hrCube=1;}
     else{sp=new THREE.Sprite(iconTex(st.id));sp.scale.set(0.42,0.42,0.42);}
-    m3d=(tp3||wp3||sp._hrCube)?1:0;
+    m3d=(tp3||wp3)?1:0;
   }
   scene.add(sp);
   const drop={t:'drop',x,y,z,vx:vx||0,vy:vy||0,vz:vz||0,hw:0.12,h:0.24,

@@ -857,20 +857,20 @@ function tickBots(dt){
       if(boxCollides(a.x,a.y,a.z,0.3,1.8)){a.y=surfaceTop(fx,fz)+1.02;}
       agSpawnBody(a);}else continue;}
     if(!chunkAt(Math.floor(a.e.x),Math.floor(a.e.z)))continue;
-    /* distance-based AI simulation LOD (conserves accumulated dt) */
+    /* continuous distance-dependent AI simulation LOD (conserves accumulated dt; stays full-rate in combat) */
     let stepDt=dt;
-    if(P&&!a.rx){
-      const dist=Math.hypot(a.e.x-P.x,a.e.z-P.z);
-      if(dist>96){
+    if(P&&!a.rx&&!(a.e.hurtT>0||a.swing>0)){
+      const cx=(typeof camera!=='undefined'&&camera&&camera.position)?camera.position.x:P.x;
+      const cz=(typeof camera!=='undefined'&&camera&&camera.position)?camera.position.z:P.z;
+      const dx=a.e.x-cx,dz=a.e.z-cz,d2=dx*dx+dz*dz;
+      if(d2>1296){ // >36 blocks: smoothstep interval up to 0.085s at 104 blocks
+        const t=clamp((Math.sqrt(d2)-36)/68,0,1);
+        const interval=(t*t*(3-2*t))*0.085;
         a._lodDt=(a._lodDt||0)+dt;
-        if(((frameCount+_bi)&3)!==0)continue;
+        if(a._lodDt<interval)continue;
         stepDt=Math.min(0.2,a._lodDt);a._lodDt=0;
-      }else if(dist>48){
-        a._lodDt=(a._lodDt||0)+dt;
-        if(((frameCount+_bi)&1)!==0)continue;
-        stepDt=Math.min(0.1,a._lodDt);a._lodDt=0;
       }else if(a._lodDt){stepDt=Math.min(0.1,dt+a._lodDt);a._lodDt=0;}
-    }
+    }else if(a._lodDt){stepDt=Math.min(0.1,dt+a._lodDt);a._lodDt=0;}
     agTypingTick(a,stepDt);
     agRegen(a,stepDt);
     if(GR.freezeMobs){a.ctl.mx=a.ctl.mz=0;continue;}

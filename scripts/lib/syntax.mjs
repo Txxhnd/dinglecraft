@@ -1,12 +1,12 @@
 // node --check with short reporting: file:line, the error message and (unless hidden) the quoted source line, each capped
-// at 300 characters. hrassets.js never has its source quoted (its lines are megabytes of base64).
+// at 300 characters.
 import { spawn } from 'node:child_process';
 import path from 'node:path';
 
 /**
  * Turn node --check stderr into a one-to-three-line message.
  *   name        what to call the file in the message
- *   hideSource  never quote source (used for hrassets.js, whose lines are megabytes long)
+ *   hideSource  never quote source (useful for minified bundles)
  */
 export function describeCheckError(stderr, name, hideSource = false) {
   const lineM = /:(\d+)\s*\n/.exec(stderr);

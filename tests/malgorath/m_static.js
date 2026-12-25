@@ -17,7 +17,7 @@ const V=boot({});
 boot.run(async()=>{
   const D=V.DEFS,B=V.B,MT=V.MOBT,I=V.mgInfo(),C=V.mgCore();
   const G=fs.readFileSync(boot.BUILD+'game.js','utf8'),HH=fs.readFileSync(boot.BUILD+'head.html','utf8');
-  const full=G.indexOf('/* ---- PART 54: t0_contract.js ---- */')>=0,ROOT=boot.ROOT,GD=boot.SRC.mg;
+  const ROOT=boot.ROOT,GD=boot.SRC.mg;
   const md5=b=>crypto.createHash('md5').update(b).digest('hex');
   const strip=t=>t.replace(/\/\*[\s\S]*?\*\//g,'');
   const decl=t=>{const out=[];const re=/^(?:async\s+)?function\s*\*?\s*([A-Za-z_$][\w$]*)|^(?:var|let|const)\s+([A-Za-z_$][\w$]*)/gm;let m;while((m=re.exec(t)))out.push(m[1]||m[2]);return out;};
@@ -49,7 +49,7 @@ boot.run(async()=>{
   const K=V.getMGK(),kk=Object.keys(K);
   ok('MG_K holds every frozen knob name (packages may add names in their own prefix only)',KN.split(',').every(n=>n in K)&&kk.every(n=>KN.split(',').includes(n)||/^(M1|M2|M3|M4)_/.test(n)));
   ok('MG_K.BAR is 300 (test.js pins MOBT.demon.hp) and mgSetK refuses unknown names',K.BAR===300&&V.mgSetK('NOT_A_KNOB',1)===false);
-  const RK='stamp,layoutAt,world,fight,rig,mesh,mesh_hr,fx,hrOn,tick,onReset,onLoad,onRound,onBoot,onFar,onNear,music';
+  const RK='stamp,layoutAt,world,fight,rig,mesh,fx,tick,onReset,onLoad,onRound,onBoot,onFar,onNear,music';
   ok('MGREG holds exactly the frozen slots',Object.keys(V.MGREG).join()===RK);
   ok('the geometry on seed-independent maths: Rw 36 at the cusps, 38.5 at the arcs; mgNoStruct inside 60 m only',Math.abs(V.mgRw(0)-36)<1e-9&&Math.abs(V.mgRw(Math.PI/11)-38.5)<1e-9&&V.mgNoStruct(1059,1000)&&!V.mgNoStruct(1061.5,1000.5));
   ok('MGS is the 49 overworld chunk keys of the site (59..65 x 59..65)',C.MGS.size===49&&C.MGS.has('59,59')&&C.MGS.has('65,65')&&!C.MGS.has('66,62'));
@@ -59,9 +59,9 @@ boot.run(async()=>{
   ok('__mgx is the MGEX export object',!!MX&&MX.__mgx===MX);
   const shadow=Object.keys(MX).filter(k=>V[k]!==MX[k]);
   ok('every MGEX key reaches __vox unshadowed'+(shadow.length?' ('+shadow.join(',')+')':''),shadow.length===0);
-  const others=[V.__crx,V.__pgx,full?V.__tpx:null].filter(Boolean),clash=Object.keys(MX).filter(k=>others.some(o=>k in o));
-  ok('MGEX shares no key with CREX, PGEX'+(full?' or TPEX':'')+(clash.length?' ('+clash.join(',')+')':''),clash.length===0);
-  ok('the __vox literal spreads MGEX right after PGEX (TPEX and core keys win; CREX/PGEX keep their place)',G.includes('window.__vox={...CREX,...PGEX,...MGEX,'));
+  const others=[V.__crx,V.__pgx].filter(Boolean),clash=Object.keys(MX).filter(k=>others.some(o=>k in o));
+  ok('MGEX shares no key with CREX or PGEX'+(clash.length?' ('+clash.join(',')+')':''),clash.length===0);
+  ok('the __vox literal spreads MGEX right after PGEX (core keys win; CREX/PGEX keep their place)',G.includes('window.__vox={...CREX,...PGEX,...MGEX,'));
 
   /* ---- PART 57 placement, size, files ---- */
   const i57=G.indexOf('/* ---- PART 57: m0_contract.js ---- */'),i56=G.indexOf('/* ---- PART 56: c0_contract.js ---- */');
@@ -71,30 +71,20 @@ boot.run(async()=>{
   ok('PART 57 code is '+b57+' B (<= 600,000; v6.3 MZ: raised from 400,000, all four packages real are ~431 KB)',b57<=600000);
   const files=(p57.match(/\/\* ---- PART 57: [^ ]+ ---- \*\//g)||[]).map(s=>s.slice(17,-8));
   ok('PART 57 files in package order (m0 first, then m1, m2, m3 or their stubs): '+files.join(' '),files[0]==='m0_contract.js'&&files.every((f,i)=>/^m[0-3]_/.test(f)&&(i===0||+f[1]>=+files[i-1][1])));
-  const iH=G.indexOf('/* ---- PART 57 HR: '),iLM=G.indexOf('\nfunction hrLoadModels(){'),iCast=iLM<0?-1:G.lastIndexOf('\n',iLM-1);   /* the cast loader's comment line (its wording may change) */
-  let pH='';
-  if(full){pH=iH>0&&iCast>iH?G.slice(iH,iCast):'';
-    ok('the PART 57 HR block sits right before the Hyperreal cast, after every PART 54 file, and ends with hrLoadMModels()',iH>G.indexOf('/* ---- PART 54: tC_corpse.js ---- */')&&iCast>iH&&/function hrLoadMModels\(\)\{\n[\s\S]*\n\}\n$/.test(pH));
-    ok('the HR block is '+Buffer.byteLength(pH)+' B (<= 700,000) and holds m4 files or the m4 stub',Buffer.byteLength(pH)<=700000&&/\/\* ---- PART 57 HR: (m4_[A-Za-z0-9_]+|m4_stub)\.js ---- \*\//.test(pH));}
-  else{ok('a DC_NO_TEX build has no PART 57 HR block (and no HR hooks)',iH<0&&G.indexOf('hrMgGrade(')<0);}
-
   /* ---- declarations, prefixes, determinism, core-slice rules ---- */
-  const coreTxt=G.slice(0,i57)+G.slice(i56).replace(pH,''),cd=new Set(decl(coreTxt)),pd=decl(p57),dd=pd.filter((n,i)=>cd.has(n)||pd.indexOf(n)!==i);
+  const coreTxt=G.slice(0,i57)+G.slice(i56),cd=new Set(decl(coreTxt)),pd=decl(p57),dd=pd.filter((n,i)=>cd.has(n)||pd.indexOf(n)!==i);
   ok('PART 57 declares no top-level name anything else declares (PARTs 47-50 included), none twice'+(dd.length?' ('+[...new Set(dd)].join(',')+')':''),dd.length===0);
-  if(full){const hd=decl(pH),all=new Set(decl(G.replace(pH,''))),hdup=hd.filter((n,i)=>all.has(n)||hd.indexOf(n)!==i);
-    ok('the HR block declares no top-level name anything else declares, none twice'+(hdup.length?' ('+[...new Set(hdup)].join(',')+')':''),hdup.length===0);}
-  const seg=(t,f)=>{const a=t.indexOf('/* ---- PART 57'+(f[1]==='4'?' HR':'')+': '+f+' ---- */');if(a<0)return '';const b=t.indexOf('/* ---- PART 57',a+10);return t.slice(a,b<0?t.length:b);};
-  const PFX={'0':/^(MG[A-Z_]*|MALG|mg[A-Z]\w*|tickMalg|IT_MG_JAW)$/,'1':/^(MG1\w*|mg1\w*)$/,'2':/^(MG2\w*|mg2\w*)$/,'3':/^(MG3\w*|mg3\w*)$/,'4':/^(HR_MG\w*|hrMg\w*|hrLoadMModels)$/};
-  const badN=[];for(const f of files.concat(full?(pH.match(/\/\* ---- PART 57 HR: [^ ]+ ---- \*\//g)||[]).map(s=>s.slice(20,-8)):[])){const d=f[1],s=f[1]==='4'?seg(pH,f):seg(p57,f);
+  const seg=(t,f)=>{const a=t.indexOf('/* ---- PART 57: '+f+' ---- */');if(a<0)return '';const b=t.indexOf('/* ---- PART 57',a+10);return t.slice(a,b<0?t.length:b);};
+  const PFX={'0':/^(MG[A-Z_]*|MALG|mg[A-Z]\w*|tickMalg|IT_MG_JAW)$/,'1':/^(MG1\w*|mg1\w*)$/,'2':/^(MG2\w*|mg2\w*)$/,'3':/^(MG3\w*|mg3\w*)$/};
+  const badN=[];for(const f of files){const d=f[1],s=seg(p57,f);
     for(const n of decl(s))if(!PFX[d].test(n))badN.push(f+':'+n);}
-  if(full&&pH)for(const n of decl(pH.slice(pH.indexOf('function hrLoadMModels(){'))))if(n!=='hrLoadMModels')badN.push('hrLoadMModels:'+n);
-  ok('every PART 57 top-level name is in its owner\'s prefix (m0 MG*/mg*, m1 mg1, m2 mg2, m3 mg3, m4 hrMg/HR_MG)'+(badN.length?' ('+badN.slice(0,6).join(' ')+')':''),badN.length===0);
+  ok('every PART 57 top-level name is in its owner\'s prefix (m0 MG*/mg*, m1 mg1, m2 mg2, m3 mg3)'+(badN.length?' ('+badN.slice(0,6).join(' ')+')':''),badN.length===0);
   const top=t=>strip(t).split('\n').filter(l=>/^\S/.test(l)&&!/^(function |async function |\}|\)|\])/.test(l));
-  const bad=top(p57+'\n'+pH).filter(l=>/Math\.random|Date\.now|performance\.now|\bfetch\s*\(|new\s+THREE\./.test(l));
-  ok('no Math.random, Date.now, performance.now, fetch or THREE constructor in a top-level statement of PART 57 or its HR block'+(bad.length?' ('+bad[0].slice(0,60)+')':''),bad.length===0);
+  const bad=top(p57).filter(l=>/Math\.random|Date\.now|performance\.now|\bfetch\s*\(|new\s+THREE\./.test(l));
+  ok('no Math.random, Date.now, performance.now, fetch or THREE constructor in a top-level statement of PART 57'+(bad.length?' ('+bad[0].slice(0,60)+')':''),bad.length===0);
   const s57=strip(p57);
-  ok('PART 57 never names PART 54 state (TP, TPEX, HRE, HRL, HRW, tpRegister, tpOn, hrSky...) and keeps the core-slice rules (no TP.hr&&HRL.on, no makeMobMesh({hr:1}))',
-    !/\b(TP|TPEX|HRE|HRL|HRW|HR_MOB|HR_CAST|tpRegister|tpOn|hrSky|hrTorches|hrRender|hrResize|hrShadowify|hrApplyShadows)\b/.test(s57)&&!/TP\.hr&&HRL\.on/.test(s57)&&!/makeMobMesh\([^)]*\{hr:1\}\)/.test(s57));
+  ok('PART 57 never names removed texture-pack state (TP, TPEX, HRE, HRL, HRW, tpRegister, tpOn, hrSky...)',
+    !/\b(TP|TPEX|HRE|HRL|HRW|HR_MOB|HR_CAST|tpRegister|tpOn|hrSky|hrTorches|hrRender|hrResize|hrShadowify|hrApplyShadows)\b/.test(s57));
   ok('PART 57 never names purgatory state at top level (MP, PREG, PGEX are runtime-only there)',!strip(p57).split('\n').some(l=>/^\S/.test(l)&&/\b(MP|PREG|PGEX|CRREG|CRF)\b/.test(l)&&!/^(function |var |\}|\))/.test(l)));
 
   /* ---- hooks: RETIRED at the split (6 checks: m_anchors.py ran, the 65/62 reps, anchors unique, far from the block, every hooks_M0.py
@@ -123,18 +113,17 @@ boot.run(async()=>{
   const VER=V.GAME_VERSION,NEW=Math.max(0,V.PATCH_LOG.findIndex(e=>e.v==='6.3')),vgt=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);return x[0]>y[0]||(x[0]===y[0]&&x[1]>y[1]);};
   ok('the WIN copy is the v6.3 one (MALGORATH IS UNDONE. / DINGLECRAFT '+VER+') and the old 2.1 lines are gone',HH.includes('<div id="winsub">MALGORATH IS UNDONE.</div>')&&HH.includes('DINGLECRAFT '+(NEW?V.RELEASE_LABEL:VER)+'. The dirt remembers you.')&&
     HH.indexOf('MALGORATH IS SLAIN')<0&&HH.indexOf('three\n      phases and a speech')<0);   /* (the help's Structure Compass blurb, "or Malgorath's Bite.", went when Help became Controls only) */
-  if(full){ok('v'+(NEW?VER+' (newer than 6.3)':'6.3')+': GAME_VERSION and the title line (the help screen is Controls only: no Final Boss row)',(NEW?vgt(VER,'6.3'):VER==='6.3')&&(NEW?(/id="t_ver"[^>]*>([^<]*)</.exec(HH)||[])[1]===V.RELEASE_LABEL:HH.includes('voxel sandbox — v'+VER+'</div>'))&&!HH.includes('<b>The Final Boss</b>'));
+  {ok('v'+(NEW?VER+' (newer than 6.3)':'6.3')+': GAME_VERSION and the title line (the help screen is Controls only: no Final Boss row)',(NEW?vgt(VER,'6.3'):VER==='6.3')&&(NEW?(/id="t_ver"[^>]*>([^<]*)</.exec(HH)||[])[1]===V.RELEASE_LABEL:HH.includes('voxel sandbox — v'+VER+'</div>'))&&!HH.includes('<b>The Final Boss</b>'));
     const pn=V.PATCH_LOG[NEW];ok('v6.3 patch notes: The Malgorath Update, >= 5 lines, no placeholder, spoiler-free (no round, sun, burst, hat, gut words), 6.2 kept next',pn.v==='6.3'&&pn.title==='The Malgorath Update'&&
       pn.lines.length>=5&&pn.lines.every(l=>!/PLACEHOLDER/.test(l))&&!/\b(round|rounds|sun|burst|hat|gut|tongue|inhale|plate|maw|table)\b/i.test(pn.lines.join(' '))&&V.PATCH_LOG[NEW+1].v==='6.2');}
-  else skip('version, notes and help row','DC_NO_TEX build (stage 2 did not run)');
 
   /* ---- the gate ---- */
   /* split repo: the gate is scripts/gate.mjs over tests/gate.json; caps live in scripts/guards.json; a shipped version is frozen by
      tests/fixtures/shipped.json; the nomalg parity session is retired (golden digests) */
   {const GJ=JSON.parse(fs.readFileSync(ROOT+'tests/gate.json','utf8')),GU=JSON.parse(fs.readFileSync(boot.P.SCRIPTS+'guards.json','utf8')),SH=JSON.parse(fs.readFileSync(boot.FIX+'shipped.json','utf8')).shipped;
-   const s57=GU.sections.find(s=>s.name==='PART 57'),sH=GU.sections.find(s=>s.name==='PART 57 HR block'),E=GJ.entries||[],has=n=>E.some(e=>e.suite==='tests/malgorath/'+n+'.js');
-   ok('the gate refuses v6.2 and older (frozen: '+Object.keys(SH).join(',')+'), guards PART 57 at 600,000 B and its HR block at 700,000 B, keeps the 45 MB cap',['5.9','6.0','6.1','6.2'].every(v=>SH[v]&&/^[0-9a-f]{32}$/.test(SH[v].md5))&&
-     !!s57&&s57.cap===600000&&s57.lastIndexOf==='/* ---- PART 57: '&&!!sH&&sH.cap===700000&&GU.html_cap===45000000);
-   ok('the gate runs the Malgorath suites (smokes twice) and the malg og_trace session (golden digest)',['m_static','m1_static','m2_static','m3_static','m0_smoke','m1_smoke','m2_smoke','m3_smoke','m_harness','m2_fight','m2_audio','m3_model','m4_hr'].every(has)&&
+   const s57=GU.sections.find(s=>s.name==='PART 57'),E=GJ.entries||[],has=n=>E.some(e=>e.suite==='tests/malgorath/'+n+'.js');
+   ok('the gate refuses v6.2 and older (frozen: '+Object.keys(SH).join(',')+'), guards PART 57 at 600,000 B, keeps the 45 MB cap',['5.9','6.0','6.1','6.2'].every(v=>SH[v]&&/^[0-9a-f]{32}$/.test(SH[v].md5))&&
+     !!s57&&s57.cap===600000&&s57.lastIndexOf==='/* ---- PART 57: '&&GU.html_cap===45000000);
+   ok('the gate runs the Malgorath suites (smokes twice) and the malg og_trace session (golden digest)',['m_static','m1_static','m2_static','m3_static','m0_smoke','m1_smoke','m2_smoke','m3_smoke','m_harness','m2_fight','m2_audio','m3_model'].every(has)&&
      E.filter(e=>/^tests\/malgorath\/m\d_smoke\.js$/.test(e.suite)).every(e=>e.repeat===2)&&E.some(e=>/og_trace\.js$/.test(e.suite)&&(e.args||[]).join(' ').includes('og_trace/malg.json'))&&fs.existsSync(boot.FIX+'og_trace/malg.json'));}
 });

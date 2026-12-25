@@ -28,6 +28,7 @@ function dragonBrain(e,dt,T){
   const pd=Math.hypot(pdx,pdz);
   let tx,ty,tz,sp;
   if(ridden){
+    e.pass=e.dive=null;
     /* you are the pilot */
     e.yaw=P.yaw;
     const f=(!modalOpen()&&!paused)?clamp((KEY.KeyW?1:0)-(KEY.KeyS?0.5:0)+TOUCH.f,-0.5,1):0;
@@ -45,11 +46,12 @@ function dragonBrain(e,dt,T){
     const dRange=(T.sight||30)*(P.sneak&&!(e.memT>0)?0.65:1);
     e.losT=(e.losT||0)-dt;
     if(hostile&&pd<dRange){
-      if(e.losT<=0){e.losT=0.25;e.canSee=pd<10||mobSees(e);}
+      if(e.losT<=0){e.losT=0.25;e.canSee=mobSees(e);}
       if(e.canSee){e.lastX=P.x;e.lastY=P.y+1.2;e.lastZ=P.z;e.memT=T.mem||10;}
       else e.memT=Math.max(0,(e.memT||0)-dt);
     }else{e.canSee=false;e.memT=Math.max(0,(e.memT||0)-dt);}
     const dAggro=hostile&&(e.canSee||(e.memT||0)>0);
+    if(!dAggro)e.pass=e.dive=null;
     if(e.tame&&!hostile){
       /* loyal: drift near the player */
       if(pd>16){tx=P.x;ty=P.y+8;tz=P.z;sp=9;}
@@ -59,22 +61,41 @@ function dragonBrain(e,dt,T){
       }
     }else if(dAggro){
       if(e.cool>0){ /* climb away after a strike */
-        tx=e.x+(e.x-P.x);ty=e.y+6;tz=e.z+(e.z-P.z);sp=8;
+        tx=e.x+(e.x-e.lastX);tz=e.z+(e.z-e.lastZ);ty=e.y+6;sp=8;
+        if(e.mt==='dking'){tx=e.hx;tz=e.hz;ty=e.lastY+1;sp=5;}
       }else{
         tx=e.canSee?P.x:(e.lastX!=null?e.lastX:P.x);
         ty=e.canSee?P.y+1.2:(e.lastY!=null?e.lastY:P.y+1.2);
         tz=e.canSee?P.z:(e.lastZ!=null?e.lastZ:P.z);
         sp=e.canSee?9.5:7.5;
         const d3=Math.hypot(pdx,pdy,pdz);
-        if(e.canSee&&d3<2.4&&e.atkT<=0){
+        if(e.canSee&&d3<2.4&&e.atkT<=0&&mobSees(e)){
+          e.pass=e.dive=null;
           e.atkT=1.2;e.cool=1.8;
           damagePlayer(T.dmg,pdx,pdz);
         }
-        if(e.fT<=0&&pd>6&&pd<26&&mobSees(e)){
-          e.fT=T.boss?2.2:3.4;
-          if(T.boss){for(let i=0;i<3;i++)dragonFire(e,P.x,P.y+1,P.z,3);}
-          else dragonFire(e,P.x,P.y+1,P.z,0.6);
-        }
+        if(e.dive){
+          tx=e.dive.x;ty=e.dive.y;tz=e.dive.z;sp=15;
+          e.dive.t-=dt;
+          if(e.dive.t<=0||Math.hypot(tx-e.x,ty-e.y,tz-e.z)<1){
+            e.dive=null;e.cool=1.5;
+          }
+        }else if(e.cool<=0&&e.fT<=0&&e.canSee&&pd>6&&pd<26){
+          if(!e.pass)e.pass={x:P.x,y:P.y+1,z:P.z,t:.55};
+          const aim=e.pass;
+          tx=aim.x;ty=aim.y;tz=aim.z;sp=2;
+          aim.t-=dt;
+          if(aim.t<=0){
+            e.pass=null;
+            if(mobSeesTarget(e,tx,ty,tz)){
+              e.fT=T.boss?2.2:3.4;
+              if(T.boss){for(let i=0;i<3;i++)dragonFire(e,tx,ty,tz,3);}
+              else dragonFire(e,tx,ty,tz,.6);
+              if(e.mt==='valkyra'){e.dive=aim;aim.t=1.6;}
+              else e.cool=e.mt==='dking'?1.6:1.1;
+            }
+          }
+        }else e.pass=null;
       }
     }else{
       /* circle home */
@@ -88,7 +109,7 @@ function dragonBrain(e,dt,T){
     e.vy=lerp(e.vy,dy/dd*sp,k);
     e.vz=lerp(e.vz,dz/dd*sp,k);
     moveBody(e,e.vx*dt,e.vy*dt,e.vz*dt,false);
-    const want=Math.atan2(-e.vx,-e.vz);
+    const want=e.pass||e.dive?Math.atan2(-dx,-dz):Math.atan2(-e.vx,-e.vz);
     e.yaw+=(((want-e.yaw+Math.PI*3)%(Math.PI*2))-Math.PI)*Math.min(1,dt*4);
   }
   /* wings (generic humanoids wrap their limbs; dragons carry raw meshes) */

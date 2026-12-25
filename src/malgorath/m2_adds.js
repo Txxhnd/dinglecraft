@@ -24,7 +24,7 @@ function mg2AddSpot(r){const F=mgF();
     if(mg2Stand(x,z)&&Math.hypot(x-P.x,z-P.z)>4)return {x:Math.floor(x)+0.5,y:F,z:Math.floor(z)+0.5};}
   return mg2Land(MGC.X+10,MGC.Z,{});}
 function mg2SpawnAdd(q){if(!q||typeof THREE==='undefined')return null;const T0=q.mt==='mghuska'?'mghusk':q.mt,s=mg2AddSpot(q.r);
-  const G=new THREE.Group(),mats=[];let body=null;try{body=mgMobMesh(T0,G,mats,{});}catch(err){mgFail('addMesh',err);}   /* OG body; M4 swaps it in place */
+  const G=new THREE.Group(),mats=[];let body=null;try{body=mgMobMesh(T0,G,mats,{});}catch(err){mgFail('addMesh',err);}
   const e=mgEnt(T0,s.x,s.y,s.z,(body&&body.G)||G,{mats:(body&&body.mats)||mats,legs:(body&&body.legs)||[],mgBody:body,archer:q.mt==='mghuska'?1:0,demo:q.demo||0,
     st:'climb',stT:0.6,cd:0.6,fuse:0,tgt:null,idle:0,built:0,hp:MOBT[T0].hp,mgr:q.r});
   if(q.r===1){const pr=mgPol(s.x,s.z),l=mg2Land(MGC.X+Math.cos(pr.th)*mg2Rng(13,19),MGC.Z+Math.sin(pr.th)*mg2Rng(13,19),{});
@@ -83,6 +83,8 @@ function mg2AddBrain(e,dt,T){const F=mgF(),K=MG2K.ADDS;
   if(e.y<F-5&&mgZone(e.x,e.y,e.z)==='gut'){e.gutT=(e.gutT||0)+dt;if(e.gutT>2.5){mg2AddDie(e,'eaten');return;}}   /* the gut digests leftovers */
   if(mvx||mvz)e.yaw=mg2Turn(e.yaw,Math.atan2(mvx,mvz),8,dt);
   if(e.mesh){e.mesh.position.set(e.x,e.y,e.z);e.mesh.rotation.y=e.yaw;}
+  // M3 advances its own gait once per frame. Only fallback legs need the generic swing.
+  if(e.mesh&&e.mesh.userData&&e.mesh.userData.mg3a)return;
   const hv=Math.hypot(e.vx,e.vz);e.anim=(e.anim||0)+dt*hv*3.2;
   for(const L of e.legs){const sw=Math.sin(e.anim+L.ph)*L.amp*Math.min(1,hv);if(L.ax==='x')L.g.rotation.x=sw;else L.g.rotation.z=L.base+sw*0.6;}
   if(e.mgBody&&e.mgBody.step)try{e.mgBody.step(dt,e,e.fuse>0?'fuse':(hv>0.3?'walk':'idle'));}catch(err){mgFail('addStep',err);}}

@@ -1,6 +1,6 @@
 # DINGLECRAFT head.html build order: one path per line (relative to html/), concatenated byte-for-byte by scripts/build.mjs.
 # dom/title.html holds {{LOGO_PNG_BASE64}}, replaced exactly once by base64(assets/logo.png).
-# html/tail.html is not listed: the build appends it after game.js and hrassets.js.
+# html/tail.html is not listed: the build appends it after game.js.
 00_open.html
 css/core.css
 css/features.css

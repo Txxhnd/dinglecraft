@@ -24,7 +24,7 @@ if (!G) { console.log(pass + ' passed, ' + fail + ' failed'); process.exit(1); }
 const E = G.entries || [], S = G.steps || [];
 
 // ---- groups, entries, files
-const GROUPS = ['repo', 'core', 'texpacks', 'purgatory', 'pilot', 'creativity', 'malgorath', 'og_trace'];
+const GROUPS = ['repo', 'core', 'purgatory', 'pilot', 'creativity', 'malgorath', 'og_trace'];
 ok('gate groups are, in order: ' + GROUPS.join(' '), JSON.stringify(G.groups) === JSON.stringify(GROUPS));
 ok('every entry names a known group, a suite, a clock (static|real|fake) and a repeat >= 1',
   E.every((e) => GROUPS.includes(e.group) && typeof e.suite === 'string' && ['static', 'real', 'fake'].includes(e.clock) && e.repeat >= 1 && typeof e.name === 'string'));
@@ -32,7 +32,7 @@ const names = [...E, ...S].map((e) => e.name);
 ok('gate entry names are unique', new Set(names).size === names.length);
 const missing = E.filter((e) => !exists(e.suite)).map((e) => e.suite);
 ok('every listed suite exists' + (missing.length ? ' (missing: ' + missing.join(', ') + ')' : ''), missing.length === 0);
-const SUITE_DIRS = ['tests/core', 'tests/texpacks', 'tests/purgatory', 'tests/pilot', 'tests/creativity', 'tests/malgorath', 'tests/repo', 'tests/ui'];
+const SUITE_DIRS = ['tests/core', 'tests/purgatory', 'tests/pilot', 'tests/creativity', 'tests/malgorath', 'tests/repo', 'tests/ui'];
 const listed = new Set([...E.map((e) => e.suite), ...(G.helpers || [])]);
 const unlisted = SUITE_DIRS.flatMap((d) => walk(d)).filter((f) => f.endsWith('.js') && !listed.has(f));
 ok('every .js under the suite dirs is a gate entry or a listed helper' + (unlisted.length ? ' (unlisted: ' + unlisted.join(', ') + ')' : ''), unlisted.length === 0);
@@ -46,9 +46,9 @@ ok('steps: the tools self-tests and the secrets scan run (scan_selftest, fal_sel
 
 // ---- the legacy gate's repeats and counts
 const rep = (n) => (E.find((e) => e.name === n) || {}).repeat;
-const smokes = E.filter((e) => /\/[tpcm][0-9A-C]_smoke\.js$/.test(e.suite) || /p4_boss|p5_bots/.test(e.suite));
+const smokes = E.filter((e) => /\/[pcm][0-9]_smoke\.js$/.test(e.suite) || /p4_boss|p5_bots/.test(e.suite));
 ok('legacy repeats kept: smoke.js x6, botsmoke.js x3, every feature smoke + p4_boss + p5_bots x2 (' + smokes.length + '), everything else x1',
-  rep('smoke.js') === 6 && rep('botsmoke.js') === 3 && smokes.length === 18 && smokes.every((e) => e.repeat === 2) &&
+  rep('smoke.js') === 6 && rep('botsmoke.js') === 3 && smokes.length === 14 && smokes.every((e) => e.repeat === 2) &&
   E.filter((e) => !smokes.includes(e) && !['smoke.js', 'botsmoke.js'].includes(e.name)).every((e) => e.repeat === 1));
 ok('the core quartet runs next to the built game.js (runIn build), the feature suites from the repo',
   ['test.js', 'smoke.js', 'botsmoke.js'].every((n) => (E.find((e) => e.name === n) || {}).runIn === 'build') && E.filter((e) => e.group !== 'core').every((e) => !e.runIn));
@@ -84,8 +84,8 @@ ok('.gitattributes keeps the goldens out of diffs', /^tests\/fixtures\/og_trace\
 // ---- caps come from scripts/guards.json only
 const GU = JSON.parse(read('scripts/guards.json'));
 const caps = Object.fromEntries((GU.sections || []).map((s) => [s.name, s.cap]));
-ok('scripts/guards.json keeps the legacy caps (html 45,000,000; PART 55 950,000; PART 56 450,000; PART 57 600,000; HR block 700,000)',
-  GU.html_cap === 45000000 && caps['PART 55'] === 950000 && caps['PART 56'] === 450000 && caps['PART 57'] === 600000 && caps['PART 57 HR block'] === 700000);
+ok('scripts/guards.json keeps the legacy caps (html 45,000,000; PART 55 950,000; PART 56 450,000; PART 57 600,000)',
+  GU.html_cap === 45000000 && caps['PART 55'] === 950000 && caps['PART 56'] === 450000 && caps['PART 57'] === 600000);
 const gm = read('scripts/gate.mjs');
 ok('scripts/gate.mjs hard-codes no cap (the build applies scripts/guards.json) and builds with --strict', !/45000000|950000|450000|600000|700000/.test(gm) && /'--strict'/.test(gm));
 ok('the converted gate-rule checks read guards.json, gate.json and shipped.json (p_static, c_static, m_static)',
@@ -109,7 +109,7 @@ for (const f of JS) read(f).split('\n').forEach((l, i) => {
 ok('no suite reaches for the legacy layout (dev/..., splice.py, gate.sh, hooks files, _stub/, ../../ requires)' + (legacyLook.length ? ' (' + legacyLook.slice(0, 6).join(' ') + ')' : ''), legacyLook.length === 0);
 const writers = JS.filter((f) => /\bwriteFileSync\(|\bappendFileSync\(|\bcreateWriteStream\(/.test(read(f)));
 ok('only the outputs-to-out/ suites write files (p4_boss, speedrun) plus og_trace --bless (' + writers.join(', ') + ')',
-  writers.every((f) => ['tests/purgatory/p4_boss.js', 'tests/pilot/speedrun.js', 'tests/texpacks/og_trace.js'].includes(f)) &&
+  writers.every((f) => ['tests/purgatory/p4_boss.js', 'tests/pilot/speedrun.js', 'tests/core/og_trace.js'].includes(f)) &&
   /outDir\('purgatory'\)/.test(read('tests/purgatory/p4_boss.js')) && /outDir\('pilot'\)/.test(read('tests/pilot/speedrun.js')));
 ok('tests/lib/paths.js computes every path from its own place or the environment', !/['"]\//.test(read('tests/lib/paths.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/'\/'/g, '')));
 

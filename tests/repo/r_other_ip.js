@@ -5,11 +5,11 @@
 // no local media path or /media route; the CC-BY meshes are credited in THIRD_PARTY.md and in the help screen, the snail mesh
 // is re-modelled and never credited (v6.8 cut the other two secret-content meshes, 'watcher' and 'reaper', with those events). "UI strings" are string literals that contain a space or start with a
 // capital letter (key-like strings such as 'creeper' bot-input aliases stay legal), the help/shell HTML and the patch notes.
-// Boots the build once (hr_boot) for the tables. Prints check names only; last line "N passed, M failed".
+// Boots the build once (game_boot) for the tables. Prints check names only; last line "N passed, M failed".
 'use strict';
 const fs = require('fs');
 const crypto = require('crypto');
-const boot = require('../lib/hr_boot.js');
+const boot = require('../lib/game_boot.js');
 const P = require('../lib/paths.js');
 const J = require('../lib/jsprose.js');
 const B = require('../lib/ipban.js');
@@ -73,11 +73,6 @@ boot.run(async () => {
   ok('DEEP DIRT 2D is on the Gaming Rig and in the help', GL.some((s) => s.includes('DEEP DIRT 2D')) && HEADTXT.includes('DEEP DIRT 2D'));
   ok('the cinema shows ASTEROID ALLEY', GL.some((s) => s.includes('ASTEROID ALLEY')));
   ok('the PART 1 header no longer claims all art is procedural; it says inspired by Minecraft, not affiliated', !/procedurally generated art/i.test(G) && /not affiliated with Mojang/i.test(G));
-
-  /* ===== A5: no Hyperreal villager; A2: the boomer model ===== */
-  { const E = V.hrEnt || {};
-    ok('HR_MOB: aliens are unmapped (OG alien in Hyperreal), no villager; boomers use the boomer model', !!E.HR_MOB && !('alien' in E.HR_MOB) && !Object.values(E.HR_MOB).includes('villager') && E.HR_MOB.boomer === 'boomer');
-    ok('HR_CAST names no creeper and no villager model', Array.isArray(E.HR_CAST) && !E.HR_CAST.includes('creeper') && !E.HR_CAST.includes('villager') && E.HR_CAST.includes('boomer')); }
 
   /* ===== A6: Dan's outfit ===== */
   { const old = /(?:0x|#)(?:3aa0d8|3a4a8a)\b/i, n = (G.match(new RegExp(old.source, 'gi')) || []).length + (HEAD.match(new RegExp(old.source, 'gi')) || []).length;

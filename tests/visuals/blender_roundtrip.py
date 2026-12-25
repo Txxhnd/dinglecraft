@@ -32,10 +32,11 @@ assert abs(hammer_axis.x) < 0.01, "Hammer ends must follow the shoulder swing in
 
 # Rebuild only the repaired assets in memory to avoid writing unrelated files.
 hand = batch.build_pgshand()
+finale.build_demon()
 finale.build_snake_head()
 bpy.context.view_layer.update()
 check_exports()
-print(f"Matched {len(data)} exports before and after rebuilding pgshand and snake_head")
+print(f"Matched {len(data)} exports before and after rebuilding pgshand, demon and snake_head")
 
 obj = hand.objects[0]
 obj.location.x += 40

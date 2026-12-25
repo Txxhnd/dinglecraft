@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// DINGLECRAFT build: src/ + html/ + assets/ -> build/{head.html,game.js,hrassets.js,...} and dist/dinglecraft_v<VER>.html.
+// DINGLECRAFT build: src/ + html/ + assets/ -> build/{head.html,game.js,tail.html,...} and dist/dinglecraft_v<VER>.html.
 // Node only, no dependencies. The build is plain concatenation: it adds and changes nothing (docs/BUILD.md).
 //
 //   node scripts/build.mjs [--out DIR] [--dist DIR] [--no-check] [--strict] [--quiet]
@@ -34,7 +34,6 @@ const STRICT = argv.includes('--strict');
 const QUIET = argv.includes('--quiet');
 
 const md5 = (b) => crypto.createHash('md5').update(b).digest('hex');
-const sha1 = (b) => crypto.createHash('sha1').update(b).digest('hex');
 const problems = [];
 const fail = (msgs) => { for (const m of msgs) console.error('BUILD ERROR: ' + m); console.error('BUILD FAILED'); process.exit(1); };
 const step = (msgs) => { if (msgs.length) fail(msgs); };
@@ -98,16 +97,12 @@ const sites = checkSites(REPO);
 problems.push(...sites.problems);
 step(problems);
 
-// 6. assets (Hyperreal removed: OG only) ---------------------------------------------------------
-const hrBuf = Buffer.alloc(0), mgBuf = Buffer.alloc(0);
-const hrassets = Buffer.alloc(0);
-
-// 7. tail ------------------------------------------------------------------------------------------
+// 6. tail ------------------------------------------------------------------------------------------
 const tail = fs.readFileSync(path.join(HTML, 'tail.html'));
 if (!tail.toString('utf8').startsWith('</script>')) fail(['html/tail.html must begin with "</script>"']);
 
-// 8. write -----------------------------------------------------------------------------------------
-const html = Buffer.concat([head, game, hrassets, tail]);
+// 7. write -----------------------------------------------------------------------------------------
+const html = Buffer.concat([head, game, tail]);
 const htmlName = `dinglecraft_v${VER}.html`;
 const shipped = JSON.parse(fs.readFileSync(path.join(FIX, 'shipped.json'), 'utf8')).shipped || {};
 const frozen = shipped[VER] ? (md5(html) === shipped[VER].md5 && html.length === shipped[VER].bytes ? 'match' : 'mismatch') : 'not-shipped';
@@ -121,18 +116,14 @@ const partInfo = (b) => ({ bytes: b.length, md5: md5(b) });
 const info = {
   version: VER,
   html: { file: htmlName, ...partInfo(html) },
-  parts: { head: partInfo(head), game: partInfo(game), hrassets: partInfo(hrassets), tail: partInfo(tail) },
-  assets: { 'hr_assets.gen.js': { ...partInfo(hrBuf), sha1: sha1(hrBuf) }, 'mg_assets.gen.js': { ...partInfo(mgBuf), sha1: sha1(mgBuf) } },
+  parts: { head: partInfo(head), game: partInfo(game), tail: partInfo(tail) },
   frozen,
   sections: Object.fromEntries(sections.map((s) => [s.name, s.bytes])),
-  files: { src: srcOrder.length, esm: esm.files.length, html: htmlOrder.length, hrKeys: 0, mgKeys: 0 },
+  files: { src: srcOrder.length, esm: esm.files.length, html: htmlOrder.length },
   builtAt: new Date().toISOString(),
 };
 writeAtomic(OUT, 'head.html', head);
 writeAtomic(OUT, 'game.js', game);
-writeAtomic(OUT, 'hr_assets.gen.js', hrBuf);
-writeAtomic(OUT, 'mg_assets.gen.js', mgBuf);
-writeAtomic(OUT, 'hrassets.js', hrassets);
 writeAtomic(OUT, 'tail.html', tail);
 // A shipped version whose bytes changed is never written to dist/ (the shipped file there stays intact); it goes to the
 // build dir instead so it can be inspected.
@@ -162,8 +153,8 @@ writeAtomic(OUT, 'build.json', Buffer.from(JSON.stringify(info, null, 2) + '\n')
 
 // 12. report ---------------------------------------------------------------------------------------
 const pad = (s, n) => (s + ' '.repeat(n)).slice(0, n);
-log(`DINGLECRAFT v${VER}: ${srcOrder.length} src files (${lint.checked} markers OK), ${htmlOrder.length} html files, OG-only (Hyperreal removed)`);
-for (const [n, b] of [['head.html', head], ['game.js', game], ['hr_assets.gen.js', hrBuf], ['mg_assets.gen.js', mgBuf], ['hrassets.js', hrassets], ['tail.html', tail], [htmlName, html]])
+log(`DINGLECRAFT v${VER}: ${srcOrder.length} src files (${lint.checked} markers OK), ${htmlOrder.length} html files`);
+for (const [n, b] of [['head.html', head], ['game.js', game], ['tail.html', tail], [htmlName, html]])
   log(`  ${pad(n, 24)} ${String(b.length).padStart(10)} B  md5 ${md5(b)}`);
 log(`  sections: ${sections.map((s) => s.name + ' ' + s.bytes).join(', ')}; html cap ${guards.html_cap}`);
 log(`  ${CHECK ? 'syntax OK (game.js, html script body)' : 'syntax check skipped (--no-check)'}; out ${rel(OUT)}/, dist ${rel(DIST)}/; ${((Date.now() - T0) / 1000).toFixed(2)} s`);

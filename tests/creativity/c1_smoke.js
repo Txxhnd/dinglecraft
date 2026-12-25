@@ -1,17 +1,16 @@
 /* c1_smoke.js (C1, gate x2): the paintings package in behaviour (CREATIVITY_PLAN.md 7.4), headless on a real seed-1337 world.
-   Booted with the texture-pack stubs A + B and fake art so a Hyperreal session can run at the end.
    1 inert · 2 the easel's chunk mesh (replaces the cross, 4 facings, board sized to the canvas, never a cube face shade) · 3 the size
    picker through the real right-click · 4 strokes through the stage's real pointer handlers (click, fast diagonal drag, brush sizes,
    right-click erase, fill 4-connected, picker + Alt+click, keyboard shortcuts) · 5 undo / redo (one step per stroke, depth 50) and
    clear · 6 persistence (Esc mid-stroke, close / reopen, save / load, an easel destroyed mid-stroke) · 7 the easel's live canvas ·
    8 New (confirm, and none on an empty canvas) · 9 Done (title, one painting, easel cleared) · 10 painting meshes on four facings and
    three sizes (Lambert, nearest CanvasTexture, position = crPaintGeom, face shade) · 11 lifecycle (take down, render distance,
-   dimension change, reset, nothing built while nothing hangs) · 12 Hyperreal adopts the painting (filters stay nearest) and lets go. */
+   dimension change, reset, nothing built while nothing hangs). */
 'use strict';
 const boot=require('../lib/c_boot.js'),{ok,skip}=boot;
-const V=boot({stubs:['A','B'],assets:'fake'});
+const V=boot({});
 const step=boot.stepper(600000);
-const C=V.crCore(),B=V.B,CRC=V.CRC,CR=()=>V.getCR(),S=require('../lib/hr_boot.js').scene();   /* the game's main scene */
+const C=V.crCore(),B=V.B,CRC=V.CRC,CR=()=>V.getCR(),S=require('../lib/game_boot.js').scene();   /* the game's main scene */
 const P=new Proxy({},{get:(t,k)=>V.P[k],set:(t,k,v)=>{V.P[k]=v;return true;}});
 const aim=(x,y,z)=>boot.aim(V,x,y,z),rclick=()=>boot.rclick(V,step),give=(id,s)=>boot.give(V,id,s);
 const drops=id=>V.entities.filter(e=>e.t==='drop'&&!e.dead&&(id==null||e.st.id===id));
@@ -229,33 +228,11 @@ boot.run(async()=>{
     pickAll(id);step(15);ok('... and its easel mesh is gone too',!PM().has(ek)&&artIn()===0);}
   hangAt(id3,o.x+3.5,o.z+0.5,o.x+6.01,o.y+1.5,o.z+0.5);step(5);
   ok('(a painting hangs again)',PM().size===1);
-
-  /* ===== 12. Hyperreal adopts the painting, keeps it crisp, and lets go ===== */
-  if(typeof V.setPack!=='function'){skip('Hyperreal adoption','DC_NO_TEX build');}
-  else{const e=[...PM().values()][0],sh0=e.mat.color.r;
-    if(THREE.NearestMipmapLinearFilter===undefined)THREE.NearestMipmapLinearFilter=1005;   /* r128's value; the node THREE stub lacks it */
-    ok('OG: the painting casts no shadow (0.03 off the wall it striped itself with shadow acne), filters nearest, no mipmaps',e.m.castShadow===false&&
+  {const e=[...PM().values()][0];
+    ok('the painting casts no shadow, filters nearest, no mipmaps',e.m.castShadow===false&&
       e.tex.minFilter===THREE.NearestFilter&&e.tex.generateMipmaps===false);
-    const on=await V.setPack('hr',{only:['world','light']});step(6);
-    ok('setPack(hr, world + light) succeeds headless',on===true&&V.getTP().hr===true);
-    const keyOf=m=>{try{return typeof m.customProgramCacheKey==='function'?String(m.customProgramCacheKey()):'';}catch(err){return '';}};
-    ok('Hyperreal: a fresh matte MeshStandardMaterial (per-light shadows) with the sharp-bilinear sampling (crisp pixels at any zoom, one screen pixel of blend at their edges), adopted by Hyperreal (hrLin wraps it)',
-      e.mat.constructor===THREE.MeshStandardMaterial&&e.mat.roughness===1&&e.mat.metalness===0&&e.mat.userData.hrLin===1&&typeof e.mat.onBeforeCompile==='function'&&/^hrlin\|crsharp1$/.test(keyOf(e.mat))&&
-      e.mat.map===e.tex&&e.m.material===e.mat);
-    {const sh={fragmentShader:'a\n#include <map_fragment>\nb'};V.crArtSharpObc(sh);const fs=sh.fragmentShader;
-      ok('  ... the patch replaces <map_fragment> whole: four texelFetch taps decoded with sRGBToLinear (Hyperreal\'s map decode) and blended over one screen pixel, the mipmapped sample past 1:1',
-        fs.indexOf('#include <map_fragment>')<0&&(fs.match(/texelFetch\(map/g)||[]).length===4&&(fs.match(/sRGBToLinear\(/g)||[]).length===5&&/fwidth\(crP\)/.test(fs)&&
-        /diffuseColor\*=/.test(fs)&&/^a\n\{[\s\S]*\}\nb$/.test(fs));}
-    ok('  ... and its texture is linear-mipmapped and anisotropic (minified paintings blend like the Hyperreal world instead of aliasing into moire)',
-      e.tex.magFilter===THREE.LinearFilter&&e.tex.minFilter===THREE.LinearMipmapLinearFilter&&e.tex.generateMipmaps===true&&e.tex.anisotropy>=1);
-    {e.m.castShadow=true;if(V.hrApplyShadows)try{V.hrApplyShadows();}catch(err){}step(2);
-      ok('Hyperreal\'s shadow walk (or anything) turning the painting\'s castShadow on is undone by the next tick (no self-shadow stripes)',e.m.castShadow===false);}
-    ok('with Hyperreal\'s world materials live the face shade is 1 (they divide it out of the walls too); OG was '+sh0,e.mat.color.r===1&&sh0===0.8);
-    const id=[...PM().keys()][0];await V.setPack('og');step(4);
-    ok('back to OG: a plain Lambert again (no onBeforeCompile, no cache key), the shade is the wall\'s again',!Object.prototype.hasOwnProperty.call(e.mat,'onBeforeCompile')&&
-      !Object.prototype.hasOwnProperty.call(e.mat,'customProgramCacheKey')&&!(e.mat.userData&&e.mat.userData.hrLin)&&e.mat.color.r===0.8&&PM().get(id)===e&&e.m.material===e.mat);
-    ok('  ... and the texture is unfiltered again (nearest, no mipmaps), no shadow cast',e.tex.minFilter===THREE.NearestFilter&&e.tex.magFilter===THREE.NearestFilter&&
-      e.tex.generateMipmaps===false&&e.m.castShadow===false);}
+    e.m.castShadow=true;step(2);
+    ok('turning the painting\'s castShadow on is undone by the next tick (no self-shadow stripes)',e.m.castShadow===false);}
   /* a new world inherits nothing */
   V.startNewWorld('c1new','7','s');V.GR.snail=false;V.GR.mobSpawn=false;step(30);
   ok('a new world: no art meshes, no editor, nothing tracked',PM().size===0&&artIn()===0&&!V.crOn()&&V.getCRPS().easel.size===0);

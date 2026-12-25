@@ -43,7 +43,7 @@ function hnKTongueStart(e,F,target,opt){opt=opt||{};const mouth=hnKMouth(e);let 
   const T={st:'aim',t:0,aimT:opt.slam?1.0:0.7,aim,from:mouth,tip:mouth.slice(),len:0,dir:null,target:null,tgName:target?hnFoeName(target):null,staples:0,hits:0,prop:null,
     fly:opt.fly||null,demo:!!opt.demo,slam:!!opt.slam,drag:!!opt.drag,blind:hnBlind(e),line:null};
   if(!T.blind)T.line=hnAimLine(()=>hnKMouth(e),()=>T.aim,T.aimT,0.07);
-  HN_K2.tg=T;e.hrS.tongue=0.2;mwS('pg_gulp',e.x,e.y,e.z);if(F)hnLog(F,'tongueAim',{demo:T.demo,slam:T.slam,drag:T.drag});return T;}
+  HN_K2.tg=T;e.rigS.tongue=0.2;mwS('pg_gulp',e.x,e.y,e.z);if(F)hnLog(F,'tongueAim',{demo:T.demo,slam:T.slam,drag:T.drag});return T;}
 function hnKTipProp(T){if(T.prop&&!T.prop.dead)return T.prop;spawnMob('pgtip',T.tip[0],T.tip[1],T.tip[2]);const p=entities[entities.length-1];
   Object.assign(p,{kind:'tip',pkeep:1,hnArena:'bigfrog'});p.relay=(d,by)=>hnKTipHit(T,d,by);T.prop=p;return p;}
 function hnKTipHit(T,d,by){const e=hnAlive('bigfrog'),F=e&&e.hf;if(!e||!F||F.over)return;const how=HIT_HOW||'';
@@ -59,7 +59,7 @@ function hnKSever(e,F,by){const T=HN_K2.tg;if(T){hnKRelease(T);if(T.prop&&!T.pro
 function hnKRelease(T){if(T.target===P){if(HN.danK&&HN.danK.by==='the Frog')HN.danK=null;}else if(T.target&&T.target.A&&T.target.A.pgrab)T.target.A.pgrab.until=0;T.target=null;}
 function hnKTongueTick(e,F,dt){const T=HN_K2.tg;if(!T)return;T.t+=dt;const A=hnA(),mouth=hnKMouth(e);
   switch(T.st){
-    case 'aim':e.hrS.tongue=0.2+0.3*(T.t/T.aimT);if(T.t>=T.aimT){T.st='out';T.t=0;const dx=T.aim[0]-mouth[0],dy=T.aim[1]-mouth[1],dz=T.aim[2]-mouth[2],l=Math.hypot(dx,dy,dz)||1;
+    case 'aim':e.rigS.tongue=0.2+0.3*(T.t/T.aimT);if(T.t>=T.aimT){T.st='out';T.t=0;const dx=T.aim[0]-mouth[0],dy=T.aim[1]-mouth[1],dz=T.aim[2]-mouth[2],l=Math.hypot(dx,dy,dz)||1;
         T.dir=[dx/l,dy/l,dz/l];T.max=T.slam?Math.min(26,l+1):22;mwS('pg_thwip',mouth[0],mouth[1],mouth[2]);}break;
     case 'out':{T.len+=30*dt;T.tip=[mouth[0]+T.dir[0]*T.len,mouth[1]+T.dir[1]*T.len,mouth[2]+T.dir[2]*T.len];hnKTipProp(T);
       if(T.slam){const id=getBlock(Math.floor(T.tip[0]),Math.floor(T.tip[1]),Math.floor(T.tip[2]));
@@ -75,8 +75,8 @@ function hnKTongueTick(e,F,dt){const T=HN_K2.tg;if(!T)return;T.t+=dt;const A=hnA
           T.tip=[T.tip[0],by+1.04,T.tip[2]];const dx=T.tip[0]-mouth[0],dy=T.tip[1]-mouth[1],dz=T.tip[2]-mouth[2];T.len=Math.hypot(dx,dy,dz);T.dir=[dx/T.len,dy/T.len,dz/T.len];}hnWin(F,1.6,T.demo?'demo':'stuck');e.st='tug';e.stT=0;mwS('pg_squeak',T.tip[0],T.tip[1],T.tip[2]);
         hnLog(F,T.demo?'selfDemo':'stuck',{});break;}
       if(T.len>=T.max){T.st='back';if(T.fly&&!T.fly.dead){removeEnt(T.fly);T.fly=null;}}break;}
-    case 'stuck':e.hrS.strain=0.6;if(T.t>=1.5){T.st='back';e.st=F.phase>=3?'arm':'seat';e.stT=0;}break;
-    case 'pinned':e.hrS.strain=1;if(T.t>=6){T.st='back';e.st='stun';e.stT=0;e.stunT=1;mwS('pg_rip',T.tip[0],T.tip[1],T.tip[2]);hnSay('Hhhhrrp!',1,'rip');}break;
+    case 'stuck':e.rigS.strain=0.6;if(T.t>=1.5){T.st='back';e.st=F.phase>=3?'arm':'seat';e.stT=0;}break;
+    case 'pinned':e.rigS.strain=1;if(T.t>=6){T.st='back';e.st='stun';e.stT=0;e.stunT=1;mwS('pg_rip',T.tip[0],T.tip[1],T.tip[2]);hnSay('Hhhhrrp!',1,'rip');}break;
     case 'reel':{const t=T.target;if(!t||(t===P&&P.dead)||(t!==P&&t.dead)){T.st='back';break;}
       /* PZ: the pull on Dan gave up (4 s, e.g. he is under the felt sheet and cannot be dragged through it): the tongue goes back
          instead of staying out forever (that left the Frog with a tongue in 'reel' and no attack at all: a soft-lock) */
@@ -95,9 +95,9 @@ function hnKTongueTick(e,F,dt){const T=HN_K2.tg;if(!T)return;T.t+=dt;const A=hnA
         if(t===P){P.y=ny;P.vy=0;P.fallD=0;}else{tb.y=ny;tb.vy=0;}T.tip=[tb.x,ny+1,tb.z];hnKTipProp(T);}break;}
     case 'back':T.len=Math.max(0,T.len-45*dt);if(T.dir)T.tip=[mouth[0]+T.dir[0]*T.len,mouth[1]+T.dir[1]*T.len,mouth[2]+T.dir[2]*T.len];
       if(T.prop&&!T.prop.dead){T.prop.x=T.tip[0];T.prop.y=T.tip[1];T.prop.z=T.tip[2];}
-      if(T.len<=0.1){if(T.prop&&!T.prop.dead)removeEnt(T.prop);HN_K2.tg=null;e.hrS.tongue=0;e.hrS.strain=0;if(e.st==='tug'||e.st==='strain')e.st=F.phase>=3?'arm':'seat';}break;}
+      if(T.len<=0.1){if(T.prop&&!T.prop.dead)removeEnt(T.prop);HN_K2.tg=null;e.rigS.tongue=0;e.rigS.strain=0;if(e.st==='tug'||e.st==='strain')e.st=F.phase>=3?'arm':'seat';}break;}
   if(T.prop&&!T.prop.dead&&T.st!=='back'){T.prop.x=T.tip[0];T.prop.y=(T.st==='stuck'||T.st==='pinned')?T.tip[1]:T.tip[1]-0.12;T.prop.z=T.tip[2];}
-  e.hrS.tongue=T.st==='aim'?e.hrS.tongue:Math.min(1,T.len/22);e.hrS.tlen=T.len;}
+  e.rigS.tongue=T.st==='aim'?e.rigS.tongue:Math.min(1,T.len/22);e.rigS.tlen=T.len;}
 function hnKGrab(e,F,T,t){mwS('pg_thwip',T.tip[0],T.tip[1],T.tip[2]);hnLog(F,T.drag?'dragGrab':'reel',{who:hnFoeName(t)});
   if(T.drag)return;
   if(t===P){hnDanK('reel',{by:'the Frog',spd:13,arrive:0.6,max:4,to:()=>{const m=hnKMouth(e);return [m[0],m[1]-0.9,m[2]];},onEnd:()=>{}});}
@@ -138,7 +138,7 @@ function hnKSpitBot(b){const e=hnAlive('bigfrog');if(!e||!b||!b.A)return;const m
   const v=aimLob(m[0],m[1],m[2],tx,A.ky+1.1,tz,1.0);hnGrabBot(b,'thrown',{by:'the Frog',src:e,x:m[0],y:m[1],z:m[2],vx:v[0],vy:v[1],vz:v[2],dur:2});}
 PREG.mesh.pgfinger=function(G,mats){const sk=hnMat(0xe8b9a0),nail=hnMat(0xd8c8b0);hnB(G,0.7,1.6,0.7,sk,0,0.8,0);hnB(G,0.5,0.3,0.12,nail,0,1.45,-0.36);
   hnB(G,0.76,0.12,0.76,hnMat(0xc99a84),0,0.9,0);const legs=[];return {G,legs,mats};};
-PREG.brain.pgfinger=function(e,dt){e.vx=e.vy=e.vz=0;const S=HN_K2.swal;if(S){const u=Math.min(1,S.t/12);e.z=e.z0-u*3.2;const s=e.hrS||(e.hrS={});s.grip=u;s.recoil=e.flinch>0?1:0;}
+PREG.brain.pgfinger=function(e,dt){e.vx=e.vy=e.vz=0;const S=HN_K2.swal;if(S){const u=Math.min(1,S.t/12);e.z=e.z0-u*3.2;const s=e.rigS||(e.rigS={});s.grip=u;s.recoil=e.flinch>0?1:0;}
   if(e.mesh){e.mesh.position.set(e.x,e.y,e.z);e.mesh.rotation.x=(e.flinch>0?0.4:0)-0.2*Math.sin(MP.clock*2+e.fi);e.flinch=Math.max(0,(e.flinch||0)-dt);}};
 PREG.mesh.pgtip=function(G,mats){hnB(G,0.34,0.22,0.34,hnMat(0xe8608a),0,0.11,0);hnB(G,0.4,0.08,0.4,hnMat(0xb03060),0,0.02,0);return {G,legs:[],mats};};
 PREG.brain.pgtip=function(e,dt){e.vx=e.vy=e.vz=0;if(e.mesh)e.mesh.position.set(e.x,e.y,e.z);};
@@ -146,7 +146,7 @@ PREG.brain.pgtip=function(e,dt){e.vx=e.vy=e.vz=0;if(e.mesh)e.mesh.position.set(e
 /* =====================================================================================================================
    the stage manager's cues (P2), the croak (P1: hnKStrum, the old name), the Flail
    ===================================================================================================================== */
-function hnKStrum(e,F){HN_K2.ripple={r:0,hit:new Set()};mwS('pg_strum',e.x,e.y,e.z);e.hrS.strum=1;
+function hnKStrum(e,F){HN_K2.ripple={r:0,hit:new Set()};mwS('pg_strum',e.x,e.y,e.z);e.rigS.strum=1;
   const f=hnFx('ring',{dur:2.2},ff=>{const R=HN_K2.ripple;if(!R){ff.m.visible=false;return false;}const C=hnKC();ff.m.position.set(C[0],hnA().ky+1.05,C[2]);const s=Math.max(0.1,R.r);ff.m.scale.set(s,s,s);});}
 function hnKRippleTick(e,F,dt){const R=HN_K2.ripple;if(!R)return;R.r+=12*dt;const C=hnKC(),A=hnA();
   for(const t of hnKFoes()){const tb=hnFoeBody(t),d=Math.hypot(tb.x-C[0],tb.z-C[2]),k=hnFoeName(t);if(R.hit.has(k)||Math.abs(d-R.r)>0.9)continue;
@@ -157,7 +157,7 @@ function hnKRippleTick(e,F,dt){const R=HN_K2.ripple;if(!R)return;R.r+=12*dt;cons
     if(getBlock(x,A.ky,z)===B.AIR&&getBlock(x,A.ky-1,z)===B.PG_SHEET)hnKTear(x,z,'the Frog');}
   if(R.r>A.kr+1)HN_K2.ripple=null;}
 var HN_KCUES=['sandbags','traveler','dare','blackout'];
-function hnKCue(e,F){const k=HN_KCUES[HN_K2.cueI%4];HN_K2.cueI++;hnLog(F,'cue',{k});e.hrS.cue=1;
+function hnKCue(e,F){const k=HN_KCUES[HN_K2.cueI%4];HN_K2.cueI++;hnLog(F,'cue',{k});e.rigS.cue=1;
   if(k==='sandbags'){hnSay('Standby sandbags... sandbags GO.',2.2,'cue');const A=hnA(),C=hnKC();HN_K2.bags=[];const tg=hnKFoes();
     for(let i=0;i<4;i++){const t=tg[i%Math.max(1,tg.length)];let x,z;if(t&&i<tg.length){const tb=hnFoeBody(t);x=tb.x+(i?1.5:0);z=tb.z+(i>1?-1.5:0);}
       else{const a=i*1.57+MPF.tick*0.1;x=C[0]+Math.sin(a)*9;z=C[2]+Math.cos(a)*9;}
@@ -215,7 +215,7 @@ function hnKElbowHit(el,d,by){const e=hnAlive('bigfrog'),F=e&&e.hf;if(!F||F.over
   const mul=gaunt?3:2;if(!F.win||MP.clock>=F.win.until)hnWin(F,1.6,'elbow');            /* the arm jerks: a 1.5 s state, so a window */
   hnHit(e,d*mul,by,/blast|charge|plunger/.test(how)?'elbow-blast':'elbow');
   if(by==='Dan')mpTickOff('elbow');
-  HN_K2.drops++;e.hrS.recoil=1;mwS('pg_creak',el.x,el.y,el.z);
+  HN_K2.drops++;e.rigS.recoil=1;mwS('pg_creak',el.x,el.y,el.z);
   /* the arm jerks: the elbow swings to the far side of the hollow for 1.5 s */
   const sp=hnKElbowSpots(),E=HN_K2.elbow;E.i=(E.i+3)%sp.length;E.to=sp[E.i].slice();E.swingT=1.5;E.from=[el.x,el.y,el.z];E.bumped={};
   hnLog(F,'elbowHit',{by,gaunt});}
@@ -225,7 +225,7 @@ PREG.brain.pgelbow=function(e,dt){e.vx=e.vy=e.vz=0;const E=HN_K2.elbow;if(!E){if
   if(E.swingT>0){E.swingT=Math.max(0,E.swingT-dt);const u=1-E.swingT/1.5,f=E.from||E.to;e.x=f[0]+(E.to[0]-f[0])*u;e.z=f[2]+(E.to[2]-f[2])*u;e.y=E.to[1];
     for(const t of hnKFoes()){const tb=hnFoeBody(t),k=hnFoeName(t);if(E.bumped[k])continue;if(Math.hypot(tb.x-e.x,tb.z-e.z)<1.6&&Math.abs((t===P?P.y:tb.y)-e.y)<2){E.bumped[k]=1;purgHit(t,4,'the Frog','bump',{force:1,src:e});hnPush(t,(tb.x-e.x)*3,4,(tb.z-e.z)*3);}}}
   else{e.x=E.to[0];e.y=E.to[1];e.z=E.to[2];}
-  {const s=e.hrS||(e.hrS={});s.recoil=E.swingT>0?E.swingT/1.5:0;s.sweep=E.swingT>0?1:0;}
+  {const s=e.rigS||(e.rigS={});s.recoil=E.swingT>0?E.swingT/1.5:0;s.sweep=E.swingT>0?1:0;}
   if(e.mesh)e.mesh.position.set(e.x,e.y,e.z);};
 function hnKSweepStart(e,F){const a0=(MPF.tick%7)*0.9;HN_K2.sweep={a0,a:a0-1.2,t:0,hit:{},sh:null};hnLog(F,'sweep',{});
   HN_K2.sweep.sh=hnFx('shadow',{dur:3.4},f=>{const S=HN_K2.sweep;if(!S)return false;const C=hnKC(),ah=S.a+1.2*(1.2/2.2),r=10;
@@ -249,7 +249,7 @@ function hnKHandsTick(e,F){if(typeof pmSpawnHand!=='function'||MPF.tick%45!==0)r
    props, decorations, meshes
    ===================================================================================================================== */
 HN_PROPS.bigfrog=function(spawn){if(MP.dead.bigfrog||(MPF.fight&&!MPF.fight.over))return;const S=hnA().kseat;
-  const k=spawn('pgbigfrog',S[0]+0.5,S[1],S[2]+0.5,{kind:'idle',idle:1,pinv:99,yaw:Math.PI,hrS:{}});HN.kidle=k;};
+  const k=spawn('pgbigfrog',S[0]+0.5,S[1],S[2]+0.5,{kind:'idle',idle:1,pinv:99,yaw:Math.PI,rigS:{}});HN.kidle=k;};
 HN_DECO.bigfrog=function(d){const g=d.g,sk=hnMat(0xe8b9a0),dk=hnMat(0xc99a84),sl=hnMat(0x5a9a3a),w=hnMat(0x1a1a1a),gold=hnMat(0xc9a43a);
   /* the arm: upper arm in the hollow (root -> elbow), forearm up to the hole, then the tower to the frog; a watch and a sleeve */
   const arm=new THREE.Group();g.add(arm);arm.visible=false;d.parts.arm=arm;
@@ -291,7 +291,7 @@ PREG.mesh.pgbigfrog=function(G,mats){const gr=new THREE.MeshLambertMaterial({col
   const legs=[];Object.assign(legs,{body,head,jaw,eyes,arms,legsA,sac});return {G,legs,mats};};
 function hnKAnim(e,dt,tx,ty,tz,lock){if(!e.mesh)return;e.mesh.position.set(e.x,e.y,e.z);e.mesh.rotation.y=e.yaw;
   if(!e.pdisp&&e.mats){e.pdisp=1;e.pmats=e.mats.slice();}
-  const F=e.hf,s=e.hrS||(e.hrS={});s.phase=F?F.phase:0;s.flail=e.st==='flail'?1:0;s.empty=e.st==='slideOut'||e.st==='sack'?1:0;s.swallow=HN_K2.swal?1:0;
+  const F=e.hf,s=e.rigS||(e.rigS={});s.phase=F?F.phase:0;s.flail=e.st==='flail'?1:0;s.empty=e.st==='slideOut'||e.st==='sack'?1:0;s.swallow=HN_K2.swal?1:0;
   if(s.strum>0)s.strum=Math.max(0,s.strum-dt*2);if(s.cue>0)s.cue=Math.max(0,s.cue-dt);if(s.recoil>0)s.recoil=Math.max(0,s.recoil-dt*2);
   const L=e.legs;if(!L||!L.head)return;const t=MP.clock;let jaw=0.05,hr=0,headX=0,ar=0,al=0,bodyR=0,bodyZ=0;
   const strum=e.st==='seat'||e.st==='strum'||(e.idle);
@@ -387,7 +387,7 @@ PREG.brain.pgbigfrog=function(e,dt,T){e.vx=e.vy=e.vz=0;hnDanKTick(dt);
     /* ---- P3: up on the arm ---- */
     case 'rise':{const u=Math.min(1,e.stT/3);e.x+=(0.5-e.x)*Math.min(1,dt*3);e.z+=(221.5-e.z)*Math.min(1,dt*3);e.y=A.kseat[1]+u*18;if(u>=1){e.st='arm';e.stT=0;HN_K2.yBase=e.y;}break;}
     case 'arm':{e.x=0.5;e.z=221.5;const ty0=A.kseat[1]+18-Math.min(10,HN_K2.drops*2);e.y+=(ty0-e.y)*Math.min(1,dt*4);if(tb)e.yaw=Math.atan2(tb.x-e.x,tb.z-e.z);
-      if(e.hrS.recoil>0)e.y-=Math.sin(MP.clock*40)*0.06;
+      if(e.rigS.recoil>0)e.y-=Math.sin(MP.clock*40)*0.06;
       hnKSweepTick(e,F,dt);hnKPadsTick(e,F,dt);hnKHandsTick(e,F);
       if(HN_K2.tg||HN_K2.sweep)break;
       /* the tongue drag: a player down in the hollow gets dragged up through a tear and slapped onto the sheet */

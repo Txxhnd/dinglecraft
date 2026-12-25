@@ -21,6 +21,7 @@ function _voIPart(par, w, h, d, col, x, y, z, opts) {
         emissive: o.emissive,
         emissiveIntensity: o.emissiveIntensity,
         toon: o.toon,
+        norm: o.norm !== undefined ? o.norm : 'metal',
       });
   if (o.mats && !o.emissiveOnly) o.mats.push(m);
   const mesh = new THREE.Mesh(geo, m);
@@ -221,7 +222,7 @@ function voExtrudedItemMesh(id, scale, st) {
   const cv = getIcon(id);
   const geo = voExtrudeCanvas(cv, 'item_' + id, scale || 0.42, 0.055);
   if (!geo) return null;
-  const mat = voMat(0xffffff, { unique: !!(st && st.ench), vertexColors: true, toon: true });
+  const mat = voMat(0xffffff, { unique: !!(st && st.ench), vertexColors: true, toon: true, norm: voNormKindFor(id, 'item') });
   if (st && st.ench) voApplyGlint(mat);
   const m = new THREE.Mesh(geo, mat);
   m.isVO3D = true;
@@ -232,7 +233,6 @@ function voExtrudedItemMesh(id, scale, st) {
 function voRefreshHand(handG, st) {
   if (!handG) return false;
   if (!st) {
-    if (typeof HRE !== 'undefined' && HRE.on && P && typeof hrFistAttach === 'function') { hrFistAttach(); return true; }
     handG.add(voEmptyHandMesh());
     return true;
   }
@@ -245,6 +245,7 @@ function voRefreshHand(handG, st) {
       : new THREE.Mesh(mkCubeGeo(st.id, 0.34), matOp);
     m.rotation.y = Math.PI * 0.22;
     if (typeof B !== 'undefined' && st.id === B.TORCH) {
+      m.scale.set(0.9, 0.9, 0.9);
       const fl = _voIPart(m, 0.14, 0.14, 0.14, 0xffaa22, 0, 0.3, 0, { emissiveOnly: true, sphere: true, name: 'vo_tflame' });
       fl.position.set(0, 0.28, 0);
     }

@@ -1,7 +1,6 @@
 /* ---- PART 57: m3_c_rig.js ---- */
 /* ===================================================================== */
-/* PART 57 m3 · file c: mg3Rig (plan 5.3; bible 5.3). One skeleton, two */
-/* skins: M4 calls mg3Rig({kind,skin:'hr',mats,tess:2}). kind 'boss' and */
+/* PART 57 m3 · file c: mg3Rig (plan 5.3; bible 5.3). kind 'boss' and    */
 /* 'effigy' carry EXACTLY ONE PointLight (userData.mgLight=1, a direct   */
 /* child of the root, moved between the chest, mouth, throat and belly); */
 /* 'proxy' (figurines) carries none. update(dt,s) reads MGA only (s).    */
@@ -12,7 +11,7 @@ function mg3Rim(m,key){m.userData=m.userData||{};const u=m.userData.mgRim={value
   m.onBeforeCompile=function(sh){sh.uniforms.uMgRim=u;sh.fragmentShader='uniform vec3 uMgRim;\n'+sh.fragmentShader.replace('#include <emissivemap_fragment>',
     '#include <emissivemap_fragment>\n totalEmissiveRadiance+=uMgRim*pow(1.0-clamp(dot(normalize(normal),normalize(vViewPosition)),0.0,1.0),2.6);');};
   m.customProgramCacheKey=function(){return 'mg3rim_'+(key||'');};return m;}
-function mg3Mats(o){const T=mg3TexAll(),L=T.list,ext=(o&&o.skin==='hr'&&o.mats)||{},S=THREE.MeshStandardMaterial;
+function mg3Mats(o){const T=mg3TexAll(),L=T.list,ext=(o&&o.mats)||{},S=THREE.MeshStandardMaterial;
   const hide=()=>mg3Rim(new S({color:0xffffff,vertexColors:true,map:L.hide.t,normalMap:L.hideN.t,roughnessMap:L.hideR.t,emissive:new THREE.Color(1,0.35,0.1),emissiveMap:L.hideE.t,
     emissiveIntensity:1.0,roughness:0.9,metalness:0.04,normalScale:new THREE.Vector2(0.85,0.85)}),'hide');
   const M={
@@ -140,11 +139,11 @@ function mg3Rig(o){o=o||{};const kind=o.kind||'boss';if(kind==='proxy')return mg
    const S=mg3StrataSpec();const w=new THREE.Mesh(new THREE.PlaneGeometry(0.7,0.6),M.win);w.position.set(S.win[0],S.win[1],S.win[2]);w.rotation.y=Math.PI;st.add(w);parts.win=w;
    J.tree=mg3Grp('tree',[S.oak[0],S.oak[1]+3.5,S.oak[2]],st);const fl=[];for(let i=0;i<5;i++){const f=new THREE.Sprite(M.flame);f.visible=false;f.scale.set(1.2,1.6,1);J.tree.add(f);fl.push(f);}parts.flames=fl;
    J.slot=mg3Grp('slot',S.slot,st);}
-  /* the light (one PointLight, a direct child of the root; userData.mgLight for the HR mirror) and its anchors */
+  /* the light (one PointLight, a direct child of the root) and its anchors */
   let light=null;
   if(kind!=='proxy'){light=new THREE.PointLight(0xff5a22,1.6,30);light.userData.mgLight=1;light.name='mgLight';root.add(light);}
   J.aChest=mg3Grp('aChest',[0,0.4,4.4],spine1);J.aMouth=mg3Grp('aMouth',[0,-0.6,3.4],head);J.aThroat=mg3Grp('aThroat',[0,-0.5,1.0],head);J.aBelly=mg3Grp('aBelly',[0,0,0.3],J.belly);
-  const r={root,light,kind,skin:o.skin==='hr'?'hr':'og',joints:J,parts,mats:M,sweeps,eyes,q,lodLevel:0,GP,
+  const r={root,light,kind,skin:'og',joints:J,parts,mats:M,sweeps,eyes,q,lodLevel:0,GP,
     A:mg3AnimState(),update:function(dt,s){mg3Pose(r,dt,s);},lod:function(l){mg3Lod(r,l);},dispose:function(){mg3Dispose(r);},
     wp:function(name,v,out){const j=J[name];return j?mg3Wp(j,v||[0,0,0],null,out):null;},zone:function(n){return mg3Zone(r,n);},caps:function(g){return mg3Caps(r,g);}};
   r.mgEmissive=1;root.userData.mg3=r;MG3.rigs.push(r);if(MG3.rigs.length>8)MG3.rigs.shift();MG3.built|=2;

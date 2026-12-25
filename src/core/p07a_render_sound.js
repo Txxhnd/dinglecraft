@@ -1,7 +1,7 @@
 /* ===================================================================== */
 /* PART 7 — sky, sound, hand, save system, menus, boot, main loop        */
 /* ===================================================================== */
-let scene=null,camera=null,renderer=null,matOp=null,matCut=null,matWat=null;
+let scene=null,camera=null,renderer=null,matOp=null,matCut=null,matDec=null,matWat=null;
 let timeOfDay=0.3;
 function sunUp(){return Math.sin(timeOfDay*Math.PI*2)>0.02;}
 

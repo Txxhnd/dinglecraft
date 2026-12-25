@@ -95,23 +95,96 @@ function updateSubBtn(e,dt){
   }
   e.mesh.position.set(e.x,e.y,e.z);
 }
-/* new meshes cast/receive shadows while fancy mode is on */
+/* new meshes cast/receive shadows while shadows are enabled */
+function shadowsOn(){return !!(SHD.on||(typeof GFX!=='undefined'&&GFX.shq>0));}
 function shadowMapRes(){
-  const lv=typeof GFX!=='undefined'&&GFX.shq>0?GFX.shq:(SHD.on?3:0);
+  const lv=typeof GFX!=='undefined'&&GFX.shq>0?GFX.shq:(SHD.on?2:0);
   return lv===1?512:(lv===2?1024:(lv>=3?2048:0));
 }
+function shadowSoftRadius(res){
+  return res<=512?2.4:(res<=1024?3.0:3.6);
+}
+let _softShadowInstalled=false;
+function installSoftShadowShader(){
+  if(_softShadowInstalled||typeof THREE==='undefined'||!THREE.ShaderChunk||typeof THREE.ShaderChunk.shadowmap_pars_fragment!=='string')return false;
+  const src=THREE.ShaderChunk.shadowmap_pars_fragment;
+  if(src.indexOf('voSoftShadowVogel12')>=0){_softShadowInstalled=true;return true;}
+  const marker='#elif defined( SHADOWMAP_TYPE_PCF_SOFT )';
+  const endMarker='#elif defined( SHADOWMAP_TYPE_VSM )';
+  const i0=src.indexOf(marker),i1=src.indexOf(endMarker,i0);
+  if(i0<0||i1<=i0)return false;
+  const vogelBlock=
+    '#elif defined( SHADOWMAP_TYPE_PCF_SOFT )\n'+
+    '\t\t\t/* voSoftShadowVogel12: precomputed rotated Vogel disk directional soft shadow (12-tap -> 4-tap, 4-tap on 512px) + smooth frustum edge fade */\n'+
+    '\t\t\tvec2 texelSize = vec2( 1.0 ) / shadowMapSize;\n'+
+    '\t\t\tvec2 uv = shadowCoord.xy;\n'+
+    '\t\t\tfloat edgeD = min( min( uv.x, 1.0 - uv.x ), min( uv.y, 1.0 - uv.y ) );\n'+
+    '\t\t\tfloat edgeFade = smoothstep( 0.0, 0.08, edgeD );\n'+
+    '\t\t\tfloat rNorm = length( ( uv - 0.5 ) * 2.0 );\n'+
+    '\t\t\tfloat rad = max( shadowRadius, 1.5 ) * ( 1.0 - 0.32 * smoothstep( 0.35, 0.92, rNorm ) );\n'+
+    '\t\t\tfloat tapLod = shadowMapSize.x <= 513.0 ? 1.0 : smoothstep( 0.54, 0.72, rNorm );\n'+
+    '\t\t\tfloat ang = fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) ) * 6.2831853;\n'+
+    '\t\t\tfloat ca = cos( ang ), sa = sin( ang );\n'+
+    '\t\t\tmat2 vRot = mat2( ca, -sa, sa, ca );\n'+
+    '\t\t\tvec2 rStep = texelSize * rad;\n'+
+    '\t\t\tfloat s4 = 0.0;\n'+
+    '\t\t\ts4 += texture2DCompare( shadowMap, uv + ( vRot * vec2(  0.1282,  0.3295 ) ) * rStep, shadowCoord.z );\n'+
+    '\t\t\ts4 += texture2DCompare( shadowMap, uv + ( vRot * vec2( -0.5481, -0.2731 ) ) * rStep, shadowCoord.z );\n'+
+    '\t\t\ts4 += texture2DCompare( shadowMap, uv + ( vRot * vec2(  0.7586, -0.2229 ) ) * rStep, shadowCoord.z );\n'+
+    '\t\t\ts4 += texture2DCompare( shadowMap, uv + ( vRot * vec2( -0.4832,  0.8009 ) ) * rStep, shadowCoord.z );\n'+
+    '\t\t\tfloat shVal = s4 * 0.25;\n'+
+    '\t\t\tif ( tapLod < 0.999 ) {\n'+
+    '\t\t\t\tfloat s8 = 0.0;\n'+
+    '\t\t\t\ts8 += texture2DCompare( shadowMap, uv + ( vRot * vec2( -0.1095, -0.6024 ) ) * rStep, shadowCoord.z );\n'+
+    '\t\t\t\ts8 += texture2DCompare( shadowMap, uv + ( vRot * vec2(  0.5763,  0.3547 ) ) * rStep, shadowCoord.z );\n'+
+    '\t\t\t\ts8 += texture2DCompare( shadowMap, uv + ( vRot * vec2( -0.7351,  0.0369 ) ) * rStep, shadowCoord.z );\n'+
+    '\t\t\t\ts8 += texture2DCompare( shadowMap, uv + ( vRot * vec2(  0.4859, -0.6238 ) ) * rStep, shadowCoord.z );\n'+
+    '\t\t\t\ts8 += texture2DCompare( shadowMap, uv + ( vRot * vec2(  0.0367,  0.8408 ) ) * rStep, shadowCoord.z );\n'+
+    '\t\t\t\ts8 += texture2DCompare( shadowMap, uv + ( vRot * vec2( -0.5673, -0.6852 ) ) * rStep, shadowCoord.z );\n'+
+    '\t\t\t\ts8 += texture2DCompare( shadowMap, uv + ( vRot * vec2(  0.9035,  0.2442 ) ) * rStep, shadowCoord.z );\n'+
+    '\t\t\t\ts8 += texture2DCompare( shadowMap, uv + ( vRot * vec2( -0.7798,  0.5919 ) ) * rStep, shadowCoord.z );\n'+
+    '\t\t\t\tshVal = mix( ( s4 + s8 ) * ( 1.0 / 12.0 ), shVal, tapLod );\n'+
+    '\t\t\t}\n'+
+    '\t\t\tshadow = mix( 1.0, shVal, edgeFade );\n'+
+    '\t\t';
+  THREE.ShaderChunk.shadowmap_pars_fragment=src.slice(0,i0)+vogelBlock+src.slice(i1);
+  _softShadowInstalled=true;
+  return true;
+}
+function _meshNoCastShadow(o){
+  if(!o)return true;
+  if(typeof matWat!=='undefined'&&matWat&&o.material===matWat)return true;
+  if(typeof cloudMat!=='undefined'&&cloudMat&&o.material===cloudMat)return true;
+  if(o.name==='vo_skydome'||o.name==='crArt')return true;
+  if(o.userData&&(o.userData.noCastShadow||o.userData.voNoShadow))return true;
+  if(o.userData&&o.userData.chunkShadow&&typeof P!=='undefined'&&P&&typeof _shadowChunkRadius==='function'){
+    const pcx=Math.floor(P.x/CH),pcz=Math.floor(P.z/CH);
+    if(Math.max(Math.abs(o.userData.cx-pcx),Math.abs(o.userData.cz-pcz))>_shadowChunkRadius())return true;
+  }
+  return false;
+}
+function _meshNoRecvShadow(o){
+  if(!o)return true;
+  if(typeof cloudMat!=='undefined'&&cloudMat&&o.material===cloudMat)return true;
+  if(o.name==='vo_skydome')return true;
+  if(o.userData&&o.userData.noReceiveShadow)return true;
+  return false;
+}
 function shadowify(o){
-  if(TP.hr&&HRL.on){if(o&&o.traverse)hrShadowify(o);return;}
   if(!shadowsOn()||!o||!o.traverse)return;
-  o.traverse(q=>{if(q.isMesh&&!q.isSprite){q.castShadow=true;q.receiveShadow=true;}});
+  o.traverse(q=>{if(q.isMesh&&!q.isSprite){q.castShadow=!_meshNoCastShadow(q);q.receiveShadow=!_meshNoRecvShadow(q);}});
 }
 function applyShadows(on){
-  if(TP.hr&&HRL.on){hrApplyShadows();return;}
+  installSoftShadowShader();
   const active=!!(on||(typeof GFX!=='undefined'&&GFX.shq>0));
   if(typeof renderer==='undefined'||!renderer||!renderer.shadowMap)return;
   renderer.shadowMap.enabled=active;
   renderer.shadowMap.type=(THREE.PCFSoftShadowMap!==undefined?THREE.PCFSoftShadowMap:2);
-  const res=shadowMapRes()||2048;
+  if('autoUpdate' in renderer.shadowMap){
+    renderer.shadowMap.autoUpdate=!active;
+    if(active)renderer.shadowMap.needsUpdate=true;
+  }
+  const res=shadowMapRes()||1024;
   if(sunL){
     sunL.castShadow=active;
     if(active&&sunL.shadow){
@@ -121,17 +194,19 @@ function applyShadows(on){
       }
       const sr=clamp(RD*CH*(res<=512?0.42:0.55),30,res<=512?48:72);
       const sc=sunL.shadow.camera;
-      if(sc){sc.left=-sr;sc.right=sr;sc.top=sr;sc.bottom=-sr;sc.near=5;sc.far=340;
+      if(sc){sc.left=-sr;sc.right=sr;sc.top=sr;sc.bottom=-sr;sc.near=2;sc.far=280;
         sc.updateProjectionMatrix&&sc.updateProjectionMatrix();}
-      sunL.shadow.bias=-0.00045;
-      sunL.shadow.normalBias=0.035;
+      sunL.shadow.bias=-0.00035;
+      sunL.shadow.normalBias=0.042;
+      sunL.shadow.radius=shadowSoftRadius(res);
     }
     if(sunL.target&&scene)scene.add(sunL.target);
   }
   if(scene)scene.traverse(o=>{
     if(o.isSprite)return;
     if(o.isMesh){
-      o.castShadow=on;o.receiveShadow=on;
+      o.castShadow=active&&!_meshNoCastShadow(o);
+      o.receiveShadow=active&&!_meshNoRecvShadow(o);
       const ms=Array.isArray(o.material)?o.material:[o.material];
       for(const mm of ms)if(mm)mm.needsUpdate=true;
     }

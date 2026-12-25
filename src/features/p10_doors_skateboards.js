@@ -80,7 +80,9 @@ function toggleDoor(x,y,z){
 }
 function popDoor(x,y,z){
   if(!isDoorId(getBlock(x,y,z)))return;
+  const hi=getBlock(x,y+1,z);
   setBlock(x,y,z,B.AIR);
+  if(isDoorId(hi)&&DEFS[hi]&&DEFS[hi].door&&DEFS[hi].door.half===1)setBlock(x,y+1,z,B.AIR);
   spawnDrop(x+0.5,y+0.4,z+0.5,{id:IT.DOOR,count:1},0,1.5,0);
   burstParticles(x+0.5,y+0.8,z+0.5,B.PLANK_O,6,0.4);
 }
